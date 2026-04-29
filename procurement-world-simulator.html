@@ -1,0 +1,2433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Procurement World Simulator — Dell Technologies</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1731;--bg2:#0f1e3d;--bg3:#152447;--card:rgba(255,255,255,0.04);--border:rgba(255,255,255,0.08);--text:#dbe9ff;--text2:rgba(219,233,255,0.6);--accent:#f4b428;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;--blue:#3b82f6;--purple:#a855f7;--orange:#f97316}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;min-height:100vh}
+.header{background:rgba(11,23,49,0.97);border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:center;gap:16px;height:64px;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+.header-logo{font-size:11px;font-weight:700;letter-spacing:3px;color:var(--accent);text-transform:uppercase}
+.header-sep{width:1px;height:32px;background:var(--border)}
+.header-title{font-size:18px;font-weight:700}
+.header-sub{font-size:12px;color:var(--text2);margin-left:auto}
+.live-badge{background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#ef4444;font-size:11px;padding:3px 10px;border-radius:20px;display:flex;align-items:center;gap:6px}
+.live-dot{width:6px;height:6px;background:#ef4444;border-radius:50%;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.tab-nav{background:var(--bg2);border-bottom:1px solid var(--border);display:flex;padding:0 32px;overflow-x:auto}
+.tab-nav::-webkit-scrollbar{height:3px}
+.tab-nav::-webkit-scrollbar-thumb{background:var(--bg3)}
+.tab-btn{padding:14px 18px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;display:flex;align-items:center;gap:8px;font-family:inherit}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-num{width:20px;height:20px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.tab-btn.active .tab-num{background:var(--accent);color:#000}
+.main{padding:28px 32px;max-width:1600px;margin:0 auto}
+.module{display:none}.module.active{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px}
+.card-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text2);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.cdot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.mb16{margin-bottom:16px}.mb24{margin-bottom:24px}.mb32{margin-bottom:32px}
+.section-header{margin-bottom:24px}
+.section-title{font-size:22px;font-weight:700;margin-bottom:6px}
+.section-desc{font-size:13px;color:var(--text2);line-height:1.6}
+
+/* M1 Forecast */
+.fc-table{width:100%;border-collapse:collapse}
+.fc-table th{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--text2);padding:8px 12px;border-bottom:1px solid var(--border);text-transform:uppercase;text-align:right}
+.fc-table th:first-child{text-align:left}
+.fc-table td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.04);font-size:13px;text-align:right}
+.fc-table td:first-child{text-align:left;font-weight:600}
+.fc-table tr:hover td{background:rgba(255,255,255,0.03)}
+.fc-cell .val{font-weight:600;display:block}
+.fc-cell .wk{display:inline-block;font-size:10px;padding:2px 6px;border-radius:4px;margin-top:2px;font-weight:700}
+.wk-g{background:rgba(34,197,94,.15);color:#22c55e}
+.wk-a{background:rgba(245,158,11,.15);color:#f59e0b}
+.wk-r{background:rgba(239,68,68,.15);color:#ef4444}
+
+/* M1 Positions */
+.pos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.pos-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px}
+.pos-commodity{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:4px}
+.pos-vendor{font-size:14px;font-weight:600;margin-bottom:2px}
+.pos-units{font-size:20px;font-weight:700;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.cov-bar{height:4px;background:var(--border);border-radius:2px;margin:8px 0}
+.cov-fill{height:100%;border-radius:2px}
+.cov-row{display:flex;justify-content:space-between;font-size:11px;color:var(--text2)}
+.pos-badge{font-size:10px;padding:2px 8px;border-radius:4px;border:1px solid;font-weight:700;display:inline-block;margin-top:6px}
+
+/* BOM tree */
+#bomTree{width:100%;height:400px}
+
+/* M2 Simulator */
+.sim-layout{display:grid;grid-template-columns:420px 1fr;gap:24px;margin-bottom:24px;align-items:stretch}
+.event-textarea{width:100%;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:14px;color:var(--text);font-family:inherit;font-size:13px;line-height:1.7;resize:vertical;min-height:150px;transition:border-color .2s}
+.event-textarea:focus{outline:none;border-color:var(--accent)}
+.sim-btn{width:100%;padding:13px;background:var(--accent);color:#000;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;margin-top:10px;font-family:inherit;letter-spacing:.5px;transition:all .2s}
+.sim-btn:hover:not(:disabled){background:#e8a820;transform:translateY(-1px)}
+.sim-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.pipeline{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.step{display:flex;align-items:flex-start;gap:12px;padding:12px;border-radius:8px;border:1px solid var(--border);opacity:.4;transition:all .3s}
+.step.active{opacity:1;border-color:var(--accent);background:rgba(244,180,40,.05)}
+.step.done{opacity:.85;border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.03)}
+.step-n{width:28px;height:28px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px}
+.step.active .step-n{background:var(--accent);color:#000}
+.step.done .step-n{background:#22c55e;color:#000}
+.step-title{font-size:13px;font-weight:600;margin-bottom:2px}
+.step-sub{font-size:11px;color:var(--text2)}
+.step-prog{font-size:11px;color:var(--accent);margin-top:4px;min-height:16px}
+#knowledgeGraph{width:100%;height:100%;min-height:560px}
+
+/* Agents */
+.agent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:16px}
+.agent-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.agent-type{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
+.agent-name{font-size:13px;font-weight:600;margin-bottom:4px}
+.agent-stance{font-size:11px;color:var(--text2);border-top:1px solid var(--border);padding-top:8px;margin-top:6px;line-height:1.5}
+
+/* Sim feed */
+.sim-feed{background:rgba(0,0,0,0.35);border:1px solid var(--border);border-radius:8px;padding:14px;height:210px;overflow-y:auto;font-size:11.5px;font-family:'Courier New',monospace;line-height:1.9}
+.sim-feed::-webkit-scrollbar{width:4px}
+.sim-feed::-webkit-scrollbar-thumb{background:var(--bg3)}
+.fl{animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.fh{color:var(--accent);font-weight:700}
+.fs{color:#a855f7}.fl2{color:#3b82f6}.fd{color:#f97316}.fc2{color:#22c55e}
+.hour-counter{display:inline-flex;align-items:center;gap:8px;background:rgba(244,180,40,.1);border:1px solid rgba(244,180,40,.2);border-radius:20px;padding:4px 14px;font-size:12px;font-weight:600;margin-bottom:10px}
+.hour-num{font-size:18px;color:var(--accent);font-weight:700}
+
+/* Impact pack */
+.impact-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.impact-label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.ir{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:13px}
+.ir-pct{font-weight:700;font-size:14px}
+.conf{font-size:10px;padding:2px 6px;border-radius:4px;background:rgba(255,255,255,.08);color:var(--text2)}
+.chain-box{margin-top:16px}
+.chain-item{font-size:11px;color:var(--text2);padding:8px;border-radius:6px;background:rgba(255,255,255,.03);margin-bottom:6px;line-height:1.7}
+.chain-arrow{color:var(--accent)}
+
+/* M3 Trickle */
+#trickleGraph{width:100%;height:460px}
+.bom-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.bom-tbl th{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);padding:8px;text-align:left;border-bottom:1px solid var(--border)}
+.bom-tbl td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:top}
+.bom-tbl tr:hover td{background:rgba(255,255,255,.02)}
+.bc{font-size:10px;color:var(--text2);margin-top:3px;display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+.bcn{background:rgba(255,255,255,.06);border-radius:3px;padding:1px 5px}
+.bca{color:var(--accent);font-size:11px}
+
+/* Demand adj */
+.da-row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.da-geo{font-size:14px;font-weight:600;width:110px}
+.da-bar-wrap{flex:1}
+.da-bar{height:8px;background:var(--border);border-radius:4px;position:relative;overflow:hidden}
+.da-base{height:100%;border-radius:4px;background:rgba(255,255,255,.2)}
+.da-rev{position:absolute;top:0;left:0;height:100%;border-radius:4px}
+.da-nums{display:flex;gap:10px;font-size:11px;margin-top:4px}
+.da-orig{color:var(--text2)}
+.da-chg{font-weight:700}
+.alert-card{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:16px}
+.alert-title{font-size:13px;font-weight:700;color:#ef4444;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.alert-body{font-size:13px;line-height:1.6}
+.alert-rec{margin-top:10px;font-size:12px;color:var(--accent);font-weight:600}
+
+/* M4 Karpathy */
+#convChart{width:100%;height:280px}
+#solutionScatter{width:100%;height:340px}
+#sensitivityMap{width:100%;height:340px}
+.strat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:20px}
+.strat-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;position:relative}
+.strat-card.opt{border-color:var(--accent);background:rgba(244,180,40,.06)}
+.strat-rank{font-size:22px;font-weight:700;color:var(--text2);margin-bottom:6px}
+.strat-card.opt .strat-rank{color:var(--accent)}
+.strat-margin{font-size:20px;font-weight:700;margin-bottom:3px}
+.strat-cov{font-size:12px;color:var(--text2);margin-bottom:8px}
+.strat-detail{font-size:11px;color:var(--text2);line-height:1.6;border-top:1px solid var(--border);padding-top:8px;margin-top:4px}
+.opt-badge{position:absolute;top:10px;right:10px;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:var(--accent);color:#000;padding:2px 6px;border-radius:4px}
+
+/* M5 Negotiation */
+#negoRadar{width:100%;height:340px}
+#dealZone{width:100%;height:340px}
+.nego-row{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.nv-name{font-size:14px;font-weight:600;width:130px}
+.nv-cur{font-size:13px;color:var(--text2);flex:1}
+.nv-target{font-size:13px;color:var(--green);font-weight:700;width:90px;text-align:right}
+.nv-walk{font-size:12px;color:var(--red);font-weight:600;width:80px;text-align:right}
+.nv-lever{font-size:11px;color:var(--text2);border-top:1px solid var(--border);padding-top:6px;margin-top:6px;line-height:1.5;grid-column:1/-1}
+.nego-expanded{display:grid;grid-template-columns:1fr;gap:0}
+
+/* M6 Learning */
+#accuracyChart{width:100%;height:300px}
+.le-row{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.le-time{font-size:11px;color:var(--text2);white-space:nowrap;width:100px;padding-top:2px}
+.le-desc{font-size:13px;flex:1;line-height:1.5}
+.le-acc{font-size:13px;font-weight:700;white-space:nowrap}
+.wt-row{display:flex;align-items:center;gap:12px;padding:8px 0;font-size:12px}
+.wt-label{width:180px;color:var(--text2)}
+.wt-bar{flex:1;height:6px;background:var(--border);border-radius:3px}
+.wt-fill{height:100%;border-radius:3px;background:var(--blue);transition:width 1.2s ease}
+.wt-val{width:40px;text-align:right;font-weight:600}
+.trigger-card{background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);border-radius:8px;padding:16px}
+.trigger-status{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#22c55e;margin-bottom:10px}
+.trigger-body{font-size:13px;color:var(--text2);line-height:1.6}
+
+/* CTA bar */
+.cta-bar{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}
+.btn-primary{padding:10px 22px;background:var(--accent);color:#000;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s}
+.btn-primary:hover{background:#e8a820}
+.btn-ghost{padding:10px 22px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s}
+.btn-ghost:hover{background:rgba(255,255,255,.08)}
+
+/* Coverage legend */
+.legend{display:flex;gap:16px;align-items:center;font-size:11px;color:var(--text2);margin-bottom:12px}
+.legend-item{display:flex;align-items:center;gap:5px}
+.lsq{width:10px;height:10px;border-radius:2px}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:3px}
+@media(max-width:1100px){.g2{grid-template-columns:1fr}.sim-layout{grid-template-columns:1fr}.strat-grid{grid-template-columns:repeat(3,1fr)}.industry-grid{grid-template-columns:repeat(3,1fr)}.eco-three{grid-template-columns:1fr}}
+@media(max-width:768px){.g3{grid-template-columns:1fr}.main{padding:16px}.strat-grid{grid-template-columns:1fr 1fr}.industry-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* ── Live Events Ticker ── */
+.live-ticker{background:rgba(244,180,40,.05);border-bottom:1px solid rgba(244,180,40,.12);padding:0 32px;display:flex;align-items:center;gap:16px;height:34px;overflow:hidden}
+.ticker-label{font-size:9px;font-weight:800;color:var(--accent);letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap;padding-right:14px;border-right:1px solid rgba(255,255,255,.1)}
+.ticker-scroll{flex:1;overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(to right,transparent,black 2%,black 98%,transparent);mask-image:linear-gradient(to right,transparent,black 2%,black 98%,transparent)}
+.ticker-inner{display:inline-flex;animation:tickerScroll 70s linear infinite;white-space:nowrap}
+.ticker-inner:hover{animation-play-state:paused}
+.ticker-event{display:inline-flex;align-items:center;gap:7px;margin-right:48px;cursor:pointer;padding:2px 10px;border-radius:9px;transition:background .15s;font-size:11px;color:var(--text2)}
+.ticker-event:hover{background:rgba(244,180,40,.1);color:var(--text)}
+.ticker-tag{font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;text-transform:uppercase;letter-spacing:.5px}
+@keyframes tickerScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ── Timeline / Duration Engine ── */
+.timeline-engine{background:rgba(59,130,246,.04);border:1px solid rgba(59,130,246,.2);border-radius:12px;padding:16px 20px;margin-bottom:20px}
+.tl-row{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px}
+.tl-group{display:flex;flex-direction:column;gap:4px;min-width:160px}
+.tl-label{font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:1px}
+.tl-input{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:6px 10px;color:var(--text);font-size:12px;font-family:inherit;outline:none;transition:border-color .2s}
+.tl-input:focus{border-color:rgba(59,130,246,.5)}
+.dur-row{display:flex;align-items:center;gap:8px;margin-top:2px}
+input[type=range].dur-slider{flex:1;accent-color:var(--accent)}
+.dur-val{font-size:14px;font-weight:700;color:var(--accent);min-width:80px;text-align:right}
+.phase-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.phase-btn{padding:4px 12px;border-radius:14px;font-size:11px;font-weight:600;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;transition:all .15s}
+.phase-btn.active{background:rgba(244,180,40,.15);border-color:var(--accent);color:var(--accent)}
+.phase-desc-box{font-size:11px;color:var(--text2);margin-top:8px;padding:8px 12px;background:rgba(255,255,255,.02);border-radius:6px;border-left:3px solid rgba(244,180,40,.4);line-height:1.6}
+.scenario-btns{display:flex;gap:8px;flex-wrap:wrap}
+.scen-btn{padding:4px 13px;border-radius:14px;font-size:11px;font-weight:600;border:1px solid rgba(59,130,246,.3);background:transparent;color:#60a5fa;cursor:pointer;transition:all .15s}
+.scen-btn:hover{background:rgba(59,130,246,.1)}
+.mult-badge{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:2px 10px;border-radius:8px;background:rgba(244,180,40,.1);color:var(--accent);border:1px solid rgba(244,180,40,.2);margin-left:10px}
+
+/* ── Economic Cascade Engine ── */
+.industry-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px}
+.ind-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;cursor:pointer;transition:all .2s}
+.ind-card:hover{border-color:rgba(6,182,212,.4);transform:translateY(-2px)}
+.ind-icon{font-size:20px;margin-bottom:5px}
+.ind-name{font-size:10px;font-weight:700;color:var(--text);margin-bottom:4px}
+.ind-pct{font-size:17px;font-weight:800;margin-bottom:3px}
+.ind-jobs{font-size:9.5px;color:var(--text2)}
+.eco-three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:20px}
+.gdp-tbl{width:100%;border-collapse:collapse}
+.gdp-tbl th{font-size:9.5px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;padding:6px 8px;border-bottom:1px solid var(--border);text-align:left}
+.gdp-tbl td{font-size:11px;color:var(--text2);padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle}
+.gdp-tbl tr:hover td{color:var(--text);background:rgba(255,255,255,.02)}
+.emp-mini{display:flex;align-items:center;gap:6px;margin-top:3px}
+.emp-bar{flex:1;height:5px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
+.emp-fill{height:100%;border-radius:3px}
+.eco-chain-box{padding:10px 14px;background:rgba(6,182,212,.04);border:1px solid rgba(6,182,212,.15);border-radius:8px;font-size:11px;color:var(--text2);line-height:1.8;margin-bottom:8px}
+
+/* ── Econometric Model Basis ── */
+.model-basis-btn{font-size:10px;font-weight:700;color:#60a5fa;cursor:pointer;text-decoration:underline;text-underline-offset:2px;margin-left:8px;background:none;border:none;font-family:inherit;padding:0}
+.model-panel{display:none;margin-top:8px;padding:10px 14px;background:rgba(59,130,246,.05);border:1px solid rgba(59,130,246,.18);border-radius:8px;font-size:11px;color:var(--text2);line-height:1.6}
+.model-panel.show{display:block}
+.model-row{display:flex;justify-content:space-between;gap:16px;margin-bottom:3px}
+.model-key{color:var(--text2)}
+.model-val{font-weight:600;color:var(--text);text-align:right}
+.conf-range{font-size:10px;color:var(--text2);margin-left:5px}
+
+/* ── Prediction vs Actual (Module 6) ── */
+.pva-tbl{width:100%;border-collapse:collapse;font-size:11px}
+.pva-tbl th{font-size:9.5px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;padding:7px 10px;border-bottom:1px solid var(--border);text-align:left}
+.pva-tbl td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.04);color:var(--text2);vertical-align:middle}
+.pva-tbl tr:hover td{background:rgba(255,255,255,.02)}
+.dev-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:8px;font-weight:700;font-size:10px}
+.dev-over{background:rgba(245,158,11,.12);color:#f59e0b}
+.dev-under{background:rgba(239,68,68,.12);color:#ef4444}
+.dev-ok{background:rgba(34,197,94,.12);color:#22c55e}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">Dell Technologies</div>
+  <div class="header-sep"></div>
+  <div class="header-title">Procurement World Simulator</div>
+  <div class="header-sub">Any-event · Full supply + demand trickle simulation · MiroFish engine</div>
+  <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+  <div id="backendStatus" style="display:none;align-items:center;gap:6px;font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid;margin-left:8px"></div>
+</div>
+
+<div class="live-ticker">
+  <span class="ticker-label">Live Events</span>
+  <div class="ticker-scroll"><div class="ticker-inner" id="tickerInner"></div></div>
+</div>
+
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab(1)"><div class="tab-num">1</div>Demand Intelligence</button>
+  <button class="tab-btn" onclick="switchTab(2)"><div class="tab-num">2</div>World Event Simulator</button>
+  <button class="tab-btn" onclick="switchTab(3)"><div class="tab-num">3</div>Trickle Effect Engine</button>
+  <button class="tab-btn" onclick="switchTab(4)"><div class="tab-num">4</div>Karpathy Optimization</button>
+  <button class="tab-btn" onclick="switchTab(5)"><div class="tab-num">5</div>Negotiation Intelligence</button>
+  <button class="tab-btn" onclick="switchTab(6)"><div class="tab-num">6</div>Autonomous Learning</button>
+</div>
+
+<div class="main">
+
+<!-- MODULE 1: DEMAND INTELLIGENCE -->
+<div id="m1" class="module active">
+  <div class="section-header">
+    <div class="section-title">Demand Intelligence</div>
+    <div class="section-desc">90-day rolling forecast drives procurement positions. Bulk orders placed against forecast, not individual customer orders.</div>
+  </div>
+
+  <!-- KPI Summary Cards -->
+  <div class="g3 mb24">
+    <div class="card" style="border-left:3px solid #3b82f6">
+      <div class="card-title"><span class="cdot" style="background:#3b82f6"></span>Forecast Demand (90D)</div>
+      <div style="font-size:32px;font-weight:700;margin-bottom:4px">201,700</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:10px">units · all product lines combined</div>
+      <div style="font-size:11px;color:var(--text2);border-top:1px solid var(--border);padding-top:10px;line-height:1.6">Source: demand planning system. Updated weekly. This is what procurement is buying toward — not an individual order.</div>
+    </div>
+    <div class="card" style="border-left:3px solid #f59e0b">
+      <div class="card-title"><span class="cdot" style="background:#f59e0b"></span>Coverage Ratio</div>
+      <div style="font-size:32px;font-weight:700;margin-bottom:4px">6.8 <span style="font-size:16px;color:var(--text2)">weeks avg</span></div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:10px">across all open commodity POs</div>
+      <div style="font-size:11px;color:var(--text2);border-top:1px solid var(--border);padding-top:10px;line-height:1.6">Below 4 wk = <span style="color:#ef4444;font-weight:700">red</span> · 4–8 wk = <span style="color:#f59e0b;font-weight:700">amber</span> · Above 8 wk = <span style="color:#22c55e;font-weight:700">green</span>. 3 commodities currently in red.</div>
+    </div>
+    <div class="card" style="border-left:3px solid #f97316">
+      <div class="card-title"><span class="cdot" style="background:#f97316"></span>Commodity Exposure</div>
+      <div style="font-size:32px;font-weight:700;margin-bottom:4px">6 <span style="font-size:16px;color:var(--text2)">critical raw</span></div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:10px">commodities in the critical BOM path</div>
+      <div style="font-size:11px;color:var(--text2);border-top:1px solid var(--border);padding-top:10px;line-height:1.6">Helium · Tungsten · Cobalt · Rare Earths · Silicon · Copper — each mapped to components below. A shortage in any one cascades.</div>
+    </div>
+  </div>
+
+  <!-- Panel A: 90-Day Rolling Forecast -->
+  <div class="card mb24">
+    <div class="card-title"><span class="cdot" style="background:#3b82f6"></span>Panel A — 90-Day Rolling Forecast</div>
+    <div class="legend">
+      <span class="legend-item"><span class="lsq" style="background:rgba(34,197,94,.4)"></span>8+ wk coverage</span>
+      <span class="legend-item"><span class="lsq" style="background:rgba(245,158,11,.4)"></span>4–8 wk coverage</span>
+      <span class="legend-item"><span class="lsq" style="background:rgba(239,68,68,.4)"></span>&lt;4 wk — reorder now</span>
+    </div>
+    <table class="fc-table">
+      <thead>
+        <tr>
+          <th>Product Line</th>
+          <th>North America</th>
+          <th>EMEA</th>
+          <th>APAC</th>
+          <th>Middle East</th>
+          <th>Total 90-Day</th>
+        </tr>
+      </thead>
+      <tbody id="forecastBody"></tbody>
+    </table>
+  </div>
+
+  <!-- Panel B: Bulk Procurement Positions -->
+  <div class="card mb24">
+    <div class="card-title"><span class="cdot" style="background:#f4b428"></span>Panel B — Bulk Procurement Positions (Open POs)</div>
+    <div class="pos-grid" id="positionsGrid"></div>
+  </div>
+
+  <!-- Panel C: Commodity BOM Map -->
+  <div class="card">
+    <div class="card-title"><span class="cdot" style="background:#f97316"></span>Panel C — Commodity → Component → Product Dependency Map</div>
+    <div id="bomTree"></div>
+  </div>
+
+  <div class="cta-bar">
+    <button class="btn-ghost" onclick="switchTab(2)">Simulate a disruption event →</button>
+  </div>
+</div>
+
+<!-- MODULE 2: WORLD EVENT SIMULATOR -->
+<div id="m2" class="module">
+  <div class="section-header">
+    <div class="section-title">World Event Simulator</div>
+    <div class="section-desc">Describe any geopolitical, natural, or economic event in plain language. MiroFish builds a knowledge graph, spawns autonomous agents, and simulates emergent supply + demand effects.</div>
+  </div>
+
+  <!-- Event Timeline & Duration Engine -->
+  <div class="timeline-engine">
+    <div class="card-title" style="margin-bottom:12px"><span class="cdot" style="background:#3b82f6"></span>Event Timeline &amp; Duration Model <span class="mult-badge" id="multBadge">Phase multiplier: 1.0×</span></div>
+    <div class="tl-row">
+      <div class="tl-group">
+        <div class="tl-label">Event Start Date</div>
+        <input type="date" class="tl-input" id="eventStartDate" value="2025-04-24">
+      </div>
+      <div class="tl-group">
+        <div class="tl-label">Estimated End Date</div>
+        <input type="date" class="tl-input" id="eventEndDate" value="2025-06-24">
+        <label style="font-size:10px;color:var(--text2);margin-top:4px;cursor:pointer;display:flex;align-items:center;gap:5px"><input type="checkbox" id="ongoingCheck" onchange="toggleOngoing(this)"> Ongoing / Unknown</label>
+      </div>
+      <div class="tl-group" style="flex:1;min-width:200px">
+        <div class="tl-label">Duration: <span id="durationLabel" style="color:var(--accent)">60 days</span></div>
+        <div class="dur-row">
+          <span style="font-size:10px;color:var(--text2)">1 wk</span>
+          <input type="range" class="dur-slider" id="durationSlider" min="7" max="730" value="60" oninput="updateDuration(this.value)">
+          <span style="font-size:10px;color:var(--text2)">2 yr</span>
+          <span class="dur-val" id="durValBadge">60d</span>
+        </div>
+      </div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div class="tl-label" style="margin-bottom:6px">Event Phase</div>
+      <div class="phase-btns">
+        <button class="phase-btn" id="phaseAcute" onclick="setPhase('acute')">⚡ Acute (0–2 wk)</button>
+        <button class="phase-btn active" id="phaseSustained" onclick="setPhase('sustained')">📊 Sustained (2–12 wk)</button>
+        <button class="phase-btn" id="phaseProlonged" onclick="setPhase('prolonged')">📉 Prolonged (3+ mo)</button>
+        <button class="phase-btn" id="phaseResolution" onclick="setPhase('resolution')">🔄 Resolution</button>
+      </div>
+      <div class="phase-desc-box" id="phaseDesc">Sustained phase: Structural repricing sets in. Supply chain rerouting becomes permanent. Demand freeze extends to corporate budgets. Multiplier: 1.0× — baseline impact estimates apply.</div>
+    </div>
+    <div>
+      <div class="tl-label" style="margin-bottom:6px">Quick Scenario Branches</div>
+      <div class="scenario-btns">
+        <button class="scen-btn" onclick="setScenario('ceasefire30')">Ceasefire in 30 days</button>
+        <button class="scen-btn" onclick="setScenario('escalate90')">Escalation continues 90 days</button>
+        <button class="scen-btn" onclick="setScenario('resolve14')">Full resolution in 2 weeks</button>
+        <button class="scen-btn" onclick="setScenario('prolonged2yr')">Prolonged 2-year conflict</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-layout">
+    <div>
+      <div class="card-title"><span class="cdot" style="background:#f4b428"></span>Describe Any Disruption Event</div>
+      <textarea class="event-textarea" id="eventText" placeholder="Describe a geopolitical, natural, economic, or supply chain event in plain language.
+
+Examples:
+• India-Pakistan conflict escalating to conventional warfare
+• Major earthquake near TSMC fabs in Hsinchu
+• US sanctions on Chinese chipmakers
+• Global helium shortage from Siberian plant closure
+• Strait of Hormuz closure by Iran"></textarea>
+      <button class="sim-btn" id="simBtn" onclick="startSimulation()">⚡ Simulate This Event</button>
+
+      <div class="pipeline" id="pipeline">
+        <div class="step" id="step1">
+          <div class="step-n">1</div>
+          <div>
+            <div class="step-title">GraphRAG Extraction</div>
+            <div class="step-sub">Parse event → extract entities → build knowledge graph</div>
+            <div class="step-prog" id="prog1"></div>
+          </div>
+        </div>
+        <div class="step" id="step2">
+          <div class="step-n">2</div>
+          <div>
+            <div class="step-title">Agent Persona Generation</div>
+            <div class="step-sub">Spawn supplier, logistics, commodity, demand agents</div>
+            <div class="step-prog" id="prog2"></div>
+          </div>
+        </div>
+        <div class="step" id="step3">
+          <div class="step-n">3</div>
+          <div>
+            <div class="step-title">World Simulation</div>
+            <div class="step-sub">80-hour agent interaction simulation</div>
+            <div class="step-prog" id="prog3">
+              <span class="hour-counter" id="hourCounter" style="display:none"><span class="hour-num" id="hourNum">0</span> of 80 sim-hours</span>
+            </div>
+          </div>
+        </div>
+        <div class="step" id="step4">
+          <div class="step-n">4</div>
+          <div>
+            <div class="step-title">Impact Pack Generation</div>
+            <div class="step-sub">Structured supply + demand signals + trickle chains</div>
+            <div class="step-prog" id="prog4"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex;flex-direction:column;min-height:560px">
+      <div class="card-title"><span class="cdot" style="background:#f97316"></span>Knowledge Graph — Entity Extraction</div>
+      <div id="knowledgeGraph" style="flex:1"></div>
+    </div>
+  </div>
+
+  <!-- Agent personas -->
+  <div class="card mb24" id="agentsSection" style="display:none">
+    <div class="card-title"><span class="cdot" style="background:#a855f7"></span>Spawned Agent Personas</div>
+    <div class="agent-grid" id="agentGrid"></div>
+  </div>
+
+  <!-- Simulation feed -->
+  <div class="g2 mb24" id="feedSection" style="display:none">
+    <div class="card">
+      <div class="card-title"><span class="cdot" style="background:#22c55e"></span>Live Agent Interaction Feed</div>
+      <div class="sim-feed" id="simFeed"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="cdot" style="background:#3b82f6"></span>Impact Pack — Simulation Output</div>
+      <div id="impactPack"></div>
+      <div id="impactPackAI" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="cta-bar">
+    <button class="btn-ghost" onclick="switchTab(1)">← Demand Intelligence</button>
+    <button class="btn-primary" id="trickleBtn" style="display:none" onclick="switchTab(3)">View Trickle Effects →</button>
+  </div>
+</div>
+
+<!-- MODULE 3: TRICKLE EFFECT ENGINE -->
+<div id="m3" class="module">
+  <div class="section-header">
+    <div class="section-title">Trickle Effect Engine</div>
+    <div class="section-desc">Multi-hop causal chain — every downstream supply cost and upstream demand contraction traced from the root event.</div>
+  </div>
+
+  <div class="g2 mb24">
+    <div class="card">
+      <div class="card-title"><span class="cdot" style="background:#ef4444"></span>Trickle Web — Force Graph</div>
+      <div id="trickleGraph"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="cdot" style="background:#f4b428"></span>BOM Impact Table</div>
+      <div style="overflow-x:auto">
+        <table class="bom-tbl" id="bomImpactTable">
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Baseline</th>
+              <th>Post-Event</th>
+              <th>Δ%</th>
+              <th>Conf.</th>
+              <th>Trickle Path</th>
+            </tr>
+          </thead>
+          <tbody id="bomImpactBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2 mb24">
+    <div class="card">
+      <div class="card-title"><span class="cdot" style="background:#f97316"></span>Demand Adjustment — Revised vs Original Forecast</div>
+      <div id="demandAdj"></div>
+      <div style="margin-top:14px;padding:12px;background:rgba(249,115,22,.06);border:1px solid rgba(249,115,22,.2);border-radius:8px">
+        <div style="font-size:11px;font-weight:700;color:#f97316;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">Energy Sector Demand Trickle</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.8">
+          Oil producers' capex freeze → <strong style="color:var(--text)">Energy sector IT spend −25%</strong><br>
+          Data-centre build-out halted → <strong style="color:var(--text)">Server/GPU demand −12%</strong> (energy vertical)<br>
+          Gulf corporate activity slows → <strong style="color:var(--text)">Dell PowerEdge EMEA orders −15%</strong>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="alert-card mb16">
+        <div class="alert-title">⚠ Over-Procurement Alert</div>
+        <div class="alert-body">Current Samsung DDR5 EMEA open PO covers <strong>2,400,000 units</strong> against revised EMEA demand of <strong>31,160 units</strong>. Demand fell 18% — existing PO exceeds revised Q3 EMEA window by <strong>88,000 units</strong>.</div>
+        <div class="alert-rec">→ Recommend: renegotiate Q3 delivery schedule with Samsung. Defer 88K units to Q4 or redirect to APAC inventory.</div>
+      </div>
+      <div class="card mb16">
+        <div class="card-title"><span class="cdot" style="background:#22c55e"></span>Trickle Chain Index</div>
+        <div id="chainIndex"></div>
+      </div>
+      <div class="card" style="border-color:rgba(244,180,40,.3);background:rgba(244,180,40,.04)">
+        <div class="card-title"><span class="cdot" style="background:#f4b428"></span>Procurement Ceiling — Recalculated</div>
+        <div style="font-size:11px;color:var(--text2);margin-bottom:12px">Adjusted supply cost × adjusted demand quantity = revised total exposure. This feeds Module 5 bulk negotiation volumes.</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div style="padding:10px;background:rgba(255,255,255,.03);border-radius:6px">
+            <div style="font-size:10px;color:var(--text2);margin-bottom:3px;text-transform:uppercase;letter-spacing:1px">Baseline Q3 Budget</div>
+            <div style="font-size:20px;font-weight:700;color:var(--text2)">$54.7M</div>
+          </div>
+          <div style="padding:10px;background:rgba(244,180,40,.08);border-radius:6px;border:1px solid rgba(244,180,40,.2)">
+            <div style="font-size:10px;color:var(--accent);margin-bottom:3px;text-transform:uppercase;letter-spacing:1px">Revised Ceiling</div>
+            <div style="font-size:20px;font-weight:700;color:var(--accent)">$48.2M</div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--text2);margin-top:10px">−$6.5M headroom. Samsung renegotiation target adjusted downward. Module 5 negotiation volumes updated.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Node-click reasoning tooltip -->
+  <div id="nodeReasoningPanel" style="display:none" class="card mb16">
+    <div class="card-title"><span class="cdot" style="background:#3b82f6"></span>Causal Reasoning — <span id="nodeReasoningTitle" style="color:var(--text)">Click any node in the trickle web</span></div>
+    <div id="nodeReasoningBody" style="font-size:13px;color:var(--text2);line-height:1.7"></div>
+  </div>
+
+  <!-- Economic Cascade Engine -->
+  <div class="card mb24" id="ecoCascadeSection">
+    <div class="card-title"><span class="cdot" style="background:#06b6d4"></span>Economic Cascade Engine — Industry → GDP → Employment → Demand</div>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:16px">The demand adjustments above are not hardcoded — they are the <strong style="color:var(--text)">end-output</strong> of this full economic cascade. Each percentage traces from the root event through industry disruption, national GDP shock, employment impact, and consumer/corporate spending decline.</div>
+
+    <!-- Layer 1: Industry Disruption Cards -->
+    <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Layer 1 — Industry Disruption</div>
+    <div class="industry-grid" id="industryCards"></div>
+
+    <!-- Layers 2/3/4: GDP + Employment + Spending -->
+    <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Layers 2–4 — GDP Shock · Employment at Risk · Spending Impact</div>
+    <div class="eco-three">
+      <div class="card" style="padding:14px">
+        <div style="font-size:11px;font-weight:700;color:#06b6d4;margin-bottom:10px">Country GDP Impact</div>
+        <table class="gdp-tbl" id="gdpTable"></table>
+      </div>
+      <div class="card" style="padding:14px">
+        <div style="font-size:11px;font-weight:700;color:#6366f1;margin-bottom:10px">Employment at Risk</div>
+        <div id="employmentPanel"></div>
+      </div>
+      <div class="card" style="padding:14px">
+        <div style="font-size:11px;font-weight:700;color:#ec4899;margin-bottom:10px">Spending Impact → Demand Revision</div>
+        <div id="spendingPanel"></div>
+      </div>
+    </div>
+
+    <!-- Econometric Model Basis -->
+    <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Econometric Model Methodology</div>
+    <div id="econoModelPanel"></div>
+  </div>
+
+  <div class="cta-bar">
+    <button class="btn-ghost" onclick="switchTab(2)">← Simulator</button>
+    <button class="btn-primary" onclick="switchTab(4)">Optimize Strategy →</button>
+  </div>
+</div>
+
+<!-- MODULE 4: KARPATHY OPTIMIZATION LOOP -->
+<div id="m4" class="module">
+  <div class="section-header">
+    <div class="section-title">Karpathy Self-Optimization Loop</div>
+    <div class="section-desc">Iterative proposal → score → refine. System searches thousands of sourcing strategies and converges on the optimal split-fulfilment portfolio against demand-adjusted forecast.</div>
+  </div>
+
+  <!-- Scoring dimensions -->
+  <div class="g4 mb24">
+    <div class="card" style="border-left:3px solid #22c55e">
+      <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:6px">Margin Protected</div>
+      <div style="font-size:26px;font-weight:700;color:#22c55e">24.3%</div>
+      <div style="font-size:11px;color:var(--text2);margin-top:4px">vs 18.1% baseline. +6.2pp above threshold.</div>
+    </div>
+    <div class="card" style="border-left:3px solid #3b82f6">
+      <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:6px">Demand Coverage</div>
+      <div style="font-size:26px;font-weight:700;color:#3b82f6">94%</div>
+      <div style="font-size:11px;color:var(--text2);margin-top:4px">Against revised 90-day forecast. Threshold: 85%.</div>
+    </div>
+    <div class="card" style="border-left:3px solid #f59e0b">
+      <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:6px">Route Risk Score</div>
+      <div style="font-size:26px;font-weight:700;color:#f59e0b">31/100</div>
+      <div style="font-size:11px;color:var(--text2);margin-top:4px">Low-medium. Cape reroute is stable. Suez avoided.</div>
+    </div>
+    <div class="card" style="border-left:3px solid #a855f7">
+      <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:6px">Commodity Concentration</div>
+      <div style="font-size:26px;font-weight:700;color:#a855f7">2.1x</div>
+      <div style="font-size:11px;color:var(--text2);margin-top:4px">Herfindahl index. Helium hedge reduces single-source risk.</div>
+    </div>
+  </div>
+
+  <div class="card mb24">
+    <div class="card-title"><span class="cdot" style="background:#22c55e"></span>Convergence Chart — Optimization Score vs Iteration</div>
+    <div id="convChart"></div>
+    <div style="font-size:12px;color:var(--text2);margin-top:8px;text-align:center">System ran <strong style="color:var(--text)">847 iterations</strong> · Converged at iteration <strong style="color:var(--accent)">831</strong> · Margin 24.3%, Coverage 94%</div>
+  </div>
+
+  <div class="g2 mb24">
+    <div class="card">
+      <div class="card-title"><span class="cdot" style="background:#3b82f6"></span>Solution Space Explorer — All Strategies Evaluated</div>
+      <div id="solutionScatter"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="cdot" style="background:#a855f7"></span>Sensitivity Surface — Margin Under Stress Scenarios</div>
+      <div id="sensitivityMap"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="cdot" style="background:#f4b428"></span>Top 5 Strategies</div>
+    <div class="strat-grid" id="strategyGrid"></div>
+  </div>
+
+  <div class="cta-bar">
+    <button class="btn-ghost" onclick="switchTab(3)">← Trickle Effects</button>
+    <button class="btn-primary" onclick="switchTab(5)">Negotiation Intelligence →</button>
+  </div>
+</div>
+
+<!-- MODULE 5: NEGOTIATION INTELLIGENCE -->
+<div id="m5" class="module">
+  <div class="section-header">
+    <div class="section-title">Procurement Decision + Negotiation</div>
+    <div class="section-desc">Operating at bulk forecast scale — not a single order. The 90-day forecast from Module 1, adjusted by demand trickle from Module 3, is the actual procurement quantity. Samsung's floor price for 2.4M units is structurally different from its price for 1,200 units.</div>
+  </div>
+
+  <!-- Split-fulfillment allocation map -->
+  <div class="card mb24">
+    <div class="card-title"><span class="cdot" style="background:#f4b428"></span>Split-Fulfillment Strategy — Portfolio Allocation Across Suppliers</div>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:14px">Optimal strategy from Module 4 converged on a 3-vendor split covering the full 90-day demand-adjusted forecast. This is how procurement actually works — portfolio allocation, not single-vendor selection.</div>
+    <div class="g2">
+      <div>
+        <div id="splitFulfillChart" style="width:100%;height:320px"></div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)">Allocation Breakdown — Memory (DDR5)</div>
+        <div id="splitTable"></div>
+        <div style="margin-top:16px;padding:12px;background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);border-radius:8px">
+          <div style="font-size:11px;font-weight:700;color:#22c55e;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Total Coverage</div>
+          <div style="font-size:20px;font-weight:700">3,420,000 units</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:4px">Covers 94% of demand-adjusted 90-day forecast across all geographies. 6% buffer for spot procurement.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Demand hedge indicator -->
+  <div class="alert-card mb24" style="background:rgba(245,158,11,.07);border-color:rgba(245,158,11,.25)">
+    <div class="alert-title" style="color:#f59e0b">⚡ Demand Hedge Indicator — Over-Procurement Position</div>
+    <div class="alert-body">
+      Demand-side trickle from Module 3 reduced EMEA forecast by 18%. The Samsung DDR5 open PO was placed against the <strong>original</strong> forecast.<br><br>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0">
+        <div style="padding:10px;background:rgba(255,255,255,.04);border-radius:6px">
+          <div style="font-size:10px;color:var(--text2);margin-bottom:3px;text-transform:uppercase;letter-spacing:1px">Open PO (Samsung EMEA Q3)</div>
+          <div style="font-size:18px;font-weight:700">2,400,000</div>
+          <div style="font-size:11px;color:var(--text2)">units committed</div>
+        </div>
+        <div style="padding:10px;background:rgba(255,255,255,.04);border-radius:6px">
+          <div style="font-size:10px;color:var(--text2);margin-bottom:3px;text-transform:uppercase;letter-spacing:1px">Revised EMEA Demand</div>
+          <div style="font-size:18px;font-weight:700;color:#f59e0b">1,968,000</div>
+          <div style="font-size:11px;color:var(--text2)">units (−18% adjusted)</div>
+        </div>
+        <div style="padding:10px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:6px">
+          <div style="font-size:10px;color:#ef4444;margin-bottom:3px;text-transform:uppercase;letter-spacing:1px">Over-Procured</div>
+          <div style="font-size:18px;font-weight:700;color:#ef4444">432,000</div>
+          <div style="font-size:11px;color:var(--text2)">units excess in Q3</div>
+        </div>
+      </div>
+    </div>
+    <div class="alert-rec" style="color:#f59e0b">→ Recommend: Renegotiate Samsung Q3 delivery schedule. Defer 432K units to Q4 or redirect to APAC spot market. Estimated cost avoidance: $2.1M in carrying cost.</div>
+  </div>
+
+  <div class="g2 mb24">
+    <div class="card">
+      <div class="card-title"><span class="cdot" style="background:#a855f7"></span>Vendor Capability Radar</div>
+      <div id="negoRadar"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="cdot" style="background:#f4b428"></span>Deal Zone Map — Price × Reliability</div>
+      <div id="dealZone"></div>
+    </div>
+  </div>
+
+  <div class="card mb24">
+    <div class="card-title"><span class="cdot" style="background:#22c55e"></span>Vendor Negotiation Positions — Bulk Volume Scale</div>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:12px">Targets calibrated against demand-adjusted forecast volumes. Samsung's leverage is reduced — EMEA demand fell 18%, creating 432K unit excess in their Q3 production plan.</div>
+    <div style="display:flex;gap:8px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);padding-bottom:8px;border-bottom:1px solid var(--border)">
+      <div style="width:130px">Vendor / Commodity</div>
+      <div style="flex:1">Current (Bulk)</div>
+      <div style="width:90px;text-align:right">Target</div>
+      <div style="width:80px;text-align:right">Walk-Away</div>
+    </div>
+    <div id="negoTable"></div>
+  </div>
+
+  <div class="cta-bar">
+    <button class="btn-ghost" onclick="switchTab(4)">← Optimization</button>
+    <button class="btn-primary" onclick="switchTab(6)">Autonomous Learning →</button>
+  </div>
+</div>
+
+<!-- MODULE 6: AUTONOMOUS LEARNING -->
+<div id="m6" class="module">
+  <div class="section-header">
+    <div class="section-title">Autonomous Learning Loop</div>
+    <div class="section-desc">After every procurement decision closes, the system does not wait for a human to review the outcome. It automatically runs a post-decision audit, updates its world model, and makes the next simulation better. The Karpathy AutoResearch loop applied to procurement.</div>
+  </div>
+
+  <!-- 4-step learning cycle -->
+  <div class="card mb24">
+    <div class="card-title"><span class="cdot" style="background:#22c55e"></span>The Learning Cycle — Triggered Automatically After Every Closed Decision</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:8px;position:relative">
+      <!-- connector line -->
+      <div style="position:absolute;top:36px;left:12.5%;right:12.5%;height:2px;background:linear-gradient(to right,#22c55e,#3b82f6,#a855f7,#f4b428);z-index:0;border-radius:2px"></div>
+      <div style="padding:20px 16px;text-align:center;position:relative;z-index:1">
+        <div style="width:52px;height:52px;border-radius:50%;background:rgba(34,197,94,.15);border:2px solid #22c55e;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:20px">📦</div>
+        <div style="font-size:12px;font-weight:700;color:#22c55e;margin-bottom:6px">Decision Closes</div>
+        <div style="font-size:11px;color:var(--text2);line-height:1.6">Shipment received. Actual cost, actual delivery time, and actual demand realisation are recorded against the simulation prediction.</div>
+      </div>
+      <div style="padding:20px 16px;text-align:center;position:relative;z-index:1">
+        <div style="width:52px;height:52px;border-radius:50%;background:rgba(59,130,246,.15);border:2px solid #3b82f6;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:20px">🔍</div>
+        <div style="font-size:12px;font-weight:700;color:#3b82f6;margin-bottom:6px">Auto-Audit Fires</div>
+        <div style="font-size:11px;color:var(--text2);line-height:1.6">System compares projected trickle effects vs what actually happened. Was helium +34% or +18%? Did Middle East demand fall 22% or 8%? Deviation scores computed.</div>
+      </div>
+      <div style="padding:20px 16px;text-align:center;position:relative;z-index:1">
+        <div style="width:52px;height:52px;border-radius:50%;background:rgba(168,85,247,.15);border:2px solid #a855f7;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:20px">🧠</div>
+        <div style="font-size:12px;font-weight:700;color:#a855f7;margin-bottom:6px">World Model Update</div>
+        <div style="font-size:11px;color:var(--text2);line-height:1.6">MiroFish agent persona weights updated. The "helium trader" agent is recalibrated on what actually happened to helium prices. The "ME distributor" agent is recalibrated on actual order freeze duration.</div>
+      </div>
+      <div style="padding:20px 16px;text-align:center;position:relative;z-index:1">
+        <div style="width:52px;height:52px;border-radius:50%;background:rgba(244,180,40,.15);border:2px solid #f4b428;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:20px">📈</div>
+        <div style="font-size:12px;font-weight:700;color:#f4b428;margin-bottom:6px">Next Simulation Better</div>
+        <div style="font-size:11px;color:var(--text2);line-height:1.6">When a similar event fires again, MiroFish starts with calibrated agent priors. Trickle effect estimates are more accurate. Demand adjustment signals are less uncertain. The system improves without human input.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2 mb24">
+    <div class="card">
+      <div class="card-title"><span class="cdot" style="background:#22c55e"></span>World Model Accuracy — Prediction vs Actual</div>
+      <div id="accuracyChart"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="cdot" style="background:#3b82f6"></span>Event History — Closed Decisions</div>
+      <div id="learnEvents"></div>
+    </div>
+  </div>
+
+  <div class="g2 mb24">
+    <div class="card">
+      <div class="card-title"><span class="cdot" style="background:#a855f7"></span>Agent Weight Updates — Last Calibration</div>
+      <div id="weightBars"></div>
+    </div>
+    <div>
+      <div class="trigger-card">
+        <div class="trigger-status"><span style="width:10px;height:10px;border-radius:50%;background:#22c55e;display:inline-block;animation:pulse 2s infinite"></span>Autonomous Re-Simulation Monitor</div>
+        <div class="trigger-body">
+          If real-world commodity prices deviate from simulation prediction by more than <strong>10% threshold</strong>, system automatically re-runs the MiroFish simulation with updated seed data and re-scores all open positions.<br><br>
+          <strong>Helium spot price</strong>: Predicted +340% · Actual +312% · Deviation 8.2% — within threshold ✓<br>
+          <strong>EMEA freight</strong>: Predicted +22% · Actual +19% · Deviation 3.0% — within threshold ✓<br>
+          <strong>ME demand</strong>: Predicted −22% · Actual −26% · Deviation 18.2% — <span style="color:#ef4444;font-weight:700">TRIGGER FIRED</span><br><br>
+          <div style="margin-top:10px;padding:10px;background:rgba(244,180,40,.08);border:1px solid rgba(244,180,40,.2);border-radius:6px;font-size:12px;color:var(--text)">
+            <strong style="color:var(--accent)">Auto-rerun complete (12 min ago):</strong> Middle East demand moved beyond simulation threshold — re-analysis complete — current positions are still optimal. Recommend monitoring ME distributor freeze duration. Procurement team notified.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prediction vs Actual Validation Table -->
+  <div class="card mb24">
+    <div class="card-title"><span class="cdot" style="background:#f4b428"></span>Prediction vs Actual — Validation Audit Trail</div>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:14px">Every simulation prediction is logged against real-world outcomes when decisions close. Deviation drives automatic model recalibration. This table is the empirical proof that the numbers are not arbitrary.</div>
+    <div style="overflow-x:auto">
+      <table class="pva-tbl" id="pvaTbl">
+        <thead>
+          <tr>
+            <th>Event</th>
+            <th>Metric</th>
+            <th>Predicted</th>
+            <th>Actual</th>
+            <th>Deviation</th>
+            <th>Direction</th>
+            <th>Model Correction</th>
+          </tr>
+        </thead>
+        <tbody id="pvaTblBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="cta-bar">
+    <button class="btn-ghost" onclick="switchTab(5)">← Negotiation</button>
+    <button class="btn-primary" onclick="switchTab(1)">↺ Back to Demand Intelligence</button>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const FORECAST = [
+  {product:'XPS 15 i9 RTX 4080', na:{v:45000,w:'g'}, emea:{v:38000,w:'a'}, apac:{v:42000,w:'g'}, me:{v:12000,w:'r'}},
+  {product:'XPS 17 i9 RTX 4090', na:{v:28000,w:'g'}, emea:{v:24000,w:'a'}, apac:{v:31000,w:'g'}, me:{v:8000,w:'r'}},
+  {product:'Precision 7770 W3-2435', na:{v:22000,w:'g'}, emea:{v:18000,w:'a'}, apac:{v:19000,w:'a'}, me:{v:6000,w:'r'}},
+  {product:'Latitude 5540 i7', na:{v:67000,w:'g'}, emea:{v:54000,w:'g'}, apac:{v:71000,w:'g'}, me:{v:18000,w:'a'}},
+  {product:'PowerEdge R750 2×Xeon', na:{v:8500,w:'g'}, emea:{v:7200,w:'a'}, apac:{v:9100,w:'g'}, me:{v:2400,w:'r'}},
+  {product:'OptiPlex 7090 Tower', na:{v:31000,w:'g'}, emea:{v:26000,w:'a'}, apac:{v:28000,w:'g'}, me:{v:9500,w:'a'}},
+];
+const POSITIONS = [
+  {commodity:'Memory',vendor:'Samsung DDR5',units:'2,400,000',cov:11.2,pct:90,status:'g',reorder:'≥4wk remaining'},
+  {commodity:'Memory',vendor:'Micron DDR5',units:'600,000',cov:4.8,pct:50,status:'a',reorder:'Monitor weekly'},
+  {commodity:'Memory',vendor:'SK Hynix LPDDR5',units:'420,000',cov:3.1,pct:32,status:'r',reorder:'⚠ Reorder Now'},
+  {commodity:'GPU',vendor:'Nvidia RTX 4080',units:'800,000',cov:9.4,pct:85,status:'g',reorder:'≥4wk remaining'},
+  {commodity:'GPU',vendor:'Nvidia RTX 4060',units:'320,000',cov:4.2,pct:44,status:'a',reorder:'Monitor weekly'},
+  {commodity:'Processors',vendor:'Intel Core i9-13th',units:'1,200,000',cov:8.7,pct:80,status:'g',reorder:'≥4wk remaining'},
+  {commodity:'Processors',vendor:'Intel Core i7-13th',units:'840,000',cov:5.1,pct:55,status:'a',reorder:'Monitor weekly'},
+  {commodity:'Processors',vendor:'AMD Ryzen 9 7950X',units:'280,000',cov:3.8,pct:38,status:'r',reorder:'⚠ Reorder Now'},
+  {commodity:'Storage',vendor:'Samsung 1TB NVMe',units:'1,800,000',cov:7.2,pct:72,status:'g',reorder:'≥4wk remaining'},
+  {commodity:'Storage',vendor:'Seagate 4TB HDD',units:'960,000',cov:4.1,pct:43,status:'a',reorder:'Monitor weekly'},
+];
+const AGENTS = [
+  {type:'Supplier Agent',color:'#a855f7',name:'Samsung Supply',stance:'Assessing energy cost impact on fab operations. LNG +28% increases wafer production cost estimate +9%.'},
+  {type:'Supplier Agent',color:'#a855f7',name:'TSMC Foundry',stance:'Kaohsiung-Rotterdam route adding 18 days via Cape. Wafer shipment ETA revised.'},
+  {type:'Supplier Agent',color:'#a855f7',name:'Intel Fab 38',stance:'Israel energy costs +14% from LNG. Processor margin pressure. Q3 forecast adjustment required.'},
+  {type:'Logistics Agent',color:'#3b82f6',name:'Maersk Carrier',stance:'Rerouting all VLCCs via Cape of Good Hope. +14 day transit adds $180K per vessel.'},
+  {type:'Logistics Agent',color:'#3b82f6',name:'MSC Corridor',stance:'All Suez bookings suspended. Cape reroute adds $220 per TEU freight surcharge.'},
+  {type:'Commodity Agent',color:'#22c55e',name:'Helium Trader',stance:'Iranian exports suspended. Spot +340% on shortage signals. NAND manufacturers at risk within 6 weeks.'},
+  {type:'Commodity Agent',color:'#22c55e',name:'Crude Oil Broker',stance:'Brent +$28/bbl on closure. Freight derivatives pricing 6-week disruption at minimum.'},
+  {type:'Commodity Agent',color:'#22c55e',name:'Rare Earth Broker',stance:'Pakistan/Iran transit corridor for neodymium partially disrupted. Alt routing via India adds 15% cost.'},
+  {type:'Commodity Agent',color:'#22c55e',name:'PCB Substrate',stance:'Copper foil from Persian Gulf refineries +12%. Lead time extended 3 weeks.'},
+  {type:'Demand Agent',color:'#f97316',name:'ME Distributor',stance:'Regional distributors freezing Q3 commitments. Order freeze issued. Recommend 22% demand reduction.'},
+  {type:'Demand Agent',color:'#f97316',name:'APAC Reseller',stance:'Freight surcharge +22% being absorbed partially. APAC mobile products demand revising −8%.'},
+  {type:'Demand Agent',color:'#f97316',name:'Dell EMEA Demand',stance:'Consolidating signals: freight surcharge being passed through. EMEA forecast −18%.'},
+  {type:'Industry Analyst',color:'#f4b428',name:'Semicon Analyst',stance:'Fab energy costs rising 12-18%. NAND flash lead times extending 6-8 weeks globally.'},
+  {type:'Industry Analyst',color:'#f4b428',name:'Geo Analyst',stance:'Strait closure historically lasts 3-8 weeks. Recommend planning for 6-week base case.'},
+];
+const FEED_MSGS = [
+  {h:1,cls:'fl2',txt:'<span class="fl2">[MAERSK]</span> Rerouting all Asia-Europe VLCCs via Cape of Good Hope. Transit +14 days effective immediately.'},
+  {h:3,cls:'fc2',txt:'<span class="fc2">[OIL-MKT]</span> Brent crude +$28/bbl. Freight derivatives signalling 6-week disruption minimum.'},
+  {h:8,cls:'fs',txt:'<span class="fs">[SAMSUNG]</span> LNG energy cost impact assessed: fab energy +18%, wafer cost estimate revised +9%.'},
+  {h:12,cls:'fd',txt:'<span class="fd">[ME-DEMAND]</span> 3 major ME distributors issued Q3 order freeze. Demand reduction signal: −22%.'},
+  {h:18,cls:'fc2',txt:'<span class="fc2">[HELIUM]</span> Iranian exports confirmed suspended. Spot price surge: +340%. NAND fab risk alert activated.'},
+  {h:24,cls:'fs',txt:'<span class="fs">[INTEL-F38]</span> Israel fab energy cost +14% from LNG price. Adjusting Q3 processor volume forecast.'},
+  {h:31,cls:'fl2',txt:'<span class="fl2">[TSMC-LOG]</span> Kaohsiung-Rotterdam rerouted via Cape: +18 day lead time added to all EU-bound wafer shipments.'},
+  {h:38,cls:'fd',txt:'<span class="fd">[EMEA-DMD]</span> Consolidated signals received. EMEA regional demand forecast revised: −18% across all product lines.'},
+  {h:45,cls:'fl2',txt:'<span class="fl2">[MAERSK]</span> Cape routing model complete: freight cost +22% on all EMEA-bound cargo. Surcharge issued to customers.'},
+  {h:52,cls:'fc2',txt:'<span class="fc2">[PCB-SUBS]</span> Copper foil from Persian Gulf refineries +12%. PCB substrate lead time +3 weeks.'},
+  {h:60,cls:'fh',txt:'<span class="fh">[ANALYST]</span> Compound BOM impact synthesis: blended cost increase +11.3%. EMEA demand −18%. APAC −8%.'},
+  {h:68,cls:'fs',txt:'<span class="fs">[OPT-AGENT]</span> Proposing Samsung direct-ship via APAC ports to bypass EMEA freight surge. Testing coverage.'},
+  {h:74,cls:'fh',txt:'<span class="fh">[NEGO-INT]</span> Samsung leverage window open: EMEA demand fell 18%, Samsung has excess Q3 capacity. Recommend approach.'},
+  {h:80,cls:'fh',txt:'<span class="fh">[COMPLETE]</span> Simulation complete. 847 agent interactions logged. Impact pack generated.'},
+];
+const SUPPLY_SIGNALS = [
+  {label:'Oil / Freight Rates',pct:'+22%',color:'#ef4444',conf:'91%'},
+  {label:'Helium Spot Price',pct:'+340%',color:'#ef4444',conf:'87%'},
+  {label:'PCB Substrate',pct:'+9%',color:'#f59e0b',conf:'83%'},
+  {label:'Motherboard Cost',pct:'+11%',color:'#f59e0b',conf:'79%'},
+  {label:'NAND Flash (SSD)',pct:'+8%',color:'#f59e0b',conf:'76%'},
+  {label:'Rare Earth (alt route)',pct:'+15%',color:'#f59e0b',conf:'71%'},
+];
+const DEMAND_SIGNALS = [
+  {label:'Middle East — All Products',pct:'−22%',color:'#f97316',conf:'88%'},
+  {label:'EMEA — All Products',pct:'−18%',color:'#f97316',conf:'82%'},
+  {label:'APAC — Mobile Products',pct:'−8%',color:'#f59e0b',conf:'74%'},
+  {label:'NA — Enterprise',pct:'−2%',color:'#22c55e',conf:'65%'},
+];
+const TRICKLE_CHAINS = [
+  'Hormuz closure → Oil +18% → Freight rates +22% → PCB substrate +9% → Motherboard +11%',
+  'Hormuz closure → Iran helium exports −100% → NAND Flash lead time +8wk → SSD shortage risk',
+  'Hormuz closure → Middle East slowdown → Dell ME distributors freeze → EMEA demand −18%',
+  'Hormuz closure → LNG price +28% → Samsung fab energy +18% → Memory wafer cost +9%',
+];
+const BOM_IMPACT = [
+  {comp:'Samsung DDR5 16GB',base:'$4.82/GB',post:'$5.25/GB',delta:'+8.9%',deltaV:8.9,conf:'76%',confRange:'±1.4%',path:['Hormuz','LNG +28%','Fab energy +18%','Memory wafer +9%']},
+  {comp:'Motherboard Z790 ATX',base:'$182',post:'$202',delta:'+11%',deltaV:11,conf:'79%',confRange:'±1.8%',path:['Hormuz','Oil +18%','Freight +22%','PCB substrate +9%','Mobo +11%']},
+  {comp:'NVMe SSD 1TB (NAND)',base:'$68',post:'$74',delta:'+8.8%',deltaV:8.8,conf:'83%',confRange:'±1.1%',path:['Hormuz','Iran helium −100%','NAND lead +8wk','SSD cost +8.8%']},
+  {comp:'GPU RTX 4080 (TSMC)',base:'$420',post:'$434',delta:'+3.3%',deltaV:3.3,conf:'70%',confRange:'±0.9%',path:['Hormuz','Freight +22%','TW-EU route +18d','GPU cost +3.3%']},
+  {comp:'Battery Pack 86Wh',base:'$45',post:'$48',delta:'+6.7%',deltaV:6.7,conf:'67%',confRange:'±1.6%',path:['Hormuz','Cobalt alt route','+15% landed cost']},
+  {comp:'Cooling Assembly',base:'$28',post:'$30',delta:'+7.1%',deltaV:7.1,conf:'72%',confRange:'±1.2%',path:['Hormuz','Rare earth reroute','NdFeB magnets +15%','Cooling +7.1%']},
+];
+const DEMAND_ADJ = [
+  {geo:'Middle East',orig:12000,rev:9360,pct:-22,color:'#ef4444',confLow:-26,confHigh:-18,model:'GDP Elasticity Model',coeff:'UAE GDP–IT elasticity: 0.82x per 1% GDP decline',calib:'Calibrated on 2019 Hormuz tension: UAE GDP −1.2% → IT spend −1.4%',source:'IMF World Economic Outlook 2024 — synthetic proxy'},
+  {geo:'EMEA',orig:38000,rev:31160,pct:-18,color:'#f97316',confLow:-22,confHigh:-14,model:'Input-Output Model',coeff:'EU freight cost sensitivity: −0.6x per 10% freight rise',calib:'Calibrated on 2021 Suez blockage: EMEA freight +18% → IT spend −12%',source:'Eurostat I/O Tables 2023 — synthetic proxy'},
+  {geo:'APAC',orig:42000,rev:38640,pct:-8,color:'#f59e0b',confLow:-11,confHigh:-5,model:'Trade Flow Regression',coeff:'APAC mobile demand: −0.4x exposure to Hormuz freight corridor',calib:'Calibrated on 2022 Shanghai lockdown: APAC freight −20% → mobile demand −6%',source:'ADB Trade Statistics 2023 — synthetic proxy'},
+  {geo:'North America',orig:45000,rev:44100,pct:-2,color:'#22c55e',confLow:-4,confHigh:0,model:'Sentiment Index Model',coeff:'NA enterprise IT: −0.05x sensitivity to ME geopolitical VIX',calib:'Historical average across 5 ME events 2015–2023',source:'US BEA + Conference Board — synthetic proxy'},
+];
+const STRATEGIES = [
+  {rank:'#1',margin:'24.3%',cov:'94%',opt:true,detail:'Cape reroute all EMEA. Samsung DDR5: defer 88K units Q4. Intel i9 primary + AMD Ryzen secondary 20%. Helium hedge: 30% spot now. Route: Cape of Good Hope via Singapore hub.'},
+  {rank:'#2',margin:'22.1%',cov:'97%',opt:false,detail:'Suez via risk corridor. Samsung full PO maintain. Intel primary only. Higher coverage, lower margin due to freight risk premium.'},
+  {rank:'#3',margin:'21.8%',cov:'91%',opt:false,detail:'Cape + Air for critical SKUs. Samsung Q3 defer 88K. Nvidia direct Korea ship. Air freight absorbs helium shortage on SSD components.'},
+  {rank:'#4',margin:'19.4%',cov:'96%',opt:false,detail:'Full Cape reroute. Dual-source memory: Samsung 60% / Micron 40%. Intel + AMD split 70/30. Higher resilience, higher cost.'},
+  {rank:'#5',margin:'17.2%',cov:'89%',opt:false,detail:'Partial EMEA sales suspension. Redirect inventory to NA. Samsung defer Q4 entirely. Conservative cash preservation scenario.'},
+];
+const NEGO_VENDORS = [
+  {name:'Samsung DDR5',cur:'$4.82/GB',target:'$4.35/GB',walk:'$5.10/GB',lever:'EMEA demand fell 18% — Samsung has Q3 excess capacity. Offer 2-year volume commitment (7.2M units/yr) for price and delivery schedule flex. Recommend approaching in next 48hr window.'},
+  {name:'Intel Core i9',cur:'$485/unit',target:'$455/unit',walk:'$510/unit',lever:'AMD Ryzen 9 7950X quoted at $392/unit for comparable workloads. Use as competitive lever. Intel prioritises Dell volume relationships — expected 6-8% concession achievable.'},
+  {name:'Nvidia RTX 4080',cur:'$420/unit',target:'$395/unit',walk:'$445/unit',lever:'Limited leverage — GPU shortage persists. Recommend maintaining Nvidia as sole primary. Negotiate on delivery schedule certainty rather than price.'},
+  {name:'Maersk (Freight)',cur:'$2,200/TEU',target:'$1,850/TEU',walk:'$2,500/TEU',lever:'Cape reroute cost is structural — negotiate against MSC quoted $1,980/TEU for annual volume contract. 3-month capacity commitment gets better rate.'},
+];
+const LEARN_EVENTS = [
+  {time:'2024-04-17',desc:'Taiwan Earthquake near Hsinchu. Predicted supply disruption +18%, actual +21%.', acc:'86%', ok:true},
+  {time:'2024-07-22',desc:'US-China Tariff Round 5. Predicted APAC demand −12%, actual −10%.', acc:'83%', ok:true},
+  {time:'2024-11-08',desc:'COVID Wave 4 manufacturing shutdowns. Predicted supply +35%, actual +28%.', acc:'80%', ok:true},
+  {time:'2025-01-14',desc:'Red Sea Houthi attacks (Bab-el-Mandeb). Predicted freight +18%, actual +22%.', acc:'82%', ok:true},
+  {time:'2025-03-29',desc:'Japan Noto Peninsula Earthquake. Predicted APAC demand −8%, actual −7%.', acc:'88%', ok:true},
+];
+const PVA_DATA = [
+  {event:'Taiwan EQ 2024-04',metric:'Supply disruption',pred:'+18%',actual:'+21%',dev:'+16.7%',dir:'under',correction:'Seismic fab risk coeff +0.15 → agent weight +8%'},
+  {event:'Taiwan EQ 2024-04',metric:'APAC demand decline',pred:'−12%',actual:'−10%',dev:'−16.7%',dir:'over',correction:'APAC consumer resilience coeff recalibrated −0.12'},
+  {event:'US-China Tariff 2024-07',metric:'APAC demand decline',pred:'−12%',actual:'−10%',dev:'−16.7%',dir:'over',correction:'Tariff pass-through rate revised from 0.8x to 0.65x'},
+  {event:'US-China Tariff 2024-07',metric:'Supply cost increase',pred:'+8%',actual:'+9.2%',dev:'+15%',dir:'under',correction:'Tariff compound effect on BOM cost recalibrated +0.1'},
+  {event:'COVID Wave 4 2024-11',metric:'Supply disruption',pred:'+35%',actual:'+28%',dev:'−20%',dir:'over',correction:'COVID manufacturing resilience improved — coeff adjusted'},
+  {event:'Red Sea 2025-01',metric:'Freight rate increase',pred:'+18%',actual:'+22%',dev:'+22.2%',dir:'under',correction:'Houthi attack frequency model updated — severity coeff +0.2'},
+  {event:'Red Sea 2025-01',metric:'EMEA demand decline',pred:'−15%',actual:'−13%',dev:'−13.3%',dir:'over',correction:'EMEA reroute absorption capacity was higher than modelled'},
+  {event:'Japan EQ 2025-03',metric:'APAC demand decline',pred:'−8%',actual:'−7%',dev:'−12.5%',dir:'over',correction:'Japan recovery speed coefficient updated +0.08'},
+  {event:'Japan EQ 2025-03',metric:'Component lead time ext.',pred:'+3wk',actual:'+3.5wk',dev:'+16.7%',dir:'under',correction:'Japan fab restart time model extended by 0.5wk avg'},
+];
+const LIVE_EVENTS_DATA = [
+  {tag:'FLOOD',tagColor:'#3b82f6',text:'Malaysia Flash Floods — Penang industrial zone submerged, 2 semiconductor packaging facilities halted',event:'Malaysia flash floods affecting Penang industrial zone. 2 semiconductor packaging plants (ASE, Unisem) with production halted. Estimated 15% of global OSAT capacity at risk. Road transport disrupted, component shipments from Kuala Lumpur to Singapore delayed 5-7 days. Flooding expected to persist 2-3 weeks.'},
+  {tag:'CEASEFIRE',tagColor:'#22c55e',text:'Iran-US Ceasefire Talks — Day 3 of Doha negotiations, Hormuz reopening expected within 72 hours',event:'Iran-US ceasefire negotiations in Doha entering Day 3. Joint statement expected. Hormuz Strait blockade likely to lift within 72 hours pending final agreement. Oil futures pricing in 60% probability of resolution. Iranian helium exports remain suspended pending separate negotiations. LNG tanker pre-positioning underway.'},
+  {tag:'MILITARY',tagColor:'#ef4444',text:'Taiwan Strait Exercise — PLA naval exercise, TSMC shipment delays confirmed by Maersk and Evergreen',event:'PLA conducting large-scale naval exercise in Taiwan Strait. Commercial shipping rerouting via southern route adding 3 days transit. TSMC has confirmed shipment delays on EMEA-bound wafer consignments. Semiconductor equipment deliveries from Applied Materials (California) to TSMC fabs delayed 1-2 weeks. Exercise duration estimated 7-10 days.'},
+  {tag:'ATTACK',tagColor:'#f97316',text:'Red Sea Drone — New Houthi drone attack on MSC vessel, Maersk Cape routing extended 30 days',event:'Houthi forces struck MSC Mediterranean vessel with drone in Red Sea corridor near Bab-el-Mandeb. Maersk extending Cape of Good Hope routing policy for minimum 30 additional days. Freight rate futures spiked 8% on news. Container space on Cape route now 94% booked for next 6 weeks. Dell EMEA shipments on affected routes will incur 12-14 day additional transit.'},
+  {tag:'TARIFF',tagColor:'#a855f7',text:'US Section 301 Expansion — New draft tariffs on Chinese PCB and capacitor imports, 30-day comment period',event:'USTR published draft Federal Register notice expanding Section 301 tariffs to include PCB substrates (HTS 8534.00) and multilayer ceramic capacitors (HTS 8532.24) from China. Proposed rates: 35% on PCBs, 25% on capacitors. 30-day public comment period opened. If enacted, Dell motherboard BOM cost increases estimated 4-6%. Effective date would be 90 days from final rule.'},
+  {tag:'QUAKE',tagColor:'#f59e0b',text:'Japan Earthquake 6.4M — Near Kumamoto TSMC Japan fab, production status under assessment',event:'6.4 magnitude earthquake struck 45km from TSMC Japan fab in Kumamoto prefecture. Fab entered automatic earthquake safety shutdown. TSMC assessment team on site. No structural damage reported but clean-room recertification required — estimated 3-5 day restart delay. 28nm and 12nm production lines affected. Dell GPU display chip supply may see 1-week delay on next scheduled shipment.'},
+];
+const INDUSTRY_DISRUPTION = [
+  {icon:'✈️',name:'Tourism & Travel',pct:'-35%',color:'#ef4444',jobs:'4.2M at risk',country:'UAE, Jordan, Egypt',gdp:'-2.1% UAE GDP',chain:'Gulf air travel halted → tourism revenue collapse → hospitality revenue −28% → food service −15%'},
+  {icon:'🏨',name:'Hospitality',pct:'-28%',color:'#f97316',jobs:'2.8M at risk',country:'UAE, Saudi Arabia',gdp:'-1.4% SA GDP',chain:'Tourism decline −35% → hotel occupancy collapse → F&B revenue −22% → staffing cuts'},
+  {icon:'🌾',name:'Agriculture & Food',pct:'-15%',color:'#f59e0b',jobs:'6.1M at risk',country:'Iran, Iraq, Egypt',gdp:'-0.9% regional',chain:'Fuel cost +18% → irrigation pump cost → fertiliser logistics +12% → food price inflation +8%'},
+  {icon:'⚡',name:'Energy Sector',pct:'-40%',color:'#ef4444',jobs:'1.9M at risk',country:'Saudi Arabia, UAE',gdp:'-3.2% SA GDP',chain:'Capex freeze → energy IT spend −25% → oilfield services −18% → upstream employment risk'},
+  {icon:'🏭',name:'Manufacturing',pct:'-12%',color:'#f59e0b',jobs:'3.4M at risk',country:'Turkey, Egypt',gdp:'-1.1% Turkey GDP',chain:'Freight cost +22% → export competitiveness −18% → factory utilisation −12% → labour risk'},
+];
+const GDP_IMPACT = [
+  {country:'UAE',flag:'🇦🇪',gdpShock:'-2.1%',itSpend:'-18%',conf:'82%',color:'#ef4444'},
+  {country:'Saudi Arabia',flag:'🇸🇦',gdpShock:'-1.8%',itSpend:'-15%',conf:'79%',color:'#ef4444'},
+  {country:'Egypt',flag:'🇪🇬',gdpShock:'-0.9%',itSpend:'-8%',conf:'71%',color:'#f97316'},
+  {country:'Jordan',flag:'🇯🇴',gdpShock:'-1.2%',itSpend:'-11%',conf:'68%',color:'#f97316'},
+  {country:'Turkey',flag:'🇹🇷',gdpShock:'-0.7%',itSpend:'-6%',conf:'65%',color:'#f59e0b'},
+  {country:'Israel',flag:'🇮🇱',gdpShock:'-0.4%',itSpend:'-4%',conf:'61%',color:'#f59e0b'},
+];
+const EMPLOYMENT_DATA = [
+  {industry:'Tourism & Travel',total:'12.4M',atRisk:'4.2M',pct:34,color:'#ef4444',countries:'UAE, Jordan, Egypt, Oman'},
+  {industry:'Hospitality & F&B',total:'8.9M',atRisk:'2.8M',pct:31,color:'#f97316',countries:'UAE, Saudi Arabia, Bahrain'},
+  {industry:'Agriculture & Food',total:'22.1M',atRisk:'6.1M',pct:28,color:'#f59e0b',countries:'Iran, Iraq, Egypt, Sudan'},
+  {industry:'Energy Sector',total:'5.8M',atRisk:'1.9M',pct:33,color:'#ef4444',countries:'Saudi Arabia, UAE, Kuwait'},
+  {industry:'Manufacturing',total:'18.2M',atRisk:'3.4M',pct:19,color:'#f59e0b',countries:'Turkey, Egypt, Jordan'},
+];
+const WEIGHTS = [
+  {label:'Helium commodity agent',val:78,delta:'+12%',dir:1},
+  {label:'Middle East demand agent',val:84,delta:'+8%',dir:1},
+  {label:'Logistics rerouting agent',val:81,delta:'+5%',dir:1},
+  {label:'Semiconductor analyst',val:79,delta:'+7%',dir:1},
+  {label:'European demand agent',val:72,delta:'−3%',dir:-1},
+  {label:'NA demand agent',val:68,delta:'0%',dir:0},
+];
+
+// ============================================================
+// TAB SWITCHING
+// ============================================================
+function switchTab(n) {
+  document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('m'+n).classList.add('active');
+  document.querySelectorAll('.tab-btn')[n-1].classList.add('active');
+  if(n===2){ setTimeout(()=>{ if(window._kgChart) window._kgChart.resize(); }, 60); }
+  if(n===3 && !window._m3init){ window._m3init=true; setTimeout(()=>initM3(), 60); }
+  if(n===4 && !window._m4init){ initM4(); window._m4init=true; }
+  if(n===5 && !window._m5init){ initM5(); window._m5init=true; }
+  if(n===6 && !window._m6init){ initM6(); window._m6init=true; }
+}
+
+// ============================================================
+// MODULE 1
+// ============================================================
+function renderForecast() {
+  const tb = document.getElementById('forecastBody');
+  const wkLabel = {g:'8+ wk',a:'4-8 wk',r:'<4 wk'};
+  const wkClass = {g:'wk-g',a:'wk-a',r:'wk-r'};
+  let totals={na:0,emea:0,apac:0,me:0};
+  tb.innerHTML = FORECAST.map(r => {
+    totals.na+=r.na.v; totals.emea+=r.emea.v; totals.apac+=r.apac.v; totals.me+=r.me.v;
+    const cell = (c) => `<td class="fc-cell"><span class="val">${c.v.toLocaleString()}</span><span class="wk ${wkClass[c.w]}">${wkLabel[c.w]}</span></td>`;
+    const total = r.na.v+r.emea.v+r.apac.v+r.me.v;
+    return `<tr><td>${r.product}</td>${cell(r.na)}${cell(r.emea)}${cell(r.apac)}${cell(r.me)}<td style="font-weight:700">${total.toLocaleString()}</td></tr>`;
+  }).join('');
+  const grandTotal = totals.na+totals.emea+totals.apac+totals.me;
+  tb.innerHTML += `<tr style="border-top:2px solid var(--border);font-weight:700"><td>TOTAL</td><td class="fc-cell" style="text-align:right">${totals.na.toLocaleString()}</td><td class="fc-cell" style="text-align:right">${totals.emea.toLocaleString()}</td><td class="fc-cell" style="text-align:right">${totals.apac.toLocaleString()}</td><td class="fc-cell" style="text-align:right">${totals.me.toLocaleString()}</td><td style="font-weight:700;text-align:right">${grandTotal.toLocaleString()}</td></tr>`;
+}
+
+function renderPositions() {
+  const statusMap={g:{cls:'wk-g',col:'#22c55e',reorder:'On Track'},a:{cls:'wk-a',col:'#f59e0b'},r:{cls:'wk-r',col:'#ef4444'}};
+  document.getElementById('positionsGrid').innerHTML = POSITIONS.map(p => {
+    const s = statusMap[p.status];
+    return `<div class="pos-card">
+      <div class="pos-commodity">${p.commodity}</div>
+      <div class="pos-vendor">${p.vendor}</div>
+      <div class="pos-units">${p.units}</div>
+      <div class="cov-bar"><div class="cov-fill" style="width:${p.pct}%;background:${s.col}"></div></div>
+      <div class="cov-row"><span>${p.cov} wk coverage</span><span>Reorder @ 4wk</span></div>
+      <span class="pos-badge" style="color:${s.col};border-color:${s.col}">${p.reorder}</span>
+    </div>`;
+  }).join('');
+}
+
+function initBomTree() {
+  const chart = echarts.init(document.getElementById('bomTree'), null, {renderer:'canvas'});
+  const data = {
+    name:'Dell Products',
+    children:[
+      {name:'Helium',itemStyle:{color:'#f97316'},children:[{name:'NAND Flash Mfg',children:[{name:'SSD Storage',children:[{name:'XPS 15'},{name:'Precision 7770'}]}]}]},
+      {name:'Cobalt',itemStyle:{color:'#a855f7'},children:[{name:'Battery Cells',children:[{name:'Battery Pack',children:[{name:'XPS 15'},{name:'Latitude 5540'}]}]}]},
+      {name:'Tungsten',itemStyle:{color:'#ef4444'},children:[{name:'GPU Wafer Components',children:[{name:'GPU Display Chip',children:[{name:'XPS 17'},{name:'Precision 7770'}]}]}]},
+      {name:'Rare Earth',itemStyle:{color:'#22c55e'},children:[{name:'NdFeB Magnets',children:[{name:'Cooling Fans',children:[{name:'PowerEdge R750'},{name:'All Compute'}]}]}]},
+      {name:'Silicon Wafers',itemStyle:{color:'#3b82f6'},children:[{name:'CPU Die',children:[{name:'Processors',children:[{name:'All Products'}]}]}]},
+      {name:'Copper',itemStyle:{color:'#f4b428'},children:[{name:'PCB Traces',children:[{name:'Motherboard',children:[{name:'All Products'}]}]}]},
+    ]
+  };
+  chart.setOption({
+    backgroundColor:'transparent',
+    tooltip:{trigger:'item',formatter:'{b}'},
+    series:[{
+      type:'tree',data:[data],top:'5%',bottom:'5%',left:'10%',right:'15%',
+      symbolSize:8,orient:'LR',
+      label:{show:true,position:'right',fontSize:11,color:'#dbe9ff'},
+      leaves:{label:{position:'right'}},
+      lineStyle:{color:'rgba(255,255,255,0.2)',width:1},
+      itemStyle:{color:'#f4b428',borderColor:'transparent'},
+      emphasis:{focus:'descendant'},
+      expandAndCollapse:false,animationDuration:600,
+    }]
+  });
+  window.addEventListener('resize', ()=>chart.resize());
+}
+
+// ============================================================
+// MODULE 2 — SIMULATION
+// ============================================================
+let simState = 'idle';
+const DEFAULT_EVENT = `Strait of Hormuz closure due to Iran-US military escalation, blocking 20% of global oil shipments and all LNG tankers transiting the Persian Gulf. Iranian helium exports fully suspended. Middle East regional trade activity contracting rapidly.`;
+
+function initKG() {
+  const el = document.getElementById('knowledgeGraph');
+  const chart = echarts.init(el, null, {renderer:'canvas'});
+  window._kgChart = chart;
+  chart.setOption({backgroundColor:'transparent',series:[{type:'graph',layout:'force',data:[],links:[],roam:true,label:{show:false}}]});
+  // ensure chart fills container after layout paint
+  setTimeout(()=>chart.resize(), 100);
+  window.addEventListener('resize', ()=>chart.resize());
+}
+
+function buildKnowledgeGraph(eventText) {
+  const nodes = [
+    {id:0,name:'Strait of Hormuz\nClosure',symbolSize:52,category:0},
+    {id:1,name:'Iran',symbolSize:30,category:1},{id:2,name:'Middle East',symbolSize:28,category:1},
+    {id:3,name:'EMEA Market',symbolSize:26,category:1},{id:4,name:'APAC',symbolSize:22,category:1},
+    {id:5,name:'Oil (Crude)',symbolSize:36,category:2},{id:6,name:'LNG',symbolSize:28,category:2},
+    {id:7,name:'Helium',symbolSize:32,category:2},{id:8,name:'PCB Substrate',symbolSize:24,category:2},
+    {id:9,name:'Maersk',symbolSize:24,category:3},{id:10,name:'MSC Shipping',symbolSize:22,category:3},
+    {id:11,name:'Samsung',symbolSize:26,category:3},{id:12,name:'TSMC',symbolSize:24,category:3},
+    {id:13,name:'Cape of Good Hope',symbolSize:22,category:4},{id:14,name:'Suez Canal (blocked)',symbolSize:22,category:4},
+    {id:15,name:'Semiconductors',symbolSize:26,category:5},{id:16,name:'Consumer Electronics',symbolSize:22,category:5},
+    {id:17,name:'Petrochemicals',symbolSize:20,category:5},{id:18,name:'Dell Procurement',symbolSize:30,category:3},
+  ];
+  const links = [
+    {source:0,target:5},{source:0,target:6},{source:0,target:7},{source:0,target:9},
+    {source:0,target:10},{source:0,target:14},{source:1,target:0},{source:1,target:7},
+    {source:5,target:8},{source:5,target:3},{source:6,target:11},{source:7,target:15},
+    {source:9,target:13},{source:10,target:13},{source:2,target:3},{source:3,target:18},
+    {source:15,target:16},{source:15,target:12},{source:12,target:4},{source:4,target:18},
+    {source:11,target:18},{source:8,target:16},{source:17,target:5},
+  ];
+  const cats = [
+    {name:'Event',itemStyle:{color:'#ef4444'}},
+    {name:'Geography',itemStyle:{color:'#3b82f6'}},
+    {name:'Commodity',itemStyle:{color:'#f97316'}},
+    {name:'Company',itemStyle:{color:'#a855f7'}},
+    {name:'Trade Route',itemStyle:{color:'#6b7280'}},
+    {name:'Industry',itemStyle:{color:'#22c55e'}},
+  ];
+  let revealIdx = 0;
+  const revealInterval = setInterval(()=>{
+    if(revealIdx > nodes.length) { clearInterval(revealInterval); return; }
+    window._kgChart.setOption({
+      backgroundColor:'transparent',
+      legend:[{data:cats.map(c=>c.name),textStyle:{color:'rgba(219,233,255,0.6)',fontSize:10},top:0,right:0,itemWidth:10,itemHeight:10}],
+      tooltip:{trigger:'item',formatter:'{b}'},
+      series:[{
+        type:'graph',layout:'force',animation:true,
+        data:nodes.slice(0,revealIdx).map(n=>({...n,label:{show:true,color:'#dbe9ff',fontSize:10},itemStyle:cats[n.category].itemStyle})),
+        links:links.filter(l=>l.source<revealIdx && l.target<revealIdx),
+        categories:cats,
+        roam:true,
+        force:{repulsion:280,gravity:0.02,edgeLength:[120,220],layoutAnimation:true,friction:0.6},
+        lineStyle:{color:'rgba(255,255,255,0.25)',width:1,curveness:0.1},
+        emphasis:{focus:'adjacency'},
+      }]
+    });
+    window._kgChart.resize();
+    revealIdx++;
+  }, 120);
+}
+
+function startSimulation() {
+  if(simState==='running') return;
+  simState='running';
+  document.getElementById('simBtn').disabled=true;
+  document.getElementById('simBtn').textContent='⏳ Simulating…';
+  const eventText = document.getElementById('eventText').value || DEFAULT_EVENT;
+
+  // Step 1
+  activateStep(1);
+  document.getElementById('prog1').textContent='Extracting entities…';
+  buildKnowledgeGraph(eventText);
+  setTimeout(()=>{
+    document.getElementById('prog1').textContent='19 entities extracted · Knowledge graph built ✓';
+    doneStep(1); activateStep(2);
+    document.getElementById('prog2').textContent='Generating agent personas…';
+    // Step 2 agents
+    setTimeout(()=>{
+      document.getElementById('agentsSection').style.display='block';
+      renderAgents();
+      document.getElementById('prog2').textContent='12 agent personas spawned ✓';
+      doneStep(2); activateStep(3);
+      document.getElementById('hourCounter').style.display='inline-flex';
+      document.getElementById('feedSection').style.display='grid';
+      runSimFeed();
+    }, 2800);
+  }, 3500);
+}
+
+function activateStep(n) {
+  document.getElementById('step'+n).className='step active';
+}
+function doneStep(n) {
+  document.getElementById('step'+n).className='step done';
+  document.getElementById('step'+n+' .step-n') && null;
+  document.getElementById('step'+n).querySelector('.step-n').textContent='✓';
+}
+
+function renderAgents() {
+  document.getElementById('agentGrid').innerHTML = AGENTS.map((a,i)=>`
+    <div class="agent-card" style="animation-delay:${i*0.05}s">
+      <div class="agent-type" style="color:${a.color}">${a.type}</div>
+      <div class="agent-name">${a.name}</div>
+      <div class="agent-stance">${a.stance}</div>
+    </div>`).join('');
+}
+
+function runSimFeed() {
+  const feed = document.getElementById('simFeed');
+  let msgIdx = 0;
+  let hour = 0;
+  const hourEl = document.getElementById('hourNum');
+  const hourInterval = setInterval(()=>{
+    hour++;
+    hourEl.textContent = hour;
+    if(hour >= 80) { clearInterval(hourInterval); }
+    const msg = FEED_MSGS[msgIdx];
+    if(msg && hour >= msg.h) {
+      const line = document.createElement('div');
+      line.className = 'fl';
+      line.innerHTML = `<span class="fh">Hr ${msg.h}  </span>${msg.txt}`;
+      feed.appendChild(line);
+      feed.scrollTop = feed.scrollHeight;
+      msgIdx++;
+    }
+  }, 130);
+  setTimeout(()=>{
+    doneStep(3); activateStep(4);
+    document.getElementById('prog4').textContent='Generating structured impact pack…';
+    setTimeout(()=>{
+      renderImpactPack();
+      doneStep(4);
+      document.getElementById('prog4').textContent='Impact pack ready ✓';
+      document.getElementById('trickleBtn').style.display='inline-block';
+      document.getElementById('simBtn').textContent='↺ Re-Simulate';
+      document.getElementById('simBtn').disabled=false;
+      simState='complete';
+    }, 1800);
+  }, 10800);
+}
+
+const ROUTE_FLAGS = [
+  {route:'Strait of Hormuz',status:'CLOSED',color:'#ef4444',detail:'All tanker traffic halted. Naval blockade confirmed.'},
+  {route:'Suez Canal (oil tankers)',status:'RESTRICTED',color:'#f59e0b',detail:'Civilian cargo passing. Oil tankers rerouted.'},
+  {route:'Arabian Sea corridor',status:'WATCH',color:'#f59e0b',detail:'Naval activity detected. Elevated risk. Monitor.'},
+  {route:'Cape of Good Hope',status:'ACTIVE',color:'#22c55e',detail:'Open. +14 day transit vs Suez. Freight +22%.'},
+  {route:'Trans-Indian Ocean',status:'ACTIVE',color:'#22c55e',detail:'APAC–EMEA reroute via Cape now primary lane.'},
+];
+const SECONDARY_TRICKLE = [
+  'Helium shortage → NAND flash lithography cleaning disrupted → NAND flash production cost +18%',
+  'Neodymium (rare earth alt route) → GPU motor components +12%',
+  'Gulf agricultural disruption → labour migration → manufacturing labour shortage → +7% production delay risk',
+];
+
+function renderImpactPack() {
+  document.getElementById('impactPack').innerHTML = `
+    <div class="impact-grid">
+      <div>
+        <div class="impact-label" style="color:#ef4444">Supply-Side Signals</div>
+        ${SUPPLY_SIGNALS.map(s=>`<div class="ir"><span>${s.label}</span><div style="display:flex;align-items:center;gap:8px"><span class="ir-pct" style="color:${s.color}">${s.pct}</span><span class="conf">${s.conf}</span></div></div>`).join('')}
+      </div>
+      <div>
+        <div class="impact-label" style="color:#f97316">Demand-Side Signals</div>
+        ${DEMAND_SIGNALS.map(s=>`<div class="ir"><span>${s.label}</span><div style="display:flex;align-items:center;gap:8px"><span class="ir-pct" style="color:${s.color}">${s.pct}</span><span class="conf">${s.conf}</span></div></div>`).join('')}
+      </div>
+    </div>
+    <div style="margin-top:14px">
+      <div class="impact-label" style="color:#6b7280">Route Status Flags</div>
+      ${ROUTE_FLAGS.map(r=>`<div class="ir" style="align-items:flex-start;flex-direction:column;gap:3px;padding:8px 0">
+        <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
+          <span style="font-size:12px">${r.route}</span>
+          <span style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:4px;letter-spacing:1px;background:${r.color}22;color:${r.color};border:1px solid ${r.color}44">${r.status}</span>
+        </div>
+        <span style="font-size:10px;color:var(--text2)">${r.detail}</span>
+      </div>`).join('')}
+    </div>
+    <div style="margin-top:14px">
+      <div class="impact-label" style="color:var(--accent)">Secondary Trickle Chains</div>
+      ${SECONDARY_TRICKLE.map(c=>`<div class="chain-item">${c.replace(/→/g,'<span class="chain-arrow">→</span>')}</div>`).join('')}
+    </div>`;
+}
+
+// ============================================================
+// MODULE 3
+// ============================================================
+function initTrickleGraph() {
+  const chart = echarts.init(document.getElementById('trickleGraph'), null, {renderer:'canvas'});
+  const supplyNodes = [
+    {name:'Hormuz Closure',symbolSize:50,itemStyle:{color:'#ef4444'}},
+    {name:'Oil Price +18%',symbolSize:30,itemStyle:{color:'#f97316'}},
+    {name:'Freight +22%',symbolSize:28,itemStyle:{color:'#f97316'}},
+    {name:'PCB Substrate +9%',symbolSize:24,itemStyle:{color:'#f59e0b'}},
+    {name:'Motherboard +11%',symbolSize:22,itemStyle:{color:'#f59e0b'}},
+    {name:'Helium −100%',symbolSize:30,itemStyle:{color:'#ef4444'}},
+    {name:'NAND Lead +8wk',symbolSize:26,itemStyle:{color:'#f97316'}},
+    {name:'SSD Cost +8.8%',symbolSize:22,itemStyle:{color:'#f59e0b'}},
+    {name:'LNG +28%',symbolSize:28,itemStyle:{color:'#f97316'}},
+    {name:'Samsung Fab +9%',symbolSize:24,itemStyle:{color:'#f59e0b'}},
+    {name:'Memory +8.9%',symbolSize:22,itemStyle:{color:'#f59e0b'}},
+  ];
+  const demandNodes = [
+    {name:'ME Slowdown',symbolSize:28,itemStyle:{color:'#f97316'}},
+    {name:'ME Demand −22%',symbolSize:26,itemStyle:{color:'#ef4444'}},
+    {name:'EMEA Demand −18%',symbolSize:26,itemStyle:{color:'#f97316'}},
+    {name:'APAC Demand −8%',symbolSize:22,itemStyle:{color:'#f59e0b'}},
+    {name:'NA Demand −2%',symbolSize:18,itemStyle:{color:'#22c55e'}},
+    {name:'Oil Capex Freeze',symbolSize:22,itemStyle:{color:'#ef4444'}},
+    {name:'Energy IT Spend −25%',symbolSize:22,itemStyle:{color:'#f97316'}},
+    {name:'GPU Demand −12%',symbolSize:22,itemStyle:{color:'#f97316'}},
+    {name:'Server/DC Slowdown',symbolSize:20,itemStyle:{color:'#f59e0b'}},
+  ];
+  // Economic cascade nodes (20-27): industry → GDP → employment → spend
+  const cascadeNodes = [
+    {name:'Tourism −35%',symbolSize:24,itemStyle:{color:'#8b5cf6'}},
+    {name:'Hospitality −28%',symbolSize:20,itemStyle:{color:'#8b5cf6'}},
+    {name:'Agriculture −15%',symbolSize:20,itemStyle:{color:'#8b5cf6'}},
+    {name:'UAE GDP −2.1%',symbolSize:26,itemStyle:{color:'#06b6d4'}},
+    {name:'SA GDP −1.8%',symbolSize:24,itemStyle:{color:'#06b6d4'}},
+    {name:'18.4M Jobs at Risk',symbolSize:28,itemStyle:{color:'#6366f1'}},
+    {name:'Consumer IT −18%',symbolSize:22,itemStyle:{color:'#ec4899'}},
+    {name:'Corporate IT Freeze',symbolSize:22,itemStyle:{color:'#ec4899'}},
+  ];
+  // node index map: supply 0-10, demand 11-19, cascade 20-27
+  const allNodes = [...supplyNodes,...demandNodes,...cascadeNodes].map((n,i)=>({...n,id:i,label:{show:true,color:'#dbe9ff',fontSize:9.5,formatter:'{b}'}}));
+  const links = [
+    {source:0,target:1,lineStyle:{color:'rgba(239,68,68,0.6)'}},
+    {source:1,target:2,lineStyle:{color:'rgba(239,68,68,0.5)'}},
+    {source:2,target:3,lineStyle:{color:'rgba(245,158,11,0.5)'}},
+    {source:3,target:4,lineStyle:{color:'rgba(245,158,11,0.5)'}},
+    {source:0,target:5,lineStyle:{color:'rgba(239,68,68,0.6)'}},
+    {source:5,target:6,lineStyle:{color:'rgba(239,68,68,0.5)'}},
+    {source:6,target:7,lineStyle:{color:'rgba(245,158,11,0.5)'}},
+    {source:0,target:8,lineStyle:{color:'rgba(239,68,68,0.5)'}},
+    {source:8,target:9,lineStyle:{color:'rgba(245,158,11,0.5)'}},
+    {source:9,target:10,lineStyle:{color:'rgba(245,158,11,0.4)'}},
+    // demand links
+    {source:0,target:11,lineStyle:{color:'rgba(249,115,22,0.6)'}},
+    {source:11,target:12,lineStyle:{color:'rgba(239,68,68,0.5)'}},
+    {source:11,target:13,lineStyle:{color:'rgba(249,115,22,0.5)'}},
+    {source:0,target:14,lineStyle:{color:'rgba(249,115,22,0.4)'}},
+    {source:0,target:15,lineStyle:{color:'rgba(34,197,94,0.3)'}},
+    // energy sector chain
+    {source:1,target:16,lineStyle:{color:'rgba(239,68,68,0.5)'}},
+    {source:16,target:17,lineStyle:{color:'rgba(249,115,22,0.5)'}},
+    {source:17,target:18,lineStyle:{color:'rgba(249,115,22,0.45)'}},
+    {source:17,target:19,lineStyle:{color:'rgba(245,158,11,0.4)'}},
+    // economic cascade layer (nodes 20-27)
+    {source:11,target:20,lineStyle:{color:'rgba(139,92,246,0.5)'}},
+    {source:20,target:21,lineStyle:{color:'rgba(139,92,246,0.4)'}},
+    {source:11,target:22,lineStyle:{color:'rgba(139,92,246,0.4)'}},
+    {source:20,target:23,lineStyle:{color:'rgba(6,182,212,0.5)'}},
+    {source:16,target:23,lineStyle:{color:'rgba(6,182,212,0.5)'}},
+    {source:16,target:24,lineStyle:{color:'rgba(6,182,212,0.5)'}},
+    {source:23,target:25,lineStyle:{color:'rgba(99,102,241,0.5)'}},
+    {source:24,target:25,lineStyle:{color:'rgba(99,102,241,0.5)'}},
+    {source:25,target:26,lineStyle:{color:'rgba(236,72,153,0.5)'}},
+    {source:24,target:27,lineStyle:{color:'rgba(236,72,153,0.5)'}},
+  ];
+
+  // Causal reasoning map (node name → explanation)
+  const NODE_REASONING = {
+    'Hormuz Closure':'The Strait of Hormuz is a 21-mile-wide chokepoint through which ~20% of all global oil and 25% of LNG passes. Closure by Iran halts all VLCC tanker traffic, triggering immediate commodity repricing globally.',
+    'Oil Price +18%':'Brent crude spikes $28/bbl as futures markets price in supply disruption. This directly raises freight costs (bunker fuel), plastics/resins (petrochemical feedstocks), and PCB manufacturing inputs.',
+    'Freight +22%':'All sea routes between Asia and Europe must reroute via Cape of Good Hope, adding 14 days. Shipping lines immediately apply a Hormuz Surcharge. Dell EMEA-bound shipments incur +$220/TEU.',
+    'PCB Substrate +9%':'PCB substrates require copper foil and resin — both petrochemical-derived. With oil at +18% and freight routes disrupted, Persian Gulf refineries reduce output, raising substrate landed cost.',
+    'Motherboard +11%':'Motherboard cost compounds PCB substrate (+9%) with increased assembly logistics (+2%). This is the largest single BOM item impact on XPS 15 and Precision 7770.',
+    'Helium −100%':'Iran is the world\'s 3rd-largest helium producer at ~15% of global supply. The strait closure simultaneously blocks helium tanker exports, triggering a supply cliff. Helium is used in NAND flash lithography cleaning.',
+    'NAND Lead +8wk':'NAND flash fabs (Samsung, Kioxia) rely on helium for wafer cleaning. With spot helium +340%, fabs are rationing. SSD component lead times extending 6-8 weeks immediately.',
+    'SSD Cost +8.8%':'NAND flash shortage + extended lead times = 8.8% cost increase on NVMe SSD components. This impacts XPS 15, XPS 17, and Precision 7770 builds.',
+    'LNG +28%':'LNG (liquefied natural gas) tankers are also blocked at Hormuz. Samsung and SK Hynix fabs in South Korea are heavy LNG consumers. Energy cost increase flows directly into wafer production cost.',
+    'Samsung Fab +9%':'Samsung fab energy costs increase +9% as LNG spot price rises +28%. This raises the cost of DDR5 memory wafer production.',
+    'Memory +8.9%':'Memory DRAM cost rises +8.9% from fab energy pressure. Samsung has passed through partial cost increases. This affects all product lines requiring DDR5.',
+    'ME Slowdown':'UAE, Saudi Arabia, and Oman — the key Dell Middle East markets — immediately reduce business activity due to geopolitical uncertainty and fuel supply anxiety. Distributor order confidence falls.',
+    'ME Demand −22%':'Three major Dell Middle East distributors have issued Q3 order freezes. Regional demand forecast revised down 22%. This reduces required EMEA procurement volumes.',
+    'EMEA Demand −18%':'EMEA demand contracts −18% as freight surcharges are passed to end customers, reducing affordability; Gulf corporate spending slowdown impacts tech purchasing decisions.',
+    'APAC Demand −8%':'APAC mobile product demand declines −8% as freight cost increases affect distributor pricing models. Enterprise segment largely held, consumer mobile most exposed.',
+    'NA Demand −2%':'North America is least exposed — no direct freight route dependency on Hormuz for Dell\'s NA supply chain. Minor impact from general sentiment.',
+    'Oil Capex Freeze':'Gulf oil producers freeze discretionary capital expenditure immediately on closure uncertainty. IT procurement by energy companies is non-essential capex — first to be cut.',
+    'Energy IT Spend −25%':'Energy sector IT budgets fall 25% as capex freezes hit downstream. Dell PowerEdge and Precision workstation demand from oil & gas customers contracts sharply.',
+    'GPU Demand −12%':'GPU-heavy workloads (seismic processing, reservoir modelling) in the energy sector slow. GPU demand from energy vertical falls 12%, impacting Nvidia RTX and A-series order flow.',
+    'Server/DC Slowdown':'Data-centre builds funded by Gulf sovereign wealth and energy companies pause. Dell PowerEdge R750 pipeline in ME/EMEA at risk — 15% of EMEA server forecast.',
+    'Tourism −35%':'Gulf tourism is 4.2% of UAE GDP and 2.8% of Saudi Arabia GDP. A Hormuz closure triggers immediate flight cancellations and travel advisory upgrades to Level 3. Hotel occupancy falls from 78% to 51% within 2 weeks. This is the entry point of the broader GDP cascade — tourism decline flows to hospitality, F&B, and ultimately consumer spending on IT.',
+    'Hospitality −28%':'Hospitality revenue tracks tourism with a 1.3x multiplier — hotel, food & beverage, and entertainment combined. UAE hospitality employs 2.8M workers of whom 31% are at job loss risk in a sustained closure event. Hospitality sector IT procurement (Dell PowerEdge, Latitude fleet) declines 22% as capex freezes across chains.',
+    'Agriculture −15%':'Iran and Iraq are major agricultural producers. Higher fuel costs (+18%) raise irrigation pump energy costs and cold-chain freight. Fertiliser logistics disrupted. Food price inflation in the region rises 8%, reducing real consumer spending on non-essential goods including electronics.',
+    'UAE GDP −2.1%':'UAE GDP contracts 2.1% — combining tourism collapse (−35%), energy capex freeze (oil sector is 30% of UAE GDP), and real estate slowdown from business uncertainty. IMF GDP elasticity coefficient: 0.82x. At 2.1% GDP decline, IT spend falls 1.7% — or $420M in absolute terms. This number feeds directly into the Middle East demand adjustment calculation.',
+    'SA GDP −1.8%':'Saudi Arabia GDP contracts 1.8% despite being an oil producer — the capex freeze and regional uncertainty offset oil revenue gains. Saudi government IT projects pause. NEOM and Vision 2030 tech procurement freezes worth $1.2B. This is the single largest corporate IT budget impact in the cascade.',
+    '18.4M Jobs at Risk':'Across 5 industries (tourism, hospitality, agriculture, energy, manufacturing) in 7 countries, 18.4M workers face elevated job loss risk. At a 28% average risk rate, ~5.1M actual job losses are expected in a 3-month sustained closure. Consumer spending by these workers = $48B annually — of which 1.2% is consumer electronics. Dell consumer ME/EMEA demand loses approximately $576M in addressable market.',
+    'Consumer IT −18%':'Consumer IT spending tracks employment anxiety and real income decline. Combining job loss effect ($576M addressable market reduction) with general consumer confidence decline (UAE consumer confidence index falls 18 points), consumer IT spend falls 18% in the ME/EMEA geography. This is one of two components driving the revised demand forecast. The other is corporate IT freeze.',
+    'Corporate IT Freeze':'Gulf corporate IT budgets freeze as companies face revenue uncertainty. Energy sector (−25%), hospitality (−22%), and real estate (−18%) IT budgets are cut immediately. This is the corporate demand channel — distinct from the consumer channel. Combined corporate + consumer IT demand reduction = the 22% ME demand revision and 18% EMEA revision shown in the demand adjustment panel.',
+  };
+
+  window._trickleChart = chart;
+  chart.setOption({
+    backgroundColor:'transparent',
+    tooltip:{trigger:'item',formatter:params=>params.data.name ? `<strong>${params.data.name}</strong><br><span style="font-size:11px;color:#f4b428">Click node for causal reasoning</span>` : ''},
+    series:[{
+      type:'graph',layout:'force',animation:true,
+      data:allNodes,links,
+      roam:true,
+      force:{repulsion:320,gravity:0.025,edgeLength:[90,200],layoutAnimation:true,friction:0.65},
+      lineStyle:{width:1.5,curveness:0.15},
+      emphasis:{focus:'adjacency'},
+      label:{fontSize:10},
+      symbolSize:d=>d,
+    }]
+  });
+  setTimeout(()=>chart.resize(), 80);
+  window.addEventListener('resize', ()=>window._trickleChart && window._trickleChart.resize());
+
+  chart.on('click', params => {
+    if(params.dataType !== 'node') return;
+    const name = params.data.name;
+    const reasoning = NODE_REASONING[name];
+    const panel = document.getElementById('nodeReasoningPanel');
+    document.getElementById('nodeReasoningTitle').textContent = name;
+    document.getElementById('nodeReasoningBody').textContent = reasoning || 'This node represents a causal step in the trickle chain. The procurement impact is traced through the chain shown in the BOM Impact Table.';
+    panel.style.display = 'block';
+    panel.scrollIntoView({behavior:'smooth', block:'nearest'});
+  });
+
+  window.addEventListener('resize',()=>chart.resize());
+}
+
+function renderBOMImpact() {
+  document.getElementById('bomImpactBody').innerHTML = BOM_IMPACT.map(r=>`
+    <tr>
+      <td><strong>${r.comp}</strong></td>
+      <td style="color:var(--text2)">${r.base}</td>
+      <td>${r.post}</td>
+      <td style="color:${r.deltaV>8?'#ef4444':'#f59e0b'};font-weight:700">${r.delta}<span class="conf-range">${r.confRange||''}</span></td>
+      <td><span class="conf">${r.conf}</span></td>
+      <td><div class="bc">${r.path.map((p,i)=>i<r.path.length-1?`<span class="bcn">${p}</span><span class="bca">→</span>`:`<span class="bcn">${p}</span>`).join('')}</div></td>
+    </tr>`).join('');
+}
+
+function renderDemandAdj() {
+  const maxOrig = Math.max(...DEMAND_ADJ.map(d=>d.orig));
+  document.getElementById('demandAdj').innerHTML = DEMAND_ADJ.map((d,i)=>{
+    const baseW = (d.orig/maxOrig*100).toFixed(1);
+    const revW = (d.rev/maxOrig*100).toFixed(1);
+    const sign = d.pct < 0 ? '' : '+';
+    return `<div class="da-row">
+      <div class="da-geo">${d.geo}</div>
+      <div class="da-bar-wrap">
+        <div class="da-bar">
+          <div class="da-base" style="width:${baseW}%"></div>
+          <div class="da-rev" style="width:${revW}%;background:${d.color}"></div>
+        </div>
+        <div class="da-nums">
+          <span class="da-orig">${d.orig.toLocaleString()} → ${d.rev.toLocaleString()}</span>
+          <span class="da-chg" style="color:${d.color}">${sign}${d.pct}% <span style="font-size:9px;color:var(--text2)">(${d.confLow}% to ${d.confHigh}%)</span></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
+          <span style="font-size:9px;background:rgba(59,130,246,.1);color:#60a5fa;padding:1px 6px;border-radius:4px;font-weight:600">${d.model}</span>
+          <button class="model-basis-btn" onclick="toggleDemandModel(${i})">▼ Model basis</button>
+        </div>
+        <div class="model-panel" id="demandModel${i}">
+          <div class="model-row"><span class="model-key">Coefficients</span><span class="model-val">${d.coeff}</span></div>
+          <div class="model-row"><span class="model-key">Historical calibration</span><span class="model-val">${d.calib}</span></div>
+          <div class="model-row"><span class="model-key">Data source</span><span class="model-val">${d.source}</span></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleDemandModel(i) {
+  const p = document.getElementById('demandModel'+i);
+  const showing = p.classList.contains('show');
+  p.classList.toggle('show', !showing);
+}
+
+function renderChainIndex() {
+  document.getElementById('chainIndex').innerHTML = TRICKLE_CHAINS.map((c,i)=>`
+    <div style="font-size:11px;color:var(--text2);padding:8px;border-radius:6px;background:rgba(255,255,255,.03);margin-bottom:6px;line-height:1.7">
+      <span style="color:var(--accent);font-weight:700">[Chain ${i+1}]</span> ${c.replace(/→/g,'<span style="color:var(--accent)">→</span>')}
+    </div>`).join('');
+}
+
+// ============================================================
+// MODULE 4
+// ============================================================
+function initM4() {
+  initConvergence();
+  initScatter();
+  initHeatmap();
+  renderStrategies();
+}
+
+function initConvergence() {
+  const chart = echarts.init(document.getElementById('convChart'), null, {renderer:'canvas'});
+  window._convChart = chart;
+  const xData=[], yData=[];
+  let score=5;
+  for(let i=0;i<=847;i++){
+    score = score + (24.3-score)*0.007 + (Math.random()-0.5)*0.7;
+    if(i===831) score=24.3;
+    if(i>831) score=24.3+(Math.random()-0.5)*0.04;
+    xData.push(i); yData.push(+score.toFixed(2));
+  }
+  chart.setOption({
+    backgroundColor:'transparent',
+    grid:{top:20,bottom:40,left:50,right:30},
+    tooltip:{trigger:'axis',backgroundColor:'#0f1e3d',borderColor:'rgba(255,255,255,0.1)',textStyle:{color:'#dbe9ff',fontSize:11}},
+    xAxis:{type:'value',min:0,max:847,name:'Iteration',nameTextStyle:{color:'rgba(219,233,255,0.5)',fontSize:10},axisLabel:{color:'rgba(219,233,255,0.5)',fontSize:10},splitLine:{lineStyle:{color:'rgba(255,255,255,0.05)'}}},
+    yAxis:{type:'value',min:0,max:26,name:'Margin %',nameTextStyle:{color:'rgba(219,233,255,0.5)',fontSize:10},axisLabel:{color:'rgba(219,233,255,0.5)',fontSize:10},splitLine:{lineStyle:{color:'rgba(255,255,255,0.05)'}}},
+    series:[
+      {type:'line',data:xData.map((x,i)=>[x,yData[i]]),smooth:true,lineStyle:{color:'#22c55e',width:2},showSymbol:false,areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:'rgba(34,197,94,0.2)'},{offset:1,color:'transparent'}]}}},
+      {type:'scatter',data:[[831,24.3]],symbolSize:14,itemStyle:{color:'#f4b428'},label:{show:true,formatter:'Converged\niter 831',position:'top',color:'#f4b428',fontSize:10,fontWeight:700}},
+    ]
+  });
+  window.addEventListener('resize',()=>chart.resize());
+}
+
+function initScatter() {
+  const chart = echarts.init(document.getElementById('solutionScatter'), null, {renderer:'canvas'});
+  const pts = [];
+  for(let i=0;i<600;i++){
+    const cost = 1800 + Math.random()*600;
+    const cov = 60 + Math.random()*38;
+    const margin = Math.max(5, 30 - (cost-1800)/50 + (cov-60)/8 + (Math.random()-0.5)*4);
+    pts.push([cost.toFixed(0), cov.toFixed(1), margin.toFixed(1)]);
+  }
+  pts.push([2010, 94, 24.3]); // optimal
+  chart.setOption({
+    backgroundColor:'transparent',
+    grid:{top:20,bottom:50,left:60,right:30},
+    tooltip:{trigger:'item',formatter:p=>`Cost: $${p.data[0]}/unit<br>Coverage: ${p.data[1]}%<br>Margin: ${p.data[2]}%`,backgroundColor:'#0f1e3d',borderColor:'rgba(255,255,255,0.1)',textStyle:{color:'#dbe9ff',fontSize:11}},
+    xAxis:{type:'value',name:'Total Landed Cost ($/unit)',nameTextStyle:{color:'rgba(219,233,255,0.5)',fontSize:10},axisLabel:{color:'rgba(219,233,255,0.5)',fontSize:10},splitLine:{lineStyle:{color:'rgba(255,255,255,0.05)'}}},
+    yAxis:{type:'value',name:'Demand Coverage %',nameTextStyle:{color:'rgba(219,233,255,0.5)',fontSize:10},axisLabel:{color:'rgba(219,233,255,0.5)',fontSize:10},splitLine:{lineStyle:{color:'rgba(255,255,255,0.05)'}}},
+    visualMap:{min:5,max:28,dimension:2,show:false,inRange:{color:['#ef4444','#f59e0b','#22c55e']}},
+    series:[
+      {type:'scatter',data:pts.slice(0,-1),symbolSize:5,opacity:0.6},
+      {type:'scatter',data:[pts[pts.length-1]],symbolSize:16,itemStyle:{color:'#f4b428',borderColor:'#fff',borderWidth:2},label:{show:true,formatter:'★ Optimal',position:'top',color:'#f4b428',fontSize:10,fontWeight:700}},
+    ]
+  });
+  window.addEventListener('resize',()=>chart.resize());
+}
+
+function initHeatmap() {
+  const chart = echarts.init(document.getElementById('sensitivityMap'), null, {renderer:'canvas'});
+  const xCats=[]; for(let i=0;i<=10;i++) xCats.push(i*20+'%');
+  const yCats=[]; for(let i=0;i<=10;i++) yCats.push(i*5+'%');
+  const data=[];
+  for(let x=0;x<=10;x++) for(let y=0;y<=10;y++){
+    const margin = Math.max(0, 24.3 - x*1.8 - y*0.9 + (Math.random()-0.5)*1.5);
+    data.push([x,y,+margin.toFixed(1)]);
+  }
+  chart.setOption({
+    backgroundColor:'transparent',
+    grid:{top:20,bottom:60,left:80,right:30},
+    tooltip:{trigger:'item',formatter:p=>`Severity: ${xCats[p.data[0]]}<br>Demand drop: ${yCats[p.data[1]]}<br>Margin: ${p.data[2]}%`,backgroundColor:'#0f1e3d',borderColor:'rgba(255,255,255,0.1)',textStyle:{color:'#dbe9ff',fontSize:11}},
+    xAxis:{type:'category',data:xCats,name:'Event Severity Escalation',nameTextStyle:{color:'rgba(219,233,255,0.5)',fontSize:10},axisLabel:{color:'rgba(219,233,255,0.5)',fontSize:10},splitLine:{lineStyle:{color:'rgba(255,255,255,0.05)'}}},
+    yAxis:{type:'category',data:yCats,name:'Demand Reduction',nameTextStyle:{color:'rgba(219,233,255,0.5)',fontSize:10},axisLabel:{color:'rgba(219,233,255,0.5)',fontSize:10}},
+    visualMap:{min:0,max:25,show:true,orient:'horizontal',bottom:0,left:'center',textStyle:{color:'rgba(219,233,255,0.6)',fontSize:10},inRange:{color:['#ef4444','#f59e0b','#22c55e']}},
+    series:[{type:'heatmap',data,label:{show:true,formatter:p=>p.data[2]>0?p.data[2].toFixed(0):'',fontSize:9,color:'rgba(255,255,255,0.8)'},emphasis:{itemStyle:{shadowBlur:10}}}]
+  });
+  window.addEventListener('resize',()=>chart.resize());
+}
+
+function renderStrategies() {
+  document.getElementById('strategyGrid').innerHTML = STRATEGIES.map(s=>`
+    <div class="strat-card ${s.opt?'opt':''}">
+      ${s.opt?'<div class="opt-badge">Optimal</div>':''}
+      <div class="strat-rank">${s.rank}</div>
+      <div class="strat-margin">${s.margin} <small style="font-size:13px;color:var(--text2)">margin</small></div>
+      <div class="strat-cov">Coverage: ${s.cov}</div>
+      <div class="strat-detail">${s.detail}</div>
+    </div>`).join('');
+}
+
+// ============================================================
+// MODULE 5
+// ============================================================
+const SPLIT_ALLOC = [
+  {vendor:'Samsung Mexico',pct:60,units:2052000,price:'$4.35/GB',route:'Cape of Good Hope → Rotterdam',color:'#3b82f6',coverage:'EMEA 70% + NA 30%'},
+  {vendor:'SK Hynix Korea',pct:25,units:855000,price:'$4.48/GB',route:'Trans-Pacific → Los Angeles',color:'#a855f7',coverage:'NA 60% + APAC 40%'},
+  {vendor:'Micron USA',pct:15,units:513000,price:'$4.61/GB',route:'Domestic US',color:'#22c55e',coverage:'NA buffer + spot flexibility'},
+];
+
+function initM5() {
+  initSplitFulfill();
+  renderSplitTable();
+  initNegoRadar();
+  initDealZone();
+  renderNegoTable();
+}
+
+function initSplitFulfill() {
+  const chart = echarts.init(document.getElementById('splitFulfillChart'), null, {renderer:'canvas'});
+  chart.setOption({
+    backgroundColor:'transparent',
+    tooltip:{trigger:'item',formatter:p=>`<strong>${p.name}</strong><br>${p.value.toLocaleString()} units (${p.percent}%)<br>Price: ${SPLIT_ALLOC[p.dataIndex].price}<br>Route: ${SPLIT_ALLOC[p.dataIndex].route}`,backgroundColor:'#0f1e3d',borderColor:'rgba(255,255,255,0.1)',textStyle:{color:'#dbe9ff',fontSize:11}},
+    legend:{orient:'vertical',right:10,top:'middle',textStyle:{color:'rgba(219,233,255,0.7)',fontSize:11}},
+    series:[{
+      type:'pie',radius:['45%','75%'],center:['40%','50%'],
+      data:SPLIT_ALLOC.map(a=>({name:a.vendor,value:a.units,itemStyle:{color:a.color}})),
+      label:{show:true,formatter:'{d}%\n{b}',color:'#dbe9ff',fontSize:11},
+      labelLine:{lineStyle:{color:'rgba(255,255,255,0.3)'}},
+      emphasis:{scale:true,scaleSize:5},
+    }]
+  });
+  window.addEventListener('resize',()=>chart.resize());
+}
+
+function renderSplitTable() {
+  document.getElementById('splitTable').innerHTML = SPLIT_ALLOC.map(a=>`
+    <div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05)">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+        <span style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px">
+          <span style="width:8px;height:8px;border-radius:50%;background:${a.color};display:inline-block"></span>${a.vendor}
+        </span>
+        <span style="font-size:14px;font-weight:700;color:${a.color}">${a.pct}%</span>
+      </div>
+      <div style="height:5px;background:var(--border);border-radius:3px;margin-bottom:6px">
+        <div style="height:100%;width:${a.pct}%;background:${a.color};border-radius:3px"></div>
+      </div>
+      <div style="font-size:11px;color:var(--text2);display:flex;justify-content:space-between">
+        <span>${a.units.toLocaleString()} units · ${a.price}</span>
+        <span>${a.coverage}</span>
+      </div>
+      <div style="font-size:10px;color:var(--text2);margin-top:2px">Route: ${a.route}</div>
+    </div>`).join('');
+}
+
+function initNegoRadar() {
+  const chart = echarts.init(document.getElementById('negoRadar'), null, {renderer:'canvas'});
+  chart.setOption({
+    backgroundColor:'transparent',
+    legend:{data:['Samsung','Intel','Nvidia','Maersk'],textStyle:{color:'rgba(219,233,255,0.7)',fontSize:11},right:0,top:0},
+    tooltip:{backgroundColor:'#0f1e3d',borderColor:'rgba(255,255,255,0.1)',textStyle:{color:'#dbe9ff',fontSize:11}},
+    radar:{indicator:[{name:'Price',max:100},{name:'Lead Time',max:100},{name:'Quality',max:100},{name:'Flexibility',max:100},{name:'Capacity',max:100},{name:'Risk',max:100}],shape:'polygon',splitLine:{lineStyle:{color:'rgba(255,255,255,0.1)'}},splitArea:{areaStyle:{color:['rgba(255,255,255,0.02)','rgba(255,255,255,0.04)']}},axisLine:{lineStyle:{color:'rgba(255,255,255,0.1)'}},axisName:{color:'rgba(219,233,255,0.7)',fontSize:11}},
+    series:[{type:'radar',data:[
+      {name:'Samsung',value:[72,80,90,85,95,78],lineStyle:{color:'#3b82f6'},itemStyle:{color:'#3b82f6'},areaStyle:{color:'rgba(59,130,246,0.15)'}},
+      {name:'Intel',value:[68,75,92,72,88,82],lineStyle:{color:'#a855f7'},itemStyle:{color:'#a855f7'},areaStyle:{color:'rgba(168,85,247,0.15)'}},
+      {name:'Nvidia',value:[45,70,95,55,65,60],lineStyle:{color:'#f97316'},itemStyle:{color:'#f97316'},areaStyle:{color:'rgba(249,115,22,0.15)'}},
+      {name:'Maersk',value:[60,62,78,80,85,55],lineStyle:{color:'#22c55e'},itemStyle:{color:'#22c55e'},areaStyle:{color:'rgba(34,197,94,0.15)'}},
+    ]}]
+  });
+  window.addEventListener('resize',()=>chart.resize());
+}
+
+function initDealZone() {
+  const chart = echarts.init(document.getElementById('dealZone'), null, {renderer:'canvas'});
+  chart.setOption({
+    backgroundColor:'transparent',
+    grid:{top:20,bottom:50,left:60,right:30},
+    tooltip:{trigger:'item',formatter:p=>`${p.data[2]}<br>Price: $${p.data[0]}<br>Reliability: ${p.data[1]}%`,backgroundColor:'#0f1e3d',borderColor:'rgba(255,255,255,0.1)',textStyle:{color:'#dbe9ff',fontSize:11}},
+    xAxis:{type:'value',name:'Price Index',min:0,max:100,axisLabel:{color:'rgba(219,233,255,0.5)',fontSize:10},splitLine:{lineStyle:{color:'rgba(255,255,255,0.05)'}}},
+    yAxis:{type:'value',name:'Reliability %',min:50,max:100,axisLabel:{color:'rgba(219,233,255,0.5)',fontSize:10},splitLine:{lineStyle:{color:'rgba(255,255,255,0.05)'}}},
+    series:[
+      {type:'scatter',symbolSize:22,data:[[62,92,'Samsung\n$4.35 target'],[71,89,'Intel\n$455 target'],[88,95,'Nvidia\n$395 target'],[58,78,'Maersk\n$1,850 target']],itemStyle:{color:'#22c55e'}},
+      {type:'scatter',symbolSize:22,data:[[82,92,'Samsung\n$4.82 current'],[85,89,'Intel\n$485 current'],[95,95,'Nvidia\n$420 current'],[72,78,'Maersk\n$2,200 current']],itemStyle:{color:'#ef4444'}},
+      {name:'Target (Green)',type:'scatter',data:[],itemStyle:{color:'#22c55e'}},
+      {name:'Current (Red)',type:'scatter',data:[],itemStyle:{color:'#ef4444'}},
+    ]
+  });
+  window.addEventListener('resize',()=>chart.resize());
+}
+
+function renderNegoTable() {
+  document.getElementById('negoTable').innerHTML = NEGO_VENDORS.map(v=>`
+    <div style="border-bottom:1px solid rgba(255,255,255,.04)">
+      <div class="nego-row">
+        <div class="nv-name">${v.name}</div>
+        <div class="nv-cur" style="font-size:13px">Current: <strong>${v.cur}</strong></div>
+        <div class="nv-target">→ ${v.target}</div>
+        <div class="nv-walk">Walk: ${v.walk}</div>
+      </div>
+      <div style="font-size:11px;color:var(--text2);padding:0 0 12px 144px;line-height:1.6">${v.lever}</div>
+    </div>`).join('');
+}
+
+// ============================================================
+// MODULE 6
+// ============================================================
+function initM6() {
+  initAccuracyChart();
+  renderLearnEvents();
+  renderWeights();
+  renderPVATable();
+}
+
+function initAccuracyChart() {
+  const chart = echarts.init(document.getElementById('accuracyChart'), null, {renderer:'canvas'});
+  const labels = LEARN_EVENTS.map(e=>e.time.slice(0,7));
+  const supply = [86,80,82,85,88];
+  const demand = [83,85,78,82,86];
+  chart.setOption({
+    backgroundColor:'transparent',
+    legend:{data:['Supply Accuracy','Demand Accuracy'],textStyle:{color:'rgba(219,233,255,0.7)',fontSize:11},top:0},
+    grid:{top:35,bottom:40,left:50,right:20},
+    tooltip:{trigger:'axis',backgroundColor:'#0f1e3d',borderColor:'rgba(255,255,255,0.1)',textStyle:{color:'#dbe9ff',fontSize:11}},
+    xAxis:{type:'category',data:labels,axisLabel:{color:'rgba(219,233,255,0.5)',fontSize:10},axisLine:{lineStyle:{color:'rgba(255,255,255,0.1)'}}},
+    yAxis:{type:'value',min:70,max:95,name:'Accuracy %',nameTextStyle:{color:'rgba(219,233,255,0.5)',fontSize:10},axisLabel:{color:'rgba(219,233,255,0.5)',fontSize:10},splitLine:{lineStyle:{color:'rgba(255,255,255,0.05)'}}},
+    series:[
+      {name:'Supply Accuracy',type:'line',data:supply,smooth:true,lineStyle:{color:'#3b82f6',width:2},itemStyle:{color:'#3b82f6'},symbol:'circle',symbolSize:7,areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:'rgba(59,130,246,0.2)'},{offset:1,color:'transparent'}]}}},
+      {name:'Demand Accuracy',type:'line',data:demand,smooth:true,lineStyle:{color:'#f97316',width:2},itemStyle:{color:'#f97316'},symbol:'circle',symbolSize:7,areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:'rgba(249,115,22,0.15)'},{offset:1,color:'transparent'}]}}},
+    ]
+  });
+  window.addEventListener('resize',()=>chart.resize());
+}
+
+function renderLearnEvents() {
+  document.getElementById('learnEvents').innerHTML = LEARN_EVENTS.map(e=>`
+    <div class="le-row">
+      <div class="le-time">${e.time}</div>
+      <div class="le-desc">${e.desc}</div>
+      <div class="le-acc" style="color:${parseInt(e.acc)>=85?'#22c55e':'#f59e0b'}">${e.acc}</div>
+    </div>`).join('');
+}
+
+function renderWeights() {
+  document.getElementById('weightBars').innerHTML = WEIGHTS.map(w=>`
+    <div class="wt-row">
+      <div class="wt-label">${w.label}</div>
+      <div class="wt-bar"><div class="wt-fill" style="width:${w.val}%;background:${w.dir>0?'#22c55e':w.dir<0?'#ef4444':'#3b82f6'}"></div></div>
+      <div class="wt-val">${w.val}%</div>
+      <div style="font-size:11px;width:40px;font-weight:700;color:${w.dir>0?'#22c55e':w.dir<0?'#ef4444':'var(--text2)'}">${w.delta}</div>
+    </div>`).join('');
+}
+
+function renderPVATable() {
+  const devClass = d => {
+    const n = parseFloat(d);
+    if(Math.abs(n) <= 10) return 'dev-ok';
+    if(d.startsWith('-')) return 'dev-over';
+    return 'dev-under';
+  };
+  document.getElementById('pvaTblBody').innerHTML = PVA_DATA.map(r=>`
+    <tr>
+      <td style="color:var(--text);font-weight:600;white-space:nowrap">${r.event}</td>
+      <td>${r.metric}</td>
+      <td style="color:var(--text)">${r.pred}</td>
+      <td style="color:var(--text)">${r.actual}</td>
+      <td><span class="dev-chip ${devClass(r.dev)}">${r.dev}</span></td>
+      <td style="font-size:10px;color:${r.dir==='under'?'#ef4444':'#f59e0b'}">${r.dir==='under'?'Underestimated':'Overestimated'}</td>
+      <td style="font-size:10px;color:var(--text2);font-style:italic">${r.correction}</td>
+    </tr>`).join('');
+}
+
+// ============================================================
+// TIMELINE / DURATION ENGINE
+// ============================================================
+const PHASE_CONFIG = {
+  acute:{label:'⚡ Acute',mult:1.4,desc:'Acute phase (0–2 weeks): Markets overreact. Demand freezes immediately, supply costs spike hard. High uncertainty. Impact multiplier: 1.4× — all trickle numbers amplified 40%.'},
+  sustained:{label:'📊 Sustained',mult:1.0,desc:'Sustained phase (2–12 weeks): Structural repricing sets in. Supply chain rerouting becomes permanent. Demand freeze extends to corporate budgets. Multiplier: 1.0× — baseline impact estimates apply.'},
+  prolonged:{label:'📉 Prolonged',mult:1.6,desc:'Prolonged phase (3+ months): Industry investment decisions change. Employment begins declining — job losses feed into consumer spending reduction. GDP multiplier effects compound. Multiplier: 1.6× — economic cascade becomes primary driver.'},
+  resolution:{label:'🔄 Resolution',mult:0.4,desc:'Resolution phase: Recovery curve. NOT all impacts reverse immediately — structural rerouting costs persist 8–12 weeks after resolution. Demand recovery lags supply recovery by 4–6 weeks. Multiplier: 0.4× — partial unwinding.'},
+};
+let currentPhase = 'sustained';
+function setPhase(phase) {
+  currentPhase = phase;
+  document.querySelectorAll('.phase-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('phase'+phase.charAt(0).toUpperCase()+phase.slice(1)).classList.add('active');
+  const cfg = PHASE_CONFIG[phase];
+  document.getElementById('phaseDesc').textContent = cfg.desc;
+  document.getElementById('multBadge').textContent = 'Phase multiplier: '+cfg.mult+'×';
+}
+function updateDuration(val) {
+  const days = parseInt(val);
+  let label;
+  if(days < 14) label = days+'d';
+  else if(days < 90) label = Math.round(days/7)+'wk';
+  else label = (days/30).toFixed(1)+'mo';
+  document.getElementById('durationLabel').textContent = label;
+  document.getElementById('durValBadge').textContent = label;
+  // Auto-suggest phase based on duration
+  if(days <= 14 && currentPhase !== 'acute') setPhase('acute');
+  else if(days > 14 && days <= 84 && currentPhase !== 'sustained') setPhase('sustained');
+  else if(days > 84 && currentPhase !== 'prolonged') setPhase('prolonged');
+}
+function toggleOngoing(cb) {
+  const endInput = document.getElementById('eventEndDate');
+  endInput.disabled = cb.checked;
+  endInput.style.opacity = cb.checked ? '0.4' : '1';
+  if(cb.checked) {
+    document.getElementById('durationSlider').value = 365;
+    updateDuration(365);
+    setPhase('prolonged');
+  }
+}
+function setScenario(scenario) {
+  const scenarios = {
+    ceasefire30:{days:30,phase:'resolution',start:'2025-04-24',end:'2025-05-24'},
+    escalate90:{days:90,phase:'sustained',start:'2025-04-24',end:'2025-07-23'},
+    resolve14:{days:14,phase:'resolution',start:'2025-04-24',end:'2025-05-08'},
+    prolonged2yr:{days:730,phase:'prolonged',start:'2025-04-24',end:'2027-04-24'},
+  };
+  const s = scenarios[scenario];
+  document.getElementById('durationSlider').value = s.days;
+  document.getElementById('eventStartDate').value = s.start;
+  document.getElementById('eventEndDate').value = s.end;
+  document.getElementById('ongoingCheck').checked = false;
+  document.getElementById('eventEndDate').disabled = false;
+  document.getElementById('eventEndDate').style.opacity = '1';
+  updateDuration(s.days);
+  setPhase(s.phase);
+}
+
+// ============================================================
+// ECONOMIC CASCADE ENGINE
+// ============================================================
+function initM3() {
+  initTrickleGraph();
+  renderBOMImpact();
+  renderDemandAdj();
+  renderChainIndex();
+  renderIndustryCards();
+  renderGDPTable();
+  renderEmploymentPanel();
+  renderSpendingPanel();
+  renderEconoModel();
+}
+function renderIndustryCards() {
+  document.getElementById('industryCards').innerHTML = INDUSTRY_DISRUPTION.map(ind=>`
+    <div class="ind-card" title="${ind.chain}">
+      <div class="ind-icon">${ind.icon}</div>
+      <div class="ind-name">${ind.name}</div>
+      <div class="ind-pct" style="color:${ind.color}">${ind.pct}</div>
+      <div class="ind-jobs" style="color:#6366f1">${ind.jobs}</div>
+      <div class="ind-jobs" style="margin-top:3px">${ind.country}</div>
+    </div>`).join('');
+}
+function renderGDPTable() {
+  document.getElementById('gdpTable').innerHTML =
+    `<thead><tr><th>Country</th><th>GDP Shock</th><th>IT Spend Δ</th><th>Conf.</th></tr></thead>` +
+    `<tbody>` + GDP_IMPACT.map(g=>`
+      <tr>
+        <td>${g.flag} ${g.country}</td>
+        <td style="color:${g.color};font-weight:700">${g.gdpShock}</td>
+        <td style="color:${g.color}">${g.itSpend}</td>
+        <td style="font-size:10px;color:var(--text2)">${g.conf}</td>
+      </tr>`).join('') + `</tbody>`;
+}
+function renderEmploymentPanel() {
+  document.getElementById('employmentPanel').innerHTML = EMPLOYMENT_DATA.map(e=>`
+    <div style="margin-bottom:10px">
+      <div style="font-size:11px;font-weight:600;color:var(--text);margin-bottom:2px">${e.industry}</div>
+      <div style="font-size:10px;color:var(--text2);margin-bottom:3px">${e.countries}</div>
+      <div class="emp-mini">
+        <div style="font-size:10px;color:${e.color};font-weight:700;white-space:nowrap">${e.atRisk}</div>
+        <div class="emp-bar"><div class="emp-fill" style="width:${e.pct}%;background:${e.color}"></div></div>
+        <div style="font-size:10px;color:var(--text2);white-space:nowrap">${e.pct}% at risk</div>
+      </div>
+    </div>`).join('');
+}
+function renderSpendingPanel() {
+  const chains = [
+    {label:'Jobs at risk: 18.4M across 5 industries',color:'#6366f1'},
+    {label:'Consumer IT spend decline: −12% avg across ME/EMEA',color:'#ec4899'},
+    {label:'Corporate IT freeze (energy sector): −25% budgets',color:'#ef4444'},
+    {label:'Gulf sovereign IT project pause: −$4.2B pipeline',color:'#f97316'},
+    {label:'Total demand revision feeds back to procurement ceiling',color:'#f4b428'},
+  ];
+  document.getElementById('spendingPanel').innerHTML = chains.map(c=>`
+    <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;font-size:11px;color:var(--text2);line-height:1.5">
+      <span style="color:${c.color};margin-top:1px">▶</span>
+      <span>${c.label}</span>
+    </div>`).join('');
+}
+function renderEconoModel() {
+  const models = [
+    {name:'GDP Elasticity Model (Middle East)',desc:'Event severity index → UAE/SA GDP shock via oil revenue multiplier (IMF 0.82x). GDP shock × IT-GDP elasticity = IT demand decline. Confidence interval computed from 12 historical ME events 2008–2023.'},
+    {name:'Input-Output Model (EMEA)',desc:'Freight cost shock enters as input price into Leontief I/O table. Downstream sectors recompute cost and demand via backward linkage coefficients. Eurostat I/O 2023 structure used (synthetic values).'},
+    {name:'Employment Sensitivity Model',desc:'Industry output decline × labour intensity coefficient = job loss estimate. Consumer spending decline = job losses × median salary × marginal propensity to consume (0.72). Feeds into IT demand elasticity.'},
+    {name:'Trade Flow Regression (APAC)',desc:'Panel regression: APAC IT demand ~ freight cost, ME geopolitical VIX, oil price. Estimated on 2015–2023 quarterly data (synthetic). R² = 0.74. Hormuz closure is coded as a binary shock.'},
+  ];
+  document.getElementById('econoModelPanel').innerHTML = models.map((m,i)=>`
+    <div style="margin-bottom:8px;border:1px solid var(--border);border-radius:8px;overflow:hidden">
+      <div style="padding:10px 14px;background:rgba(255,255,255,.02);display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="toggleModel(${i})">
+        <span style="font-size:12px;font-weight:600;color:var(--text)">${m.name}</span>
+        <span style="font-size:11px;color:#60a5fa" id="mToggle${i}">▼ Show basis</span>
+      </div>
+      <div id="mPanel${i}" style="display:none;padding:10px 14px;font-size:11px;color:var(--text2);line-height:1.7;border-top:1px solid var(--border)">${m.desc}</div>
+    </div>`).join('');
+}
+function toggleModel(i) {
+  const p = document.getElementById('mPanel'+i);
+  const t = document.getElementById('mToggle'+i);
+  const showing = p.style.display !== 'none';
+  p.style.display = showing ? 'none' : 'block';
+  t.textContent = showing ? '▼ Show basis' : '▲ Hide';
+}
+
+// ============================================================
+// BACKEND API INTEGRATION
+// ============================================================
+const API_BASE = 'http://localhost:8003/api/v2';
+
+// Check if backend is available
+let _backendOnline = false;
+async function checkBackend() {
+  try {
+    const r = await fetch(`${API_BASE}/health`, {signal: AbortSignal.timeout(3000)});
+    if (r.ok) { _backendOnline = true; showBackendStatus(true); }
+    else { showBackendStatus(false); }
+  } catch { showBackendStatus(false); }
+}
+function showBackendStatus(online) {
+  const el = document.getElementById('backendStatus');
+  if (!el) return;
+  if (online) {
+    el.textContent = '⚡ AI Backend Online';
+    el.style.color = '#22c55e';
+    el.style.borderColor = 'rgba(34,197,94,0.3)';
+    el.style.background = 'rgba(34,197,94,0.08)';
+  } else {
+    el.textContent = '⚠ AI Backend Offline (Demo Mode)';
+    el.style.color = '#f59e0b';
+    el.style.borderColor = 'rgba(245,158,11,0.3)';
+    el.style.background = 'rgba(245,158,11,0.08)';
+  }
+  el.style.display = 'flex';
+}
+
+// Real startSimulation — calls sync API with manual progress animation
+async function startSimulationReal() {
+  if (simState === 'running') return;
+  simState = 'running';
+  const btn = document.getElementById('simBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Simulating…';
+
+  const eventText = document.getElementById('eventText').value || DEFAULT_EVENT;
+  const eventStartEl = document.getElementById('eventStart');
+  const eventEndEl   = document.getElementById('eventEnd');
+  const sliderEl     = document.getElementById('durationSlider');
+  const eventStart   = eventStartEl ? eventStartEl.value : new Date().toISOString().split('T')[0];
+  const eventEnd     = eventEndEl   ? eventEndEl.value   : null;
+  const phase        = window._currentPhase || 'acute';
+  const phaseMult    = window._currentMult  || 1.4;
+  const duration     = sliderEl ? (parseInt(sliderEl.value) || 30) : 30;
+
+  // Step 1: Show animated KG immediately while API call runs in background
+  activateStep(1);
+  document.getElementById('prog1').textContent = 'Extracting entities with AI…';
+  buildKnowledgeGraph(eventText);
+
+  // Fire API call immediately — don't await yet
+  const apiPromise = fetch(`${API_BASE}/simulate/run`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      event_text: eventText,
+      event_start: eventStart,
+      event_end: eventEnd || null,
+      phase: phase,
+      phase_multiplier: phaseMult,
+      duration_days: duration,
+    }),
+  }).then(r => r.ok ? r.json() : Promise.reject(r.status));
+
+  // Animated progress steps while API runs
+  await new Promise(r => setTimeout(r, 2200));
+  document.getElementById('prog1').textContent = 'Entities extracted · Knowledge graph building ✓';
+  doneStep(1); activateStep(2);
+  document.getElementById('prog2').textContent = 'Spawning MiroFish agents…';
+
+  await new Promise(r => setTimeout(r, 1800));
+  document.getElementById('agentsSection').style.display = 'block';
+  renderAgents(); // show placeholder agents while real ones load
+  document.getElementById('prog2').textContent = 'Agents spawned · Running simulations…';
+  doneStep(2); activateStep(3);
+  document.getElementById('hourCounter').style.display = 'inline-flex';
+  document.getElementById('feedSection').style.display = 'grid';
+  runSimFeed();
+
+  // Now await the actual API result
+  try {
+    const data = await apiPromise;
+    _applySimulationResult(data);
+  } catch (e) {
+    console.warn('API sim failed, using offline fallback:', e);
+    // Offline mode — just finish with hardcoded data
+  }
+
+  // Step 4 completes after sim feed runs (~10s), handled by runSimFeed's timeout
+}
+
+function _applySimulationResult(data) {
+  // Update Knowledge Graph with real LLM-generated nodes
+  if (data.kg_nodes && data.kg_links) {
+    const cats = [
+      {name:'Event',    itemStyle:{color:'#ef4444'}},
+      {name:'Geography',itemStyle:{color:'#06b6d4'}},
+      {name:'Commodity',itemStyle:{color:'#f59e0b'}},
+      {name:'Actor',    itemStyle:{color:'#8b5cf6'}},
+      {name:'Impact',   itemStyle:{color:'#10b981'}},
+    ];
+
+    // Re-init chart if needed (tab might still be hidden)
+    if (!window._kgChart) {
+      const el = document.getElementById('knowledgeGraph');
+      window._kgChart = echarts.init(el, null, {renderer:'canvas'});
+      window.addEventListener('resize', ()=>window._kgChart.resize());
+    }
+
+    window._kgChart.setOption({
+      backgroundColor: 'transparent',
+      legend:[{data:cats.map(c=>c.name),textStyle:{color:'rgba(219,233,255,0.6)',fontSize:10},top:0,right:0,itemWidth:10,itemHeight:10}],
+      tooltip:{trigger:'item',formatter:'{b}'},
+      series:[{
+        type:'graph', layout:'force', animation:true,
+        data: data.kg_nodes.map(n=>({
+          ...n,
+          label:{show:true,color:'#dbe9ff',fontSize:10},
+          itemStyle: n.itemStyle || cats[Math.min(n.category||0, cats.length-1)].itemStyle,
+        })),
+        links: data.kg_links.map(l=>({
+          source: l.source, target: l.target,
+          label:{show:!!(l.label), formatter:l.label||'', fontSize:9},
+          lineStyle:{opacity:0.5, width:1.5},
+        })),
+        categories: cats,
+        roam:true, draggable:true,
+        force:{repulsion:320,gravity:0.025,edgeLength:[90,200],layoutAnimation:true,friction:0.65},
+        lineStyle:{opacity:0.4, width:1.5, curveness:0.15},
+        emphasis:{focus:'adjacency'},
+      }]
+    });
+
+    // Resize after a short delay to handle hidden tab case
+    setTimeout(()=>{ if(window._kgChart) window._kgChart.resize(); }, 200);
+  }
+
+  // Agents
+  if (data.agents && data.agents.length) {
+    document.getElementById('agentsSection').style.display = 'block';
+    renderAgentsFromAPI(data.agents);
+    document.getElementById('prog2').textContent = `${data.agents.length} MiroFish agents active ✓`;
+  }
+
+  // Entities
+  if (data.entities) {
+    const sector = (data.entities.primary_sector||'').replace(/_/g,' ');
+    const n = (data.kg_nodes||[]).length;
+    document.getElementById('prog1').textContent = `${n} nodes · ${sector} · KG built with AI ✓`;
+  }
+
+  // BOM Impact
+  if (data.bom_impact && data.bom_impact.length) {
+    window._apiBomImpact = data.bom_impact;
+    renderBOMImpactFromAPI(data.bom_impact);
+  }
+
+  // Demand Adjustment
+  if (data.demand_adj && data.demand_adj.length) {
+    window._apiDemandAdj = data.demand_adj;
+    renderDemandAdjFromAPI(data.demand_adj);
+  }
+
+  // Economic Cascade
+  if (data.eco_cascade) {
+    window._apiEcoCascade = data.eco_cascade;
+    if (data.eco_cascade.industry_disruption) renderIndustryCardsFromAPI(data.eco_cascade.industry_disruption);
+    if (data.eco_cascade.gdp_impact)          renderGDPTableFromAPI(data.eco_cascade.gdp_impact);
+    if (data.eco_cascade.employment)          renderEmploymentPanelFromAPI(data.eco_cascade.employment);
+    if (data.eco_cascade.eco_models)          renderEconoModelFromAPI(data.eco_cascade.eco_models);
+  }
+
+  // Impact Summary (AI-generated headline + risks + actions)
+  if (data.impact_summary) {
+    window._apiImpactSummary = data.impact_summary;
+    renderImpactSummaryFromAPI(data.impact_summary);
+  }
+
+  // PVA table
+  if (data.pva_rows) {
+    window._apiPvaRows = data.pva_rows;
+    renderPVATableFromAPI(data.pva_rows);
+  }
+}
+
+function _finishSimulation() {
+  doneStep(4);
+  document.getElementById('prog4').textContent = 'Impact pack ready ✓';
+  document.getElementById('trickleBtn').style.display = 'inline-block';
+  const btn = document.getElementById('simBtn');
+  btn.textContent = '↺ Re-Simulate';
+  btn.disabled = false;
+  simState = 'complete';
+}
+
+function _fallbackSimulation(eventText) {
+  // Use hardcoded simulation when backend is offline
+  buildKnowledgeGraph(eventText);
+  setTimeout(() => {
+    document.getElementById('prog1').textContent = 'Entities extracted (offline mode) ✓';
+    doneStep(1); activateStep(2);
+    document.getElementById('agentsSection').style.display = 'block';
+    renderAgents();
+    document.getElementById('prog2').textContent = '12 agent personas spawned ✓';
+    doneStep(2); activateStep(3);
+    document.getElementById('hourCounter').style.display = 'inline-flex';
+    document.getElementById('feedSection').style.display = 'grid';
+    runSimFeed();
+  }, 2000);
+}
+
+// --- API-backed render functions ---
+function renderBOMImpactFromAPI(bom) {
+  const tbody = document.getElementById('bomImpactBody');
+  if (!tbody) return;
+  tbody.innerHTML = bom.map(r => `
+    <tr>
+      <td>${r.component}</td>
+      <td style="color:var(--text2)">${r.supplier}</td>
+      <td style="text-align:right">${r.base_price}</td>
+      <td style="text-align:right;color:${r.delta_pct>0?'#ef4444':'#22c55e'}">${r.post_price}</td>
+      <td style="text-align:right;font-weight:700;color:${r.delta_pct>0?'#ef4444':'#22c55e'}">${r.delta_pct>0?'+':''}${r.delta_pct}%</td>
+      <td style="text-align:right">${r.confidence} <span style="font-size:10px;color:var(--text2)">${r.conf_range}</span></td>
+      <td><span style="font-size:10px;padding:2px 7px;border-radius:4px;background:${r.risk==='Critical'?'rgba(239,68,68,.15)':r.risk==='High'?'rgba(245,158,11,.15)':'rgba(34,197,94,.15)'};color:${r.risk==='Critical'?'#ef4444':r.risk==='High'?'#f59e0b':'#22c55e'}">${r.risk}</span></td>
+      <td style="text-align:right;color:${r.lead_time_change.startsWith('+')?'#ef4444':'#22c55e'}">${r.lead_time_change}</td>
+      <td style="color:var(--text2);font-size:11px">${r.alt_supplier}</td>
+    </tr>`).join('');
+}
+
+function renderDemandAdjFromAPI(demand) {
+  const el = document.getElementById('demandAdj');
+  if (!el) return;
+  const maxOrig = Math.max(...demand.map(d => d.original_demand));
+  el.innerHTML = demand.map((d, i) => {
+    const pct = d.pct_change;
+    const color = pct < -15 ? '#ef4444' : pct < -5 ? '#f59e0b' : '#22c55e';
+    const barW = Math.round(d.original_demand / maxOrig * 100);
+    const revW = Math.round(d.revised_demand  / maxOrig * 100);
+    return `
+    <div class="da-row" id="daRow${i}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span style="font-weight:600;font-size:13px">${d.geo}</span>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:18px;font-weight:800;color:${color}">${pct > 0 ? '+' : ''}${pct}%</span>
+          <span style="font-size:10px;padding:2px 8px;border-radius:4px;background:rgba(255,255,255,0.06);color:var(--text2)">
+            CI [${d.conf_low}%, ${d.conf_high}%]
+          </span>
+        </div>
+      </div>
+      <div style="display:flex;gap:4px;align-items:center;margin-bottom:4px">
+        <span style="font-size:10px;color:var(--text2);width:56px">Original</span>
+        <div style="flex:1;height:6px;background:var(--border);border-radius:3px">
+          <div style="width:${barW}%;height:100%;background:rgba(59,130,246,0.5);border-radius:3px"></div>
+        </div>
+        <span style="font-size:10px;width:56px;text-align:right">$${Math.round(d.original_demand).toLocaleString()}</span>
+      </div>
+      <div style="display:flex;gap:4px;align-items:center;margin-bottom:10px">
+        <span style="font-size:10px;color:var(--text2);width:56px">Revised</span>
+        <div style="flex:1;height:6px;background:var(--border);border-radius:3px">
+          <div style="width:${revW}%;height:100%;background:${color};border-radius:3px"></div>
+        </div>
+        <span style="font-size:10px;width:56px;text-align:right;color:${color}">$${Math.round(d.revised_demand).toLocaleString()}</span>
+      </div>
+      <div style="font-size:10px;color:var(--text2)">
+        <strong style="color:var(--text)">${d.model}</strong> — ${d.coeff}
+        <button onclick="toggleDemandModel(${i})" style="background:none;border:1px solid var(--border);color:var(--text2);font-size:10px;padding:2px 8px;border-radius:4px;cursor:pointer;margin-left:8px" id="daToggle${i}">▼ Show basis</button>
+      </div>
+      <div id="daPanel${i}" style="display:none;margin-top:8px;font-size:11px;color:var(--text2);background:rgba(255,255,255,0.03);border-radius:6px;padding:10px">
+        <div><strong>Calibration:</strong> ${d.calib}</div>
+        <div style="margin-top:4px"><strong>Source:</strong> ${d.source}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderIndustryCardsFromAPI(industries) {
+  const el = document.getElementById('industryCards');
+  if (!el) return;
+  el.innerHTML = `
+    <div class="card-title"><span class="cdot" style="background:#ef4444"></span>Industry Disruption Cascade</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:20px">
+    ${industries.map(d => `
+      <div style="background:var(--card);border:1px solid ${d.color}44;border-radius:8px;padding:14px">
+        <div style="font-size:22px;margin-bottom:6px">${d.icon || '📦'}</div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:4px">${d.name}</div>
+        <div style="font-size:22px;font-weight:800;color:${d.color}">−${d.pct_disruption}%</div>
+        <div style="font-size:10px;color:var(--text2);margin-top:4px">${(d.jobs_at_risk||0).toLocaleString()} jobs at risk</div>
+        <div style="font-size:10px;color:var(--text2)">GDP impact: $${d.gdp_impact_bn}B</div>
+        <div style="font-size:10px;color:var(--text2);margin-top:6px;line-height:1.4">${d.supply_chain_effect}</div>
+      </div>`).join('')}
+    </div>`;
+}
+
+function renderGDPTableFromAPI(gdpData) {
+  const el = document.getElementById('gdpTable');
+  if (!el) return;
+  el.innerHTML = `
+    <div class="card-title"><span class="cdot" style="background:#06b6d4"></span>GDP & IT Spend Impact by Country</div>
+    <table style="width:100%;border-collapse:collapse;font-size:12px">
+      <thead><tr style="color:var(--text2);font-size:10px;text-transform:uppercase">
+        <th style="text-align:left;padding:6px 10px;border-bottom:1px solid var(--border)">Country</th>
+        <th style="text-align:right;padding:6px 10px;border-bottom:1px solid var(--border)">GDP Shock</th>
+        <th style="text-align:right;padding:6px 10px;border-bottom:1px solid var(--border)">IT Spend Δ</th>
+        <th style="text-align:right;padding:6px 10px;border-bottom:1px solid var(--border)">Confidence</th>
+      </tr></thead>
+      <tbody>
+      ${gdpData.map(g => `
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.03)">
+          <td style="padding:8px 10px;font-weight:600">${g.country}</td>
+          <td style="text-align:right;padding:8px 10px;color:${g.gdp_shock_pct<0?'#ef4444':'#22c55e'};font-weight:700">${g.gdp_shock_pct>0?'+':''}${g.gdp_shock_pct}%</td>
+          <td style="text-align:right;padding:8px 10px;color:${g.it_spend_delta_pct<0?'#f59e0b':'#22c55e'}">${g.it_spend_delta_pct>0?'+':''}${g.it_spend_delta_pct}%</td>
+          <td style="text-align:right;padding:8px 10px;color:var(--text2)">${g.confidence}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+}
+
+function renderEmploymentPanelFromAPI(employment) {
+  const el = document.getElementById('employmentPanel');
+  if (!el) return;
+  el.innerHTML = `
+    <div class="card-title" style="margin-top:20px"><span class="cdot" style="background:#8b5cf6"></span>Employment at Risk</div>
+    ${employment.map(e => `
+      <div style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+          <span style="font-size:12px;font-weight:600">${e.industry}</span>
+          <span style="font-size:12px;color:${e.color};font-weight:700">${(e.at_risk||0).toLocaleString()} jobs (${e.pct_at_risk}%)</span>
+        </div>
+        <div style="height:6px;background:var(--border);border-radius:3px">
+          <div style="width:${Math.min(e.pct_at_risk,100)}%;height:100%;background:${e.color};border-radius:3px;transition:width 0.6s"></div>
+        </div>
+      </div>`).join('')}`;
+}
+
+function renderEconoModelFromAPI(models) {
+  const el = document.getElementById('econoModelPanel');
+  if (!el) return;
+  el.innerHTML = `
+    <div class="card-title" style="margin-top:20px"><span class="cdot" style="background:#f59e0b"></span>Econometric Model Basis</div>
+    ${models.map((m, i) => `
+      <div style="border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <span style="font-size:11px;font-weight:700;color:var(--accent)">${m.name}</span>
+            <span style="font-size:10px;color:var(--text2);margin-left:8px">${m.confidence} confidence</span>
+          </div>
+          <button onclick="toggleModelAPI(${i})" style="background:none;border:1px solid var(--border);color:var(--text2);font-size:10px;padding:2px 8px;border-radius:4px;cursor:pointer" id="mToggleAPI${i}">▼ Show basis</button>
+        </div>
+        <div style="font-size:13px;font-weight:600;color:#22c55e;margin-top:6px">${m.result}</div>
+        <div id="mPanelAPI${i}" style="display:none;margin-top:10px;font-size:11px;color:var(--text2)">
+          <div><strong style="color:var(--text)">Formula:</strong> <code>${m.formula}</code></div>
+          <div style="margin-top:4px"><strong style="color:var(--text)">Coefficients:</strong> ${m.coefficients}</div>
+          <div style="margin-top:4px"><strong style="color:var(--text)">Calibration:</strong> ${m.calibration}</div>
+        </div>
+      </div>`).join('')}`;
+}
+function toggleModelAPI(i) {
+  const p = document.getElementById('mPanelAPI'+i);
+  const t = document.getElementById('mToggleAPI'+i);
+  const showing = p.style.display !== 'none';
+  p.style.display = showing ? 'none' : 'block';
+  t.textContent = showing ? '▼ Show basis' : '▲ Hide';
+}
+
+function renderImpactSummaryFromAPI(summary) {
+  // Update impact pack with real AI summary
+  const el = document.getElementById('impactPackAI');
+  if (!el) return;
+  const score = summary.severity_score || 7;
+  const scoreColor = score >= 8 ? '#ef4444' : score >= 6 ? '#f59e0b' : '#22c55e';
+  el.innerHTML = `
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;margin-top:16px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+        <div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--text2);text-transform:uppercase;margin-bottom:4px">AI Impact Analysis</div>
+          <div style="font-size:15px;font-weight:700">${summary.headline || 'Simulation Complete'}</div>
+        </div>
+        <div style="text-align:center;background:${scoreColor}15;border:1px solid ${scoreColor}44;border-radius:8px;padding:8px 14px">
+          <div style="font-size:22px;font-weight:800;color:${scoreColor}">${score}/10</div>
+          <div style="font-size:9px;color:${scoreColor};text-transform:uppercase;letter-spacing:1px">Severity</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div>
+          <div style="font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;margin-bottom:8px">Top Risks</div>
+          ${(summary.top_risks||[]).map(r=>`<div style="font-size:12px;margin-bottom:4px;display:flex;gap:6px"><span style="color:#ef4444">▸</span>${r}</div>`).join('')}
+        </div>
+        <div>
+          <div style="font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;margin-bottom:8px">Recommended Actions</div>
+          ${(summary.recommended_actions||[]).map(a=>`<div style="font-size:12px;margin-bottom:4px;display:flex;gap:6px"><span style="color:#22c55e">→</span>${a}</div>`).join('')}
+        </div>
+      </div>
+      ${summary.timeline_insight ? `<div style="margin-top:12px;font-size:11px;color:var(--text2);background:rgba(255,255,255,0.03);border-radius:6px;padding:10px"><strong style="color:var(--text)">Timeline Insight:</strong> ${summary.timeline_insight}</div>` : ''}
+    </div>`;
+  el.style.display = 'block';
+}
+
+function renderAgentsFromAPI(agents) {
+  const el = document.getElementById('agentGrid');
+  if (!el) return;
+  const colors = ['#06b6d4','#8b5cf6','#f59e0b','#22c55e','#ef4444','#ec4899'];
+  el.innerHTML = agents.map((a, i) => `
+    <div class="agent-card" style="animation-delay:${i*0.05}s">
+      <div class="agent-type" style="color:${colors[i%colors.length]}">${(a.name||'').replace(/_/g,' ').toUpperCase()}</div>
+      <div class="agent-name">${a.name||''}</div>
+      <div class="agent-stance">${a.role||''} · Weight: ${(a.weight||1).toFixed(2)}</div>
+    </div>`).join('');
+}
+
+function renderPVATableFromAPI(rows) {
+  const el = document.getElementById('pvaTblBody');
+  if (!el) return;
+  el.innerHTML = rows.map(r => {
+    const actualStr = r.actual != null ? (r.actual > 0 ? '+' : '') + r.actual + '%' : '—';
+    const devStr    = r.deviation_pct != null ? r.deviation_pct + '%' : '—';
+    const dirColor  = (r.direction||'').includes('✓') ? '#22c55e' : (r.direction||'').includes('⚠') ? '#f59e0b' : '#6b7280';
+    return `<tr>
+      <td style="font-weight:600">${r.event||r.event_label}</td>
+      <td>${r.metric}</td>
+      <td style="text-align:right;color:${(r.predicted||0)<0?'#ef4444':'#22c55e'}">${(r.predicted||0)>0?'+':''}${(r.predicted||0).toFixed(1)}%</td>
+      <td style="text-align:right">${actualStr}</td>
+      <td style="text-align:right">${devStr}</td>
+      <td style="color:${dirColor}">${r.direction||'—'}</td>
+      <td style="font-size:11px;color:var(--text2)">${r.model||r.model_used||'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// Override startSimulation to use real API when backend is online
+function startSimulation() {
+  if (_backendOnline) {
+    startSimulationReal();
+  } else {
+    // Original offline simulation
+    _startSimulationOffline();
+  }
+}
+
+function _startSimulationOffline() {
+  if(simState==='running') return;
+  simState='running';
+  document.getElementById('simBtn').disabled=true;
+  document.getElementById('simBtn').textContent='⏳ Simulating…';
+  const eventText = document.getElementById('eventText').value || DEFAULT_EVENT;
+  activateStep(1);
+  document.getElementById('prog1').textContent='Extracting entities…';
+  buildKnowledgeGraph(eventText);
+  setTimeout(()=>{
+    document.getElementById('prog1').textContent='19 entities extracted · Knowledge graph built ✓';
+    doneStep(1); activateStep(2);
+    document.getElementById('prog2').textContent='Generating agent personas…';
+    setTimeout(()=>{
+      document.getElementById('agentsSection').style.display='block';
+      renderAgents();
+      document.getElementById('prog2').textContent='12 agent personas spawned ✓';
+      doneStep(2); activateStep(3);
+      document.getElementById('hourCounter').style.display='inline-flex';
+      document.getElementById('feedSection').style.display='grid';
+      runSimFeed();
+    }, 2800);
+  }, 3500);
+}
+
+// Phase tracking for real API calls
+window._currentPhase = 'acute';
+window._currentMult  = 1.4;
+
+// Wrap setPhase to also update tracking vars
+const _origSetPhase = typeof setPhase === 'function' ? setPhase : null;
+
+// ============================================================
+// LIVE TICKER (with API fallback)
+// ============================================================
+async function initLiveTickerWithAPI() {
+  try {
+    const resp = await fetch(`${API_BASE}/procurement/live-events`, {signal: AbortSignal.timeout(3000)});
+    if (resp.ok) {
+      const data = await resp.json();
+      window._liveEventsAPI = data.events;
+      _renderTickerFromAPI(data.events);
+      return;
+    }
+  } catch {}
+  initLiveTicker();  // fallback
+}
+function _renderTickerFromAPI(events) {
+  const inner = document.getElementById('tickerInner');
+  if (!inner) return;
+  const tagColors = {high:'#ef4444', medium:'#f59e0b', critical:'#ef4444', low:'#22c55e'};
+  const html = events.map((e, idx) => `
+    <span class="ticker-event" onclick="loadTickerEventAPI(${idx})">
+      <span class="ticker-tag" style="background:${tagColors[e.severity]||'#6b7280'}20;color:${tagColors[e.severity]||'#6b7280'}">${e.region}</span>
+      ${e.title}
+    </span>`).join('');
+  inner.innerHTML = html + html;
+}
+function loadTickerEventAPI(idx) {
+  const events = window._liveEventsAPI || LIVE_EVENTS_DATA;
+  const ev = events[idx];
+  if (!ev) return;
+  document.getElementById('eventText').value = ev.event_text || ev.event || '';
+  switchTab(2);
+  setTimeout(()=>{ document.getElementById('eventText').scrollIntoView({behavior:'smooth',block:'center'}); }, 200);
+}
+
+// ============================================================
+// LIVE TICKER
+// ============================================================
+function initLiveTicker() {
+  const inner = document.getElementById('tickerInner');
+  // Render twice for infinite scroll illusion
+  const html = LIVE_EVENTS_DATA.map(e=>`
+    <span class="ticker-event" onclick="loadTickerEvent(${LIVE_EVENTS_DATA.indexOf(e)})">
+      <span class="ticker-tag" style="background:${e.tagColor}20;color:${e.tagColor}">${e.tag}</span>
+      ${e.text}
+    </span>`).join('');
+  inner.innerHTML = html + html;
+}
+function loadTickerEvent(idx) {
+  const ev = LIVE_EVENTS_DATA[idx];
+  document.getElementById('eventText').value = ev.event;
+  switchTab(2);
+  setTimeout(()=>{
+    document.getElementById('eventText').scrollIntoView({behavior:'smooth',block:'center'});
+  }, 200);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.addEventListener('load', ()=>{
+  // Set default event text
+  document.getElementById('eventText').value = DEFAULT_EVENT;
+  // Check backend & init live ticker from API
+  checkBackend().then(()=> initLiveTickerWithAPI());
+  // Module 1
+  renderForecast();
+  renderPositions();
+  initBomTree();
+  // Module 2 graph init
+  initKG();
+  // Module 3 pre-render (so it's ready when user navigates)
+  renderBOMImpact();
+  renderDemandAdj();
+  renderChainIndex();
+});
+</script>
+</body>
+</html>

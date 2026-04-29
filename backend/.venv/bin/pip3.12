@@ -1,4 +1,4 @@
-#!/home/prabhav/supply-chain-intel/supply-chain-command-center-v3/backend/.venv/bin/python
+#!/home/prabhav/supply-chain-intel/supply-chain-command-center-v4/backend/.venv/bin/python3
 # -*- coding: utf-8 -*-
 import re
 import sys

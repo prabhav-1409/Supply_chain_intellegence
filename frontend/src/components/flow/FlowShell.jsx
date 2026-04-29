@@ -27,8 +27,8 @@ export default function FlowShell({ children }) {
   return (
     <div className="flow-shell">
       <header className="flow-topbar">
-        <h1>PROCUREMENT DECISION INTELLIGENCE</h1>
-        <p>We are not just tracking disruptions. We are telling the procurement head exactly what to pay, who to pay it to, and why — so every purchase protects margin.</p>
+        <h1>EVENT-DRIVEN PROCUREMENT INTELLIGENCE</h1>
+        <p>AI-Led Decisions Across Tariffs, Wars, and Shocks</p>
       </header>
 
 <main className="flow-content">{children}</main>

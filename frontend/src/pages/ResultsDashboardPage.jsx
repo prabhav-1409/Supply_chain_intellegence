@@ -20,6 +20,7 @@ export default function ResultsDashboardPage() {
   const { runInfo, setRunInfo, orderContext, setOrderContext, initialOrderContext } = useFlow()
   const isKnownSection = useMemo(() => RESULTS_TABS.some((tab) => tab.id === section), [section])
   const [localSection, setLocalSection] = useState(isKnownSection ? section : 'bom-intelligence')
+  const [dashboardInstanceKey, setDashboardInstanceKey] = useState(0)
   const autoAdvanceLockRef = useRef('')
   const activeSection = localSection
   const activeIndex = useMemo(() => RESULTS_TABS.findIndex((tab) => tab.id === activeSection), [activeSection])
@@ -87,6 +88,7 @@ export default function ResultsDashboardPage() {
   const startNewFlow = () => {
     setRunInfo({ eventId: '', componentId: '', runId: '' })
     setOrderContext(initialOrderContext)
+    setDashboardInstanceKey((prev) => prev + 1)
     goToSection('bom-intelligence', { replace: true })
   }
 
@@ -154,6 +156,7 @@ export default function ResultsDashboardPage() {
       </div>
 
       <LegacyDashboard
+        key={dashboardInstanceKey}
         view={activeSection}
         initialEventId={runInfo.eventId}
         initialComponentId={runInfo.componentId}

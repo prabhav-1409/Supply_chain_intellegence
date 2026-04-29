@@ -1,0 +1,10 @@
+{
+  "oil_gas":        {"logistics": 0.18, "semiconductor": 0.07, "automotive": 0.12, "electronics": 0.05, "agriculture": 0.04},
+  "semiconductor":  {"electronics": 0.45, "automotive": 0.22, "pharma": 0.08, "logistics": 0.06},
+  "logistics":      {"agriculture": 0.14, "electronics": 0.19, "automotive": 0.16, "pharma": 0.09, "tourism": 0.08},
+  "automotive":     {"electronics": 0.31, "logistics": 0.20, "oil_gas": 0.10},
+  "electronics":    {"pharma": 0.09, "agriculture": 0.05, "logistics": 0.12},
+  "pharma":         {"logistics": 0.15, "agriculture": 0.08},
+  "agriculture":    {"logistics": 0.20, "pharma": 0.06, "tourism": 0.12},
+  "tourism":        {"logistics": 0.25, "agriculture": 0.10}
+}

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ComposableMap, Geographies, Geography, Marker } from 'react-simple-maps'
 import { jsPDF } from 'jspdf'
 import './App.css'
 import AmbientBackground from './components/AmbientBackground'
@@ -780,38 +779,8 @@ function AIRationaleCard({ orderId, activeVendor, rounds = [], commodityTrend = 
   )
 }
 
-const GEO_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'
-
-const COUNTRY_COORDS = {
-  US: [-98.5, 39.8],
-  USA: [-98.5, 39.8],
-  MX: [-102.5, 23.6],
-  Mexico: [-102.5, 23.6],
-  KR: [127.8, 36.3],
-  Korea: [127.8, 36.3],
-  JP: [138.2, 36.2],
-  Japan: [138.2, 36.2],
-  TW: [121.0, 23.7],
-  Taiwan: [121.0, 23.7],
-  CN: [104.1, 35.9],
-  China: [104.1, 35.9],
-  VN: [107.8, 15.8],
-  Vietnam: [107.8, 15.8],
-  MY: [102.1, 4.2],
-  Malaysia: [102.1, 4.2],
-  IN: [78.9, 21.1],
-  India: [78.9, 21.1],
-  DE: [10.5, 51.2],
-  Germany: [10.5, 51.2],
-  SG: [103.8, 1.35],
-  Singapore: [103.8, 1.35],
-}
-
-function EligibilityMap({ vendors = [], narrative }) {
-  const [hovered, setHovered] = useState(null)
-  const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 })
-
-  const points = useMemo(() => vendors.map((vendor, idx) => {
+function EligibilityTable({ vendors = [], narrative }) {
+  const rows = useMemo(() => vendors.map((vendor) => {
     const tradeAgreement = String(vendor.trade_agreement || '').toUpperCase()
     const isBlocked = !vendor.sanctions_clear || !vendor.legal_eligibility
     const status = isBlocked ? 'blocked' : tradeAgreement === 'WTO-GPA' ? 'restricted' : 'eligible'
@@ -820,69 +789,71 @@ function EligibilityMap({ vendors = [], narrative }) {
       : status === 'restricted'
         ? 'Restricted under current trade agreement constraints.'
         : 'Policy or sanctions gate failed.')
-    const marker = COUNTRY_COORDS[vendor.country] || [-110 + idx * 25, 10 + idx * 7]
     return {
       ...vendor,
       status,
       reason,
-      marker,
     }
   }), [vendors])
 
-  const counts = useMemo(() => points.reduce((acc, point) => {
-    acc[point.status] += 1
+  const counts = useMemo(() => rows.reduce((acc, row) => {
+    acc[row.status] += 1
     return acc
-  }, { eligible: 0, restricted: 0, blocked: 0 }), [points])
+  }, { eligible: 0, restricted: 0, blocked: 0 }), [rows])
+
+  const sortedRows = useMemo(() => {
+    const rank = { blocked: 0, restricted: 1, eligible: 2 }
+    return [...rows].sort((a, b) => {
+      const statusDelta = rank[a.status] - rank[b.status]
+      if (statusDelta !== 0) return statusDelta
+      return String(a.vendor_name || '').localeCompare(String(b.vendor_name || ''))
+    })
+  }, [rows])
 
   return (
-    <div className="compliance-map-card">
+    <div className="compliance-table-card">
       <div className="panel-head" style={{ marginBottom: 10, paddingBottom: 0 }}>
-        <h3>Eligibility Map (LIVE LLM)</h3>
+        <h3>Compliance Eligibility Table</h3>
         <p>{narrative}</p>
-      </div>
-      <div className="compliance-world-wrap" onMouseMove={(event) => setTooltipPos({ x: event.nativeEvent.offsetX, y: event.nativeEvent.offsetY })}>
-        <ComposableMap projection="geoMercator" projectionConfig={{ scale: 124 }} className="compliance-world-map" aria-label="Vendor eligibility map">
-          <Geographies geography={GEO_URL}>
-            {({ geographies }) => geographies.map((geo) => (
-              <Geography
-                key={geo.rsmKey}
-                geography={geo}
-                fill="rgba(16, 55, 88, 0.75)"
-                stroke="rgba(117, 168, 205, 0.25)"
-                strokeWidth={0.4}
-              />
-            ))}
-          </Geographies>
-          {points.map((point) => (
-            <Marker
-              key={point.vendor_id}
-              coordinates={point.marker}
-              onMouseEnter={() => setHovered(point)}
-              onMouseLeave={() => setHovered(null)}
-            >
-              <circle
-                r={5.2}
-                fill={point.status === 'eligible' ? '#39d353' : point.status === 'restricted' ? '#ffbe68' : '#ff4060'}
-                stroke="rgba(4, 11, 20, 0.8)"
-                strokeWidth={1.1}
-              />
-            </Marker>
-          ))}
-        </ComposableMap>
-        {hovered && (
-          <div className="eligibility-tooltip" style={{ left: `${tooltipPos.x + 10}px`, top: `${tooltipPos.y + 10}px` }}>
-            <strong>{hovered.vendor_name}</strong>
-            <span>{hovered.country} · {hovered.status}</span>
-            <p>{hovered.reason}</p>
-          </div>
-        )}
       </div>
       <div className="compliance-legend">
         <span><i style={{ background: '#39d353' }} /> Eligible ({counts.eligible})</span>
         <span><i style={{ background: '#ffbe68' }} /> Restricted ({counts.restricted})</span>
         <span><i style={{ background: '#ff4060' }} /> Blocked ({counts.blocked})</span>
       </div>
-      <p className="eligibility-hint">Hover a marker to see the AutoResearch eligibility reason.</p>
+      <div className="compliance-table-wrap">
+        <table className="compliance-table">
+          <thead>
+            <tr>
+              <th>Vendor</th>
+              <th>Country</th>
+              <th>Trade Agreement</th>
+              <th>Status</th>
+              <th>Reason</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sortedRows.length ? sortedRows.map((row) => (
+              <tr key={row.vendor_id || `${row.vendor_name}-${row.country}`}>
+                <td>{row.vendor_name || '--'}</td>
+                <td>{row.country || '--'}</td>
+                <td>{String(row.trade_agreement || '--').toUpperCase()}</td>
+                <td>
+                  <span className={`compliance-status-pill ${row.status}`}>
+                    {row.status}
+                  </span>
+                </td>
+                <td>{row.reason}</td>
+              </tr>
+            )) : (
+              <tr>
+                <td colSpan={5} className="compliance-empty-row">No compliance rows available for this component.</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      <p className="eligibility-hint">Table view keeps compliance evidence compact while preserving vendor-level reasoning.</p>
     </div>
   )
 }
@@ -1012,6 +983,17 @@ export default function App({ view = 'bom-intelligence', initialEventId, initial
   const [executiveBriefError, setExecutiveBriefError] = useState('')
   const [executiveBriefPreview, setExecutiveBriefPreview] = useState('')
   const [executiveBriefMeta, setExecutiveBriefMeta] = useState(null)
+  const [invoiceCloseoutDraft, setInvoiceCloseoutDraft] = useState({
+    invoiceNumber: '',
+    actualUnitPrice: '',
+    actualTotalCost: '',
+    actualEtaDays: '',
+    actualUnitsReceived: '',
+    notes: '',
+  })
+  const [invoiceCloseoutLoading, setInvoiceCloseoutLoading] = useState(false)
+  const [invoiceCloseoutError, setInvoiceCloseoutError] = useState('')
+  const [invoiceCloseoutSuccess, setInvoiceCloseoutSuccess] = useState('')
 
   const [liveAgentCards, setLiveAgentCards] = useState({})
   const [liveAgentLoading, setLiveAgentLoading] = useState(false)
@@ -1031,6 +1013,7 @@ export default function App({ view = 'bom-intelligence', initialEventId, initial
 
   const activeOrderId = orderContext?.order_id || ''
   const activeDecisionComponentId = selectedRiskComponentId || orderContext?.bom?.bottleneck_component?.component_id || selectedComponentId
+  const activeExecutionId = executionResult?.execution_id || executionLearningData?.order_tracking?.execution_id || ''
   const isSwarmReadyForSimulation = Boolean(runId) && (
     (runStatus?.progress || 0) >= 100
     || runStatus?.status === 'completed'
@@ -1942,6 +1925,51 @@ export default function App({ view = 'bom-intelligence', initialEventId, initial
       setExecutionLoading(false)
     }
   }, [activeOrderId, executionMode])
+
+  const submitInvoiceCloseout = useCallback(async () => {
+    if (!activeOrderId || !activeExecutionId) {
+      setInvoiceCloseoutError('Execution record not found. Approve recommendation before close-out.')
+      return
+    }
+    const unitPrice = Number(invoiceCloseoutDraft.actualUnitPrice)
+    if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
+      setInvoiceCloseoutError('Enter a valid actual unit price from the invoice.')
+      return
+    }
+
+    setInvoiceCloseoutLoading(true)
+    setInvoiceCloseoutError('')
+    setInvoiceCloseoutSuccess('')
+    try {
+      const payload = {
+        order_id: activeOrderId,
+        execution_id: activeExecutionId,
+        component_id: activeDecisionComponentId,
+        invoice_number: (invoiceCloseoutDraft.invoiceNumber || '').trim() || `INV-${activeOrderId}`,
+        actual_unit_price: unitPrice,
+        actual_total_cost: invoiceCloseoutDraft.actualTotalCost ? Number(invoiceCloseoutDraft.actualTotalCost) : null,
+        actual_eta_days: invoiceCloseoutDraft.actualEtaDays ? Number(invoiceCloseoutDraft.actualEtaDays) : null,
+        actual_units_received: invoiceCloseoutDraft.actualUnitsReceived ? Number(invoiceCloseoutDraft.actualUnitsReceived) : null,
+        closeout_notes: (invoiceCloseoutDraft.notes || '').trim() || null,
+      }
+      const response = await fetch(`${API_BASE}/api/v2/execution/close-out`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      if (!response.ok) {
+        const errorPayload = await response.json().catch(() => null)
+        throw new Error(errorPayload?.detail || 'close-out failed')
+      }
+      const result = await response.json()
+      if (result?.learning) setExecutionLearningData(result.learning)
+      setInvoiceCloseoutSuccess('Invoice close-out posted. RL deltas now use actual invoice values.')
+    } catch (error) {
+      setInvoiceCloseoutError(error?.message || 'Unable to submit invoice close-out.')
+    } finally {
+      setInvoiceCloseoutLoading(false)
+    }
+  }, [API_BASE, activeDecisionComponentId, activeExecutionId, activeOrderId, invoiceCloseoutDraft])
 
   useEffect(() => {
     if (!['delivery-promise', 'execution-log', 'action-learning', 'execution-learning'].includes(view)) return
@@ -3274,7 +3302,7 @@ export default function App({ view = 'bom-intelligence', initialEventId, initial
                       />
                     </div>
                     <div className="bom-research-map">
-                      <EligibilityMap
+                      <EligibilityTable
                         vendors={activeResearchCompliance}
                         narrative={module1ResearchInsight?.summary || 'AI compliance narrative: highlighted vendors satisfy active sanctions/trade filters while blocked vendors violate current legal constraints.'}
                       />
@@ -4810,6 +4838,15 @@ export default function App({ view = 'bom-intelligence', initialEventId, initial
                       </button>
                     </form>
                   </div>
+
+                  <div className="scenario-next-wrap" style={{ marginTop: 12, justifyContent: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
+                    <button className="flow-btn primary" onClick={executeActions} disabled={executionLoading || !activeOrderId}>
+                      {executionLoading ? 'Approving...' : (decisionPanel?.approve_label || 'Approve recommendation')}
+                    </button>
+                    <p className="ops-context-note" style={{ margin: 0 }}>
+                      Approval logs the selected vendor, route, projected price, projected cost, and opens PO or freight execution.
+                    </p>
+                  </div>
                 </>
               )}
 
@@ -5193,7 +5230,7 @@ export default function App({ view = 'bom-intelligence', initialEventId, initial
                     </button>
                     <button
                       className="cta-btn"
-                      onClick={() => onRequestSectionChange?.('delivery-promise')}
+                      onClick={() => navigateToSection('delivery-promise')}
                     >
                       Continue to Delivery Promise →
                     </button>
@@ -5223,6 +5260,50 @@ export default function App({ view = 'bom-intelligence', initialEventId, initial
                 <div><span>Recommendation Confidence</span><strong>{Number(executionLearningData.next_event_guidance?.confidence_score || 0).toFixed(1)}%</strong></div>
                 <div><span>Personal Accuracy</span><strong>{Number(personalAccuracyDisplay || 0).toFixed(1)}</strong></div>
                 <div><span>Decisions Logged</span><strong>{learningHistory.length}</strong></div>
+              </div>
+
+              <div className="panel" style={{ marginBottom: 12, padding: '0.9rem 1rem', border: '1px solid rgba(255,190,104,0.28)', background: 'rgba(255,190,104,0.05)' }}>
+                <div className="panel-head" style={{ paddingBottom: 0 }}>
+                  <h3>Invoice Close-Out (Real Outcome)</h3>
+                  <p>Post actual invoice values so calibration deltas and RL updates are based on real close-out data, not synthetic slippage.</p>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, marginTop: 8 }}>
+                  <label>
+                    <span style={{ display: 'block', color: '#7aaccc', fontSize: '0.72rem', marginBottom: 4 }}>Execution ID</span>
+                    <input className="ghost-input" value={activeExecutionId || 'No execution yet'} disabled />
+                  </label>
+                  <label>
+                    <span style={{ display: 'block', color: '#7aaccc', fontSize: '0.72rem', marginBottom: 4 }}>Invoice Number</span>
+                    <input className="ghost-input" value={invoiceCloseoutDraft.invoiceNumber} onChange={(event) => setInvoiceCloseoutDraft((prev) => ({ ...prev, invoiceNumber: event.target.value }))} placeholder="INV-2026-00421" />
+                  </label>
+                  <label>
+                    <span style={{ display: 'block', color: '#7aaccc', fontSize: '0.72rem', marginBottom: 4 }}>Actual Unit Price ($)</span>
+                    <input className="ghost-input" type="number" step="0.0001" min="0" value={invoiceCloseoutDraft.actualUnitPrice} onChange={(event) => setInvoiceCloseoutDraft((prev) => ({ ...prev, actualUnitPrice: event.target.value }))} placeholder="0.0000" />
+                  </label>
+                  <label>
+                    <span style={{ display: 'block', color: '#7aaccc', fontSize: '0.72rem', marginBottom: 4 }}>Actual Total Cost ($)</span>
+                    <input className="ghost-input" type="number" step="0.01" min="0" value={invoiceCloseoutDraft.actualTotalCost} onChange={(event) => setInvoiceCloseoutDraft((prev) => ({ ...prev, actualTotalCost: event.target.value }))} placeholder="Optional" />
+                  </label>
+                  <label>
+                    <span style={{ display: 'block', color: '#7aaccc', fontSize: '0.72rem', marginBottom: 4 }}>Actual ETA (days)</span>
+                    <input className="ghost-input" type="number" step="0.1" min="0" value={invoiceCloseoutDraft.actualEtaDays} onChange={(event) => setInvoiceCloseoutDraft((prev) => ({ ...prev, actualEtaDays: event.target.value }))} placeholder="Optional" />
+                  </label>
+                  <label>
+                    <span style={{ display: 'block', color: '#7aaccc', fontSize: '0.72rem', marginBottom: 4 }}>Units Received</span>
+                    <input className="ghost-input" type="number" step="1" min="0" value={invoiceCloseoutDraft.actualUnitsReceived} onChange={(event) => setInvoiceCloseoutDraft((prev) => ({ ...prev, actualUnitsReceived: event.target.value }))} placeholder="Optional" />
+                  </label>
+                </div>
+                <label style={{ display: 'block', marginTop: 8 }}>
+                  <span style={{ display: 'block', color: '#7aaccc', fontSize: '0.72rem', marginBottom: 4 }}>Close-Out Notes</span>
+                  <textarea className="ghost-input" style={{ minHeight: 70 }} value={invoiceCloseoutDraft.notes} onChange={(event) => setInvoiceCloseoutDraft((prev) => ({ ...prev, notes: event.target.value }))} placeholder="ERP invoice mismatch reason, credits, penalties, etc." />
+                </label>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 8, flexWrap: 'wrap' }}>
+                  <button className="flow-btn primary" onClick={submitInvoiceCloseout} disabled={invoiceCloseoutLoading || !activeExecutionId}>
+                    {invoiceCloseoutLoading ? 'Posting close-out...' : 'Post Invoice Close-Out'}
+                  </button>
+                  {invoiceCloseoutError ? <span className="ops-context-note" style={{ color: '#ffbe68' }}>{invoiceCloseoutError}</span> : null}
+                  {invoiceCloseoutSuccess ? <span className="ops-context-note" style={{ color: '#39d353' }}>{invoiceCloseoutSuccess}</span> : null}
+                </div>
               </div>
 
               <div className="panel" style={{ marginBottom: 12, padding: '0.9rem 1rem', border: '1px solid rgba(0,191,255,0.2)', background: 'rgba(0,191,255,0.03)' }}>

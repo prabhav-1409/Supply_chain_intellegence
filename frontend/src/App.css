@@ -245,11 +245,11 @@ h4 { font-size: 9px; font-family: var(--font-sans); font-weight: 600; letter-spa
 
 /* ── Module 1 Research Narrative + Compliance Map ─────────────────────────── */
 .bom-research-row {
-  display: flex;
-  flex-direction: row;
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
   gap: 10px;
   margin-top: 10px;
-  align-items: flex-start;
+  align-items: stretch;
 }
 
 .bom-research-narrative {
@@ -263,8 +263,105 @@ h4 { font-size: 9px; font-family: var(--font-sans); font-weight: 600; letter-spa
 }
 
 .bom-research-narrative .research-narrative-card,
-.bom-research-map .compliance-map-card {
+.bom-research-map .compliance-map-card,
+.bom-research-map .compliance-table-card {
   margin-top: 0;
+}
+
+.compliance-table-card {
+  border: 1px solid var(--border-hi);
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: linear-gradient(160deg, rgba(0, 191, 255, 0.06), rgba(6, 18, 33, 0.85));
+  min-height: 100%;
+}
+
+.compliance-table-wrap {
+  margin-top: 8px;
+  border: 1px solid rgba(0, 191, 255, 0.22);
+  border-radius: 10px;
+  overflow: auto;
+  max-height: 340px;
+  background: rgba(3, 8, 15, 0.78);
+}
+
+.compliance-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.compliance-table th,
+.compliance-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid rgba(117, 168, 205, 0.12);
+  color: var(--text-mid);
+  vertical-align: top;
+}
+
+.compliance-table th {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  background: rgba(9, 22, 39, 0.92);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.compliance-table td:first-child {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.compliance-status-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+  padding: 2px 8px;
+  font-family: var(--font-sans);
+}
+
+.compliance-status-pill.eligible {
+  color: #39d353;
+  background: rgba(57, 211, 83, 0.15);
+  border-color: rgba(57, 211, 83, 0.35);
+}
+
+.compliance-status-pill.restricted {
+  color: #ffbe68;
+  background: rgba(255, 190, 104, 0.16);
+  border-color: rgba(255, 190, 104, 0.32);
+}
+
+.compliance-status-pill.blocked {
+  color: #ff4060;
+  background: rgba(255, 64, 96, 0.16);
+  border-color: rgba(255, 64, 96, 0.35);
+}
+
+.compliance-empty-row {
+  text-align: center;
+  color: var(--text-dim);
+  padding: 12px;
+}
+
+@media (max-width: 1180px) {
+  .bom-research-row {
+    grid-template-columns: 1fr;
+  }
+
+  .compliance-table-wrap {
+    max-height: 280px;
+  }
 }
 
 .research-narrative-card {
