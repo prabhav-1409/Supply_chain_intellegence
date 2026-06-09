@@ -1,0 +1,7 @@
+.venv
+backend/.venv
+node_modules
+.run-logs
+.git
+__pycache__
+*.pyc

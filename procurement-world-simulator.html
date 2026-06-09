@@ -3,13 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Procurement World Simulator — Dell Technologies</title>
+<title>Procurement World Simulator — Enterprise Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0b1731;--bg2:#0f1e3d;--bg3:#152447;--card:rgba(255,255,255,0.04);--border:rgba(255,255,255,0.08);--text:#dbe9ff;--text2:rgba(219,233,255,0.6);--accent:#f4b428;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;--blue:#3b82f6;--purple:#a855f7;--orange:#f97316}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;min-height:100vh}
+body.auth-locked{overflow:hidden}
+body.auth-locked #appShell{display:none}
+#appShell{min-height:100vh}
+
+/* Auth / Login */
+.auth-screen{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 20% 20%,rgba(59,130,246,0.14),transparent 40%),radial-gradient(circle at 80% 80%,rgba(244,180,40,0.12),transparent 45%),linear-gradient(145deg,#081225,#0b1731 45%,#101f40)}
+.auth-screen.hidden{display:none}
+.auth-card{width:min(420px,92vw);background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:14px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,0.45)}
+.auth-logo{font-size:11px;font-weight:700;letter-spacing:2.4px;color:var(--accent);text-transform:uppercase;margin-bottom:10px}
+.auth-title{font-size:24px;font-weight:700;margin-bottom:6px}
+.auth-sub{font-size:12px;color:var(--text2);margin-bottom:18px;line-height:1.6}
+.auth-field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.auth-label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2)}
+.auth-input{width:100%;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:11px 12px;color:var(--text);font-family:inherit;font-size:13px;transition:border-color .2s,background .2s}
+.auth-input:focus{outline:none;border-color:var(--accent);background:rgba(255,255,255,0.05)}
+.auth-error{min-height:18px;font-size:12px;color:#ef4444;margin:2px 0 8px}
+.auth-btn{width:100%;padding:11px;border:none;border-radius:8px;background:var(--accent);color:#000;font-weight:700;font-size:13px;letter-spacing:.4px;cursor:pointer;font-family:inherit;transition:all .2s}
+.auth-btn:hover{background:#e8a820;transform:translateY(-1px)}
+.auth-note{margin-top:10px;font-size:10px;color:var(--text2);line-height:1.6}
+
+.header-user{font-size:11px;color:var(--text2);padding:4px 10px;border:1px solid var(--border);border-radius:16px;display:none}
+.header-logout{display:none;padding:6px 12px;border-radius:7px;border:1px solid var(--border);background:rgba(255,255,255,.03);color:var(--text);font-size:11px;font-weight:600;cursor:pointer;font-family:inherit}
+.header-logout:hover{background:rgba(255,255,255,.08)}
 .header{background:rgba(11,23,49,0.97);border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:center;gap:16px;height:64px;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
 .header-logo{font-size:11px;font-weight:700;letter-spacing:3px;color:var(--accent);text-transform:uppercase}
 .header-sep{width:1px;height:32px;background:var(--border)}
@@ -84,6 +107,11 @@ body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-ser
 .step-sub{font-size:11px;color:var(--text2)}
 .step-prog{font-size:11px;color:var(--accent);margin-top:4px;min-height:16px}
 #knowledgeGraph{width:100%;height:100%;min-height:560px}
+.graph-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.graph-tool-btn{background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--text2);font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:5px 10px;border-radius:16px;cursor:pointer;font-family:inherit;transition:all .15s}
+.graph-tool-btn:hover{border-color:rgba(244,180,40,0.45);color:var(--text);background:rgba(244,180,40,0.1)}
+.graph-tool-btn.primary{border-color:rgba(34,197,94,0.45);color:#22c55e}
+.graph-tool-note{font-size:10px;color:var(--text2);margin-left:auto}
 
 /* Agents */
 .agent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:16px}
@@ -197,6 +225,8 @@ body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-ser
 @media(max-width:1100px){.g2{grid-template-columns:1fr}.sim-layout{grid-template-columns:1fr}.strat-grid{grid-template-columns:repeat(3,1fr)}.industry-grid{grid-template-columns:repeat(3,1fr)}.eco-three{grid-template-columns:1fr}}
 @media(max-width:768px){.g3{grid-template-columns:1fr}.main{padding:16px}.strat-grid{grid-template-columns:1fr 1fr}.industry-grid{grid-template-columns:repeat(2,1fr)}}
 
+@media(max-width:768px){.graph-tool-note{width:100%;margin-left:0}}
+
 /* ── Live Events Ticker ── */
 .live-ticker{background:rgba(244,180,40,.05);border-bottom:1px solid rgba(244,180,40,.12);padding:0 32px;display:flex;align-items:center;gap:16px;height:34px;overflow:hidden}
 .ticker-label{font-size:9px;font-weight:800;color:var(--accent);letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap;padding-right:14px;border-right:1px solid rgba(255,255,255,.1)}
@@ -267,13 +297,38 @@ input[type=range].dur-slider{flex:1;accent-color:var(--accent)}
 </head>
 <body>
 
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">Enterprise Dashboard</div>
+    <div class="auth-title">Sign In</div>
+    <div class="auth-sub">Enter your user ID and password to access the Procurement World Simulator.</div>
+    <form id="authForm" autocomplete="off">
+      <div class="auth-field">
+        <label class="auth-label" for="loginUserId">User ID</label>
+        <input class="auth-input" id="loginUserId" name="userId" type="text" placeholder="Enter user ID" required>
+      </div>
+      <div class="auth-field">
+        <label class="auth-label" for="loginPassword">Password</label>
+        <input class="auth-input" id="loginPassword" name="password" type="password" placeholder="Enter password" required>
+      </div>
+      <div id="authError" class="auth-error"></div>
+      <button type="submit" class="auth-btn">Log In</button>
+    </form>
+    <div class="auth-note">Demo credentials are configured in this file via AUTH_ALLOWED_USERS for now.</div>
+  </div>
+</div>
+
+<div id="appShell">
+
 <div class="header">
-  <div class="header-logo">Dell Technologies</div>
+  <div class="header-logo">Enterprise Dashboard</div>
   <div class="header-sep"></div>
   <div class="header-title">Procurement World Simulator</div>
   <div class="header-sub">Any-event · Full supply + demand trickle simulation · MiroFish engine</div>
   <div class="live-badge"><div class="live-dot"></div>LIVE</div>
   <div id="backendStatus" style="display:none;align-items:center;gap:6px;font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid;margin-left:8px"></div>
+  <div id="headerUser" class="header-user"></div>
+  <button id="logoutBtn" class="header-logout" type="button">Log Out</button>
 </div>
 
 <div class="live-ticker">
@@ -465,6 +520,13 @@ Examples:
 
     <div class="card" style="display:flex;flex-direction:column;min-height:560px">
       <div class="card-title"><span class="cdot" style="background:#f97316"></span>Knowledge Graph — Entity Extraction</div>
+      <div class="graph-toolbar">
+        <button class="graph-tool-btn primary" id="kgPlayBtn">Play</button>
+        <button class="graph-tool-btn" id="kgPauseBtn">Pause</button>
+        <button class="graph-tool-btn" id="kgStepBtn">Step</button>
+        <button class="graph-tool-btn" id="kgResetBtn">Reset</button>
+        <span class="graph-tool-note">Edge labels show on hover/focus to reduce clutter</span>
+      </div>
       <div id="knowledgeGraph" style="flex:1"></div>
     </div>
   </div>
@@ -504,6 +566,13 @@ Examples:
   <div class="g2 mb24">
     <div class="card">
       <div class="card-title"><span class="cdot" style="background:#ef4444"></span>Trickle Web — Force Graph</div>
+      <div class="graph-toolbar">
+        <button class="graph-tool-btn primary" id="trPlayBtn">Play</button>
+        <button class="graph-tool-btn" id="trPauseBtn">Pause</button>
+        <button class="graph-tool-btn" id="trStepBtn">Step</button>
+        <button class="graph-tool-btn" id="trResetBtn">Reset</button>
+        <span class="graph-tool-note">Root-first reveal of event propagation chain</span>
+      </div>
       <div id="trickleGraph"></div>
     </div>
     <div class="card">
@@ -621,23 +690,23 @@ Examples:
   <div class="g4 mb24">
     <div class="card" style="border-left:3px solid #22c55e">
       <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:6px">Margin Protected</div>
-      <div style="font-size:26px;font-weight:700;color:#22c55e">24.3%</div>
-      <div style="font-size:11px;color:var(--text2);margin-top:4px">vs 18.1% baseline. +6.2pp above threshold.</div>
+      <div id="m4MarginVal" style="font-size:26px;font-weight:700;color:#22c55e">24.3%</div>
+      <div id="m4MarginMeta" style="font-size:11px;color:var(--text2);margin-top:4px">vs 18.1% baseline. +6.2pp above threshold.</div>
     </div>
     <div class="card" style="border-left:3px solid #3b82f6">
       <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:6px">Demand Coverage</div>
-      <div style="font-size:26px;font-weight:700;color:#3b82f6">94%</div>
-      <div style="font-size:11px;color:var(--text2);margin-top:4px">Against revised 90-day forecast. Threshold: 85%.</div>
+      <div id="m4CoverageVal" style="font-size:26px;font-weight:700;color:#3b82f6">94%</div>
+      <div id="m4CoverageMeta" style="font-size:11px;color:var(--text2);margin-top:4px">Against revised 90-day forecast. Threshold: 85%.</div>
     </div>
     <div class="card" style="border-left:3px solid #f59e0b">
       <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:6px">Route Risk Score</div>
-      <div style="font-size:26px;font-weight:700;color:#f59e0b">31/100</div>
-      <div style="font-size:11px;color:var(--text2);margin-top:4px">Low-medium. Cape reroute is stable. Suez avoided.</div>
+      <div id="m4RiskVal" style="font-size:26px;font-weight:700;color:#f59e0b">31/100</div>
+      <div id="m4RiskMeta" style="font-size:11px;color:var(--text2);margin-top:4px">Low-medium. Cape reroute is stable. Suez avoided.</div>
     </div>
     <div class="card" style="border-left:3px solid #a855f7">
       <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:6px">Commodity Concentration</div>
-      <div style="font-size:26px;font-weight:700;color:#a855f7">2.1x</div>
-      <div style="font-size:11px;color:var(--text2);margin-top:4px">Herfindahl index. Helium hedge reduces single-source risk.</div>
+      <div id="m4ConcentrationVal" style="font-size:26px;font-weight:700;color:#a855f7">2.1x</div>
+      <div id="m4ConcentrationMeta" style="font-size:11px;color:var(--text2);margin-top:4px">Herfindahl index. Helium hedge reduces single-source risk.</div>
     </div>
   </div>
 
@@ -689,8 +758,8 @@ Examples:
         <div id="splitTable"></div>
         <div style="margin-top:16px;padding:12px;background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);border-radius:8px">
           <div style="font-size:11px;font-weight:700;color:#22c55e;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Total Coverage</div>
-          <div style="font-size:20px;font-weight:700">3,420,000 units</div>
-          <div style="font-size:11px;color:var(--text2);margin-top:4px">Covers 94% of demand-adjusted 90-day forecast across all geographies. 6% buffer for spot procurement.</div>
+          <div id="m5TotalUnits" style="font-size:20px;font-weight:700">3,420,000 units</div>
+          <div id="m5TotalCoverageMeta" style="font-size:11px;color:var(--text2);margin-top:4px">Covers 94% of demand-adjusted 90-day forecast across all geographies. 6% buffer for spot procurement.</div>
         </div>
       </div>
     </div>
@@ -848,8 +917,100 @@ Examples:
 </div>
 
 </div><!-- /main -->
+</div><!-- /appShell -->
 
 <script>
+// ============================================================
+// AUTH
+// ============================================================
+const AUTH_SESSION_KEY = 'scintel_auth_session_v1';
+const AUTH_ALLOWED_USERS = [
+  { userId: 'admin', password: 'Admin@123' },
+];
+let _appBootstrapped = false;
+
+function _normalizeUserId(v) {
+  return String(v || '').trim().toLowerCase();
+}
+
+function _getCurrentSession() {
+  try {
+    const raw = sessionStorage.getItem(AUTH_SESSION_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function isAuthenticated() {
+  const session = _getCurrentSession();
+  return !!(session && session.userId);
+}
+
+function _setAuthenticated(userId) {
+  try {
+    sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ userId: String(userId || '').trim(), ts: Date.now() }));
+  } catch {}
+}
+
+function _clearAuthenticated() {
+  try { sessionStorage.removeItem(AUTH_SESSION_KEY); } catch {}
+}
+
+function showLoginScreen() {
+  document.body.classList.add('auth-locked');
+  const auth = document.getElementById('authScreen');
+  if (auth) auth.classList.remove('hidden');
+  const error = document.getElementById('authError');
+  if (error) error.textContent = '';
+  const userEl = document.getElementById('headerUser');
+  const logoutEl = document.getElementById('logoutBtn');
+  if (userEl) userEl.style.display = 'none';
+  if (logoutEl) logoutEl.style.display = 'none';
+  const userInput = document.getElementById('loginUserId');
+  if (userInput) setTimeout(() => userInput.focus(), 0);
+}
+
+function showAppShell() {
+  document.body.classList.remove('auth-locked');
+  const auth = document.getElementById('authScreen');
+  if (auth) auth.classList.add('hidden');
+  const session = _getCurrentSession();
+  const userEl = document.getElementById('headerUser');
+  const logoutEl = document.getElementById('logoutBtn');
+  if (userEl) {
+    userEl.textContent = session?.userId ? `User: ${session.userId}` : 'User';
+    userEl.style.display = 'inline-flex';
+  }
+  if (logoutEl) logoutEl.style.display = 'inline-flex';
+}
+
+function handleLogin(event) {
+  if (event) event.preventDefault();
+  const userInput = document.getElementById('loginUserId');
+  const passInput = document.getElementById('loginPassword');
+  const error = document.getElementById('authError');
+  const userId = userInput ? userInput.value : '';
+  const password = passInput ? passInput.value : '';
+
+  const matched = AUTH_ALLOWED_USERS.some((u) => _normalizeUserId(u.userId) === _normalizeUserId(userId) && u.password === password);
+  if (!matched) {
+    if (error) error.textContent = 'Invalid user ID or password. Please try again.';
+    if (passInput) passInput.value = '';
+    return false;
+  }
+
+  _setAuthenticated(userId.trim());
+  showAppShell();
+  bootstrapApp();
+  return false;
+}
+
+function handleLogout() {
+  _clearAuthenticated();
+  location.reload();
+}
+
 // ============================================================
 // DATA
 // ============================================================
@@ -1017,8 +1178,15 @@ function switchTab(n) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('m'+n).classList.add('active');
   document.querySelectorAll('.tab-btn')[n-1].classList.add('active');
-  if(n===2){ setTimeout(()=>{ if(window._kgChart) window._kgChart.resize(); }, 60); }
+  if (_backendOnline && !_hasSimulationData() && n >= 3) {
+    restoreLastSimulationArtifacts();
+  }
+  if(n===2){
+    if (!window._kgChart) initKG();
+    setTimeout(()=>{ if(window._kgChart) window._kgChart.resize(); }, 60);
+  }
   if(n===3 && !window._m3init){ window._m3init=true; setTimeout(()=>initM3(), 60); }
+  if(n===3 && window._trickleChart){ setTimeout(()=>window._trickleChart.resize(), 60); }
   if(n===4 && !window._m4init){ initM4(); window._m4init=true; }
   if(n===5 && !window._m5init){ initM5(); window._m5init=true; }
   if(n===6 && !window._m6init){ initM6(); window._m6init=true; }
@@ -1093,37 +1261,306 @@ function initBomTree() {
 let simState = 'idle';
 const DEFAULT_EVENT = `Strait of Hormuz closure due to Iran-US military escalation, blocking 20% of global oil shipments and all LNG tankers transiting the Persian Gulf. Iranian helium exports fully suspended. Middle East regional trade activity contracting rapidly.`;
 
+window._kgRevealCtrl = null;
+window._trRevealCtrl = null;
+
+function _idKey(v) {
+  return String(v);
+}
+
+function _compactEdgeLabel(text) {
+  if (!text) return '';
+  const trimmed = String(text).trim();
+  if (!trimmed) return '';
+  return trimmed.length > 20 ? `${trimmed.slice(0, 18)}…` : trimmed;
+}
+
+function _buildRevealLayers(nodes, links, rootId) {
+  const nodeKeys = (nodes || []).map((n) => _idKey(n.id));
+  if (!nodeKeys.length) return [];
+  const fallbackRoot = _idKey(rootId ?? nodes[0].id);
+  const rootKey = nodeKeys.includes(fallbackRoot) ? fallbackRoot : nodeKeys[0];
+  const adjacency = new Map(nodeKeys.map((k) => [k, new Set()]));
+
+  (links || []).forEach((l) => {
+    const s = _idKey(l.source);
+    const t = _idKey(l.target);
+    if (!adjacency.has(s)) adjacency.set(s, new Set());
+    if (!adjacency.has(t)) adjacency.set(t, new Set());
+    adjacency.get(s).add(t);
+    adjacency.get(t).add(s);
+  });
+
+  const visited = new Set([rootKey]);
+  const layers = [[rootKey]];
+  let frontier = [rootKey];
+
+  while (frontier.length) {
+    const next = [];
+    frontier.forEach((k) => {
+      (adjacency.get(k) || new Set()).forEach((nei) => {
+        if (!visited.has(nei)) {
+          visited.add(nei);
+          next.push(nei);
+        }
+      });
+    });
+    if (!next.length) break;
+    layers.push(next);
+    frontier = next;
+  }
+
+  const disconnected = nodeKeys.filter((k) => !visited.has(k));
+  disconnected.forEach((k) => layers.push([k]));
+  return layers;
+}
+
+function _makeGraphRevealController({
+  chart,
+  nodes,
+  links,
+  categories,
+  rootId,
+  intervalMs = 240,
+  seriesOverrides = {},
+  tooltipFormatter,
+}) {
+  if (!chart) return null;
+  const layers = _buildRevealLayers(nodes, links, rootId);
+  let layerIndex = 0;
+  let timer = null;
+  const expanded = new Set();
+
+  const byId = new Map((nodes || []).map((n) => [_idKey(n.id), n]));
+
+  function currentVisibleSet() {
+    const visible = new Set();
+    for (let i = 0; i <= layerIndex; i += 1) {
+      (layers[i] || []).forEach((id) => visible.add(id));
+    }
+    expanded.forEach((id) => visible.add(id));
+    return visible;
+  }
+
+  function render() {
+    const visible = currentVisibleSet();
+    const renderedNodes = (nodes || []).filter((n) => visible.has(_idKey(n.id)));
+    const renderedLinks = (links || []).filter((l) => {
+      const s = _idKey(l.source);
+      const t = _idKey(l.target);
+      return visible.has(s) && visible.has(t);
+    });
+
+    chart.setOption({
+      backgroundColor: 'transparent',
+      graphic: [],
+      tooltip: {
+        trigger: 'item',
+        formatter: tooltipFormatter || '{b}',
+      },
+      series: [{
+        type: 'graph',
+        layout: 'force',
+        roam: true,
+        draggable: true,
+        data: renderedNodes,
+        links: renderedLinks,
+        categories: categories || [],
+        force: {
+          repulsion: 360,
+          gravity: 0.03,
+          edgeLength: [110, 220],
+          layoutAnimation: true,
+          friction: 0.6,
+        },
+        lineStyle: { opacity: 0.38, width: 1.4, curveness: 0.2 },
+        edgeLabel: {
+          show: false,
+          color: '#f4b428',
+          fontSize: 9,
+          formatter: (p) => p?.data?.relation_short || '',
+          backgroundColor: 'rgba(11,23,49,0.85)',
+          borderColor: 'rgba(244,180,40,0.28)',
+          borderWidth: 1,
+          borderRadius: 4,
+          padding: [2, 5],
+        },
+        emphasis: {
+          focus: 'adjacency',
+          lineStyle: { opacity: 0.75, width: 2.1 },
+          edgeLabel: { show: true },
+        },
+        ...seriesOverrides,
+      }],
+    }, true);
+    chart.resize();
+  }
+
+  function step() {
+    if (layerIndex >= layers.length - 1) return;
+    layerIndex += 1;
+    render();
+  }
+
+  function play() {
+    if (timer || layerIndex >= layers.length - 1) return;
+    timer = setInterval(() => {
+      if (layerIndex >= layers.length - 1) {
+        clearInterval(timer);
+        timer = null;
+        return;
+      }
+      step();
+    }, intervalMs);
+  }
+
+  function pause() {
+    if (!timer) return;
+    clearInterval(timer);
+    timer = null;
+  }
+
+  function reset() {
+    pause();
+    layerIndex = 0;
+    expanded.clear();
+    render();
+  }
+
+  function expandFromNode(nodeId) {
+    const nodeKey = _idKey(nodeId);
+    (links || []).forEach((l) => {
+      const s = _idKey(l.source);
+      const t = _idKey(l.target);
+      if (s === nodeKey) expanded.add(t);
+      if (t === nodeKey) expanded.add(s);
+    });
+    render();
+  }
+
+  chart.off('click');
+  chart.on('click', (params) => {
+    if (params?.dataType !== 'node') return;
+    expandFromNode(params.data?.id);
+  });
+
+  render();
+  return { play, pause, reset, step, expandFromNode };
+}
+
+function _bindGraphControls() {
+  const actions = [
+    ['kgPlayBtn',   () => window._kgRevealCtrl?.play()],
+    ['kgPauseBtn',  () => window._kgRevealCtrl?.pause()],
+    ['kgStepBtn',   () => window._kgRevealCtrl?.step()],
+    ['kgResetBtn',  () => window._kgRevealCtrl?.reset()],
+    ['trPlayBtn',   () => window._trRevealCtrl?.play()],
+    ['trPauseBtn',  () => window._trRevealCtrl?.pause()],
+    ['trStepBtn',   () => window._trRevealCtrl?.step()],
+    ['trResetBtn',  () => window._trRevealCtrl?.reset()],
+  ];
+  actions.forEach(([id, handler]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.onclick = handler;
+  });
+}
+
+function _deriveEventTokens(eventText) {
+  const text = String(eventText || '').trim();
+  const clean = text.replace(/\s+/g, ' ');
+  const root = clean ? (clean.length > 38 ? `${clean.slice(0, 36)}…` : clean) : 'Disruption Event';
+  const lower = clean.toLowerCase();
+
+  const geos = [];
+  [['Iran', 'iran'], ['Middle East', 'middle east|gulf|hormuz'], ['China', 'china'], ['Taiwan', 'taiwan'], ['US', 'us|united states'], ['Europe', 'emea|europe'], ['APAC', 'apac|asia']].forEach(([name, pattern]) => {
+    if (new RegExp(pattern).test(lower)) geos.push(name);
+  });
+  if (!geos.length) geos.push('Global Trade');
+
+  const commodities = [];
+  [['Oil', 'oil|crude|petroleum'], ['LNG', 'lng|gas'], ['Helium', 'helium'], ['Semiconductors', 'chip|semiconductor|wafer|fab'], ['Shipping', 'shipping|freight|port|container'], ['Electronics', 'electronics|laptop|server|gpu|memory']].forEach(([name, pattern]) => {
+    if (new RegExp(pattern).test(lower)) commodities.push(name);
+  });
+  if (!commodities.length) commodities.push('Supply Inputs');
+
+  const impacts = [];
+  [['Cost Inflation', 'tariff|price|cost|inflation|surcharge'], ['Lead Time Spike', 'delay|lead time|weeks|transit'], ['Demand Shock', 'demand|slowdown|freeze|decline'], ['Route Disruption', 'route|strait|canal|closure|blockade']].forEach(([name, pattern]) => {
+    if (new RegExp(pattern).test(lower)) impacts.push(name);
+  });
+  if (!impacts.length) impacts.push('Operational Risk');
+
+  return { root, geos: geos.slice(0, 3), commodities: commodities.slice(0, 4), impacts: impacts.slice(0, 3) };
+}
+
 function initKG() {
   const el = document.getElementById('knowledgeGraph');
+  if (!el) return null;
+  if (window._kgChart && !window._kgChart.isDisposed()) return window._kgChart;
   const chart = echarts.init(el, null, {renderer:'canvas'});
   window._kgChart = chart;
   chart.setOption({backgroundColor:'transparent',series:[{type:'graph',layout:'force',data:[],links:[],roam:true,label:{show:false}}]});
   // ensure chart fills container after layout paint
   setTimeout(()=>chart.resize(), 100);
   window.addEventListener('resize', ()=>chart.resize());
+  return chart;
+}
+
+function showKGLoading(eventText) {
+  // Show a neutral pulsing loading state — no hardcoded event-specific nodes
+  if (!window._kgChart) initKG();
+  if (!window._kgChart) return;
+  if (window._kgRevealInterval) { clearInterval(window._kgRevealInterval); window._kgRevealInterval = null; }
+  window._kgRevealCtrl = null;
+  const label = (eventText || 'Event').substring(0, 40);
+  window._kgChart.setOption({
+    backgroundColor: 'transparent',
+    graphic: [{
+      type: 'text',
+      left: 'center', top: 'middle',
+      style: { text: '⏳ Building knowledge graph…\n' + label, fill: 'rgba(219,233,255,0.5)', fontSize: 13, textAlign: 'center' }
+    }],
+    series: [{ type: 'graph', data: [], links: [] }]
+  }, true);
 }
 
 function buildKnowledgeGraph(eventText) {
-  const nodes = [
-    {id:0,name:'Strait of Hormuz\nClosure',symbolSize:52,category:0},
-    {id:1,name:'Iran',symbolSize:30,category:1},{id:2,name:'Middle East',symbolSize:28,category:1},
-    {id:3,name:'EMEA Market',symbolSize:26,category:1},{id:4,name:'APAC',symbolSize:22,category:1},
-    {id:5,name:'Oil (Crude)',symbolSize:36,category:2},{id:6,name:'LNG',symbolSize:28,category:2},
-    {id:7,name:'Helium',symbolSize:32,category:2},{id:8,name:'PCB Substrate',symbolSize:24,category:2},
-    {id:9,name:'Maersk',symbolSize:24,category:3},{id:10,name:'MSC Shipping',symbolSize:22,category:3},
-    {id:11,name:'Samsung',symbolSize:26,category:3},{id:12,name:'TSMC',symbolSize:24,category:3},
-    {id:13,name:'Cape of Good Hope',symbolSize:22,category:4},{id:14,name:'Suez Canal (blocked)',symbolSize:22,category:4},
-    {id:15,name:'Semiconductors',symbolSize:26,category:5},{id:16,name:'Consumer Electronics',symbolSize:22,category:5},
-    {id:17,name:'Petrochemicals',symbolSize:20,category:5},{id:18,name:'Dell Procurement',symbolSize:30,category:3},
-  ];
-  const links = [
-    {source:0,target:5},{source:0,target:6},{source:0,target:7},{source:0,target:9},
-    {source:0,target:10},{source:0,target:14},{source:1,target:0},{source:1,target:7},
-    {source:5,target:8},{source:5,target:3},{source:6,target:11},{source:7,target:15},
-    {source:9,target:13},{source:10,target:13},{source:2,target:3},{source:3,target:18},
-    {source:15,target:16},{source:15,target:12},{source:12,target:4},{source:4,target:18},
-    {source:11,target:18},{source:8,target:16},{source:17,target:5},
-  ];
+  const seed = _deriveEventTokens(eventText);
+  const nodes = [];
+  const links = [];
+  let idx = 0;
+  nodes.push({id: idx, name: seed.root, symbolSize: 52, category: 0, itemStyle: {color: '#ef4444'}, label: {show: true, color: '#dbe9ff', fontSize: 10}});
+  idx += 1;
+
+  const geoIds = [];
+  seed.geos.forEach((geo) => {
+    nodes.push({id: idx, name: geo, symbolSize: 27, category: 1, itemStyle: {color: '#3b82f6'}, label: {show: true, color: '#dbe9ff', fontSize: 10}});
+    geoIds.push(idx);
+    links.push({source: 0, target: idx, relation_short: 'located in'});
+    idx += 1;
+  });
+
+  const commIds = [];
+  seed.commodities.forEach((commodity, i) => {
+    nodes.push({id: idx, name: commodity, symbolSize: i === 0 ? 33 : 26, category: 2, itemStyle: {color: '#f97316'}, label: {show: true, color: '#dbe9ff', fontSize: 10}});
+    commIds.push(idx);
+    links.push({source: 0, target: idx, relation_short: 'affects'});
+    if (geoIds.length) links.push({source: geoIds[i % geoIds.length], target: idx, relation_short: 'exposed'});
+    idx += 1;
+  });
+
+  const impactIds = [];
+  seed.impacts.forEach((impact, i) => {
+    nodes.push({id: idx, name: impact, symbolSize: 23, category: 4, itemStyle: {color: '#22c55e'}, label: {show: true, color: '#dbe9ff', fontSize: 10}});
+    impactIds.push(idx);
+    if (commIds.length) links.push({source: commIds[i % commIds.length], target: idx, relation_short: 'drives'});
+    idx += 1;
+  });
+
+  const actorId = idx;
+  nodes.push({id: actorId, name: 'Dell Procurement', symbolSize: 29, category: 3, itemStyle: {color: '#a855f7'}, label: {show: true, color: '#dbe9ff', fontSize: 10}});
+  impactIds.forEach((id) => links.push({source: id, target: actorId, relation_short: 'impacts'}));
+
   const cats = [
     {name:'Event',itemStyle:{color:'#ef4444'}},
     {name:'Geography',itemStyle:{color:'#3b82f6'}},
@@ -1132,56 +1569,24 @@ function buildKnowledgeGraph(eventText) {
     {name:'Trade Route',itemStyle:{color:'#6b7280'}},
     {name:'Industry',itemStyle:{color:'#22c55e'}},
   ];
-  let revealIdx = 0;
-  const revealInterval = setInterval(()=>{
-    if(revealIdx > nodes.length) { clearInterval(revealInterval); return; }
-    window._kgChart.setOption({
-      backgroundColor:'transparent',
-      legend:[{data:cats.map(c=>c.name),textStyle:{color:'rgba(219,233,255,0.6)',fontSize:10},top:0,right:0,itemWidth:10,itemHeight:10}],
-      tooltip:{trigger:'item',formatter:'{b}'},
-      series:[{
-        type:'graph',layout:'force',animation:true,
-        data:nodes.slice(0,revealIdx).map(n=>({...n,label:{show:true,color:'#dbe9ff',fontSize:10},itemStyle:cats[n.category].itemStyle})),
-        links:links.filter(l=>l.source<revealIdx && l.target<revealIdx),
-        categories:cats,
-        roam:true,
-        force:{repulsion:280,gravity:0.02,edgeLength:[120,220],layoutAnimation:true,friction:0.6},
-        lineStyle:{color:'rgba(255,255,255,0.25)',width:1,curveness:0.1},
-        emphasis:{focus:'adjacency'},
-      }]
-    });
-    window._kgChart.resize();
-    revealIdx++;
-  }, 120);
+  if (!window._kgChart) initKG();
+  if (!window._kgChart) return;
+  window._kgRevealCtrl = _makeGraphRevealController({
+    chart: window._kgChart,
+    nodes,
+    links,
+    categories: cats,
+    rootId: 0,
+    intervalMs: 220,
+    seriesOverrides: {
+      legendHoverLink: true,
+      label: {show: true, color: '#dbe9ff', fontSize: 10},
+    },
+    tooltipFormatter: (p) => p?.data?.name || '',
+  });
+  window._kgRevealCtrl?.play();
 }
 
-function startSimulation() {
-  if(simState==='running') return;
-  simState='running';
-  document.getElementById('simBtn').disabled=true;
-  document.getElementById('simBtn').textContent='⏳ Simulating…';
-  const eventText = document.getElementById('eventText').value || DEFAULT_EVENT;
-
-  // Step 1
-  activateStep(1);
-  document.getElementById('prog1').textContent='Extracting entities…';
-  buildKnowledgeGraph(eventText);
-  setTimeout(()=>{
-    document.getElementById('prog1').textContent='19 entities extracted · Knowledge graph built ✓';
-    doneStep(1); activateStep(2);
-    document.getElementById('prog2').textContent='Generating agent personas…';
-    // Step 2 agents
-    setTimeout(()=>{
-      document.getElementById('agentsSection').style.display='block';
-      renderAgents();
-      document.getElementById('prog2').textContent='12 agent personas spawned ✓';
-      doneStep(2); activateStep(3);
-      document.getElementById('hourCounter').style.display='inline-flex';
-      document.getElementById('feedSection').style.display='grid';
-      runSimFeed();
-    }, 2800);
-  }, 3500);
-}
 
 function activateStep(n) {
   document.getElementById('step'+n).className='step active';
@@ -1280,141 +1685,219 @@ function renderImpactPack() {
 // MODULE 3
 // ============================================================
 function initTrickleGraph() {
-  const chart = echarts.init(document.getElementById('trickleGraph'), null, {renderer:'canvas'});
-  const supplyNodes = [
-    {name:'Hormuz Closure',symbolSize:50,itemStyle:{color:'#ef4444'}},
-    {name:'Oil Price +18%',symbolSize:30,itemStyle:{color:'#f97316'}},
-    {name:'Freight +22%',symbolSize:28,itemStyle:{color:'#f97316'}},
-    {name:'PCB Substrate +9%',symbolSize:24,itemStyle:{color:'#f59e0b'}},
-    {name:'Motherboard +11%',symbolSize:22,itemStyle:{color:'#f59e0b'}},
-    {name:'Helium −100%',symbolSize:30,itemStyle:{color:'#ef4444'}},
-    {name:'NAND Lead +8wk',symbolSize:26,itemStyle:{color:'#f97316'}},
-    {name:'SSD Cost +8.8%',symbolSize:22,itemStyle:{color:'#f59e0b'}},
-    {name:'LNG +28%',symbolSize:28,itemStyle:{color:'#f97316'}},
-    {name:'Samsung Fab +9%',symbolSize:24,itemStyle:{color:'#f59e0b'}},
-    {name:'Memory +8.9%',symbolSize:22,itemStyle:{color:'#f59e0b'}},
-  ];
-  const demandNodes = [
-    {name:'ME Slowdown',symbolSize:28,itemStyle:{color:'#f97316'}},
-    {name:'ME Demand −22%',symbolSize:26,itemStyle:{color:'#ef4444'}},
-    {name:'EMEA Demand −18%',symbolSize:26,itemStyle:{color:'#f97316'}},
-    {name:'APAC Demand −8%',symbolSize:22,itemStyle:{color:'#f59e0b'}},
-    {name:'NA Demand −2%',symbolSize:18,itemStyle:{color:'#22c55e'}},
-    {name:'Oil Capex Freeze',symbolSize:22,itemStyle:{color:'#ef4444'}},
-    {name:'Energy IT Spend −25%',symbolSize:22,itemStyle:{color:'#f97316'}},
-    {name:'GPU Demand −12%',symbolSize:22,itemStyle:{color:'#f97316'}},
-    {name:'Server/DC Slowdown',symbolSize:20,itemStyle:{color:'#f59e0b'}},
-  ];
-  // Economic cascade nodes (20-27): industry → GDP → employment → spend
-  const cascadeNodes = [
-    {name:'Tourism −35%',symbolSize:24,itemStyle:{color:'#8b5cf6'}},
-    {name:'Hospitality −28%',symbolSize:20,itemStyle:{color:'#8b5cf6'}},
-    {name:'Agriculture −15%',symbolSize:20,itemStyle:{color:'#8b5cf6'}},
-    {name:'UAE GDP −2.1%',symbolSize:26,itemStyle:{color:'#06b6d4'}},
-    {name:'SA GDP −1.8%',symbolSize:24,itemStyle:{color:'#06b6d4'}},
-    {name:'18.4M Jobs at Risk',symbolSize:28,itemStyle:{color:'#6366f1'}},
-    {name:'Consumer IT −18%',symbolSize:22,itemStyle:{color:'#ec4899'}},
-    {name:'Corporate IT Freeze',symbolSize:22,itemStyle:{color:'#ec4899'}},
-  ];
-  // node index map: supply 0-10, demand 11-19, cascade 20-27
-  const allNodes = [...supplyNodes,...demandNodes,...cascadeNodes].map((n,i)=>({...n,id:i,label:{show:true,color:'#dbe9ff',fontSize:9.5,formatter:'{b}'}}));
-  const links = [
-    {source:0,target:1,lineStyle:{color:'rgba(239,68,68,0.6)'}},
-    {source:1,target:2,lineStyle:{color:'rgba(239,68,68,0.5)'}},
-    {source:2,target:3,lineStyle:{color:'rgba(245,158,11,0.5)'}},
-    {source:3,target:4,lineStyle:{color:'rgba(245,158,11,0.5)'}},
-    {source:0,target:5,lineStyle:{color:'rgba(239,68,68,0.6)'}},
-    {source:5,target:6,lineStyle:{color:'rgba(239,68,68,0.5)'}},
-    {source:6,target:7,lineStyle:{color:'rgba(245,158,11,0.5)'}},
-    {source:0,target:8,lineStyle:{color:'rgba(239,68,68,0.5)'}},
-    {source:8,target:9,lineStyle:{color:'rgba(245,158,11,0.5)'}},
-    {source:9,target:10,lineStyle:{color:'rgba(245,158,11,0.4)'}},
-    // demand links
-    {source:0,target:11,lineStyle:{color:'rgba(249,115,22,0.6)'}},
-    {source:11,target:12,lineStyle:{color:'rgba(239,68,68,0.5)'}},
-    {source:11,target:13,lineStyle:{color:'rgba(249,115,22,0.5)'}},
-    {source:0,target:14,lineStyle:{color:'rgba(249,115,22,0.4)'}},
-    {source:0,target:15,lineStyle:{color:'rgba(34,197,94,0.3)'}},
-    // energy sector chain
-    {source:1,target:16,lineStyle:{color:'rgba(239,68,68,0.5)'}},
-    {source:16,target:17,lineStyle:{color:'rgba(249,115,22,0.5)'}},
-    {source:17,target:18,lineStyle:{color:'rgba(249,115,22,0.45)'}},
-    {source:17,target:19,lineStyle:{color:'rgba(245,158,11,0.4)'}},
-    // economic cascade layer (nodes 20-27)
-    {source:11,target:20,lineStyle:{color:'rgba(139,92,246,0.5)'}},
-    {source:20,target:21,lineStyle:{color:'rgba(139,92,246,0.4)'}},
-    {source:11,target:22,lineStyle:{color:'rgba(139,92,246,0.4)'}},
-    {source:20,target:23,lineStyle:{color:'rgba(6,182,212,0.5)'}},
-    {source:16,target:23,lineStyle:{color:'rgba(6,182,212,0.5)'}},
-    {source:16,target:24,lineStyle:{color:'rgba(6,182,212,0.5)'}},
-    {source:23,target:25,lineStyle:{color:'rgba(99,102,241,0.5)'}},
-    {source:24,target:25,lineStyle:{color:'rgba(99,102,241,0.5)'}},
-    {source:25,target:26,lineStyle:{color:'rgba(236,72,153,0.5)'}},
-    {source:24,target:27,lineStyle:{color:'rgba(236,72,153,0.5)'}},
-  ];
+  const eventText = document.getElementById('eventText')?.value || DEFAULT_EVENT;
+  const seed = _deriveEventTokens(eventText);
+  const el = document.getElementById('trickleGraph');
+  if (!el) return;
 
-  // Causal reasoning map (node name → explanation)
-  const NODE_REASONING = {
-    'Hormuz Closure':'The Strait of Hormuz is a 21-mile-wide chokepoint through which ~20% of all global oil and 25% of LNG passes. Closure by Iran halts all VLCC tanker traffic, triggering immediate commodity repricing globally.',
-    'Oil Price +18%':'Brent crude spikes $28/bbl as futures markets price in supply disruption. This directly raises freight costs (bunker fuel), plastics/resins (petrochemical feedstocks), and PCB manufacturing inputs.',
-    'Freight +22%':'All sea routes between Asia and Europe must reroute via Cape of Good Hope, adding 14 days. Shipping lines immediately apply a Hormuz Surcharge. Dell EMEA-bound shipments incur +$220/TEU.',
-    'PCB Substrate +9%':'PCB substrates require copper foil and resin — both petrochemical-derived. With oil at +18% and freight routes disrupted, Persian Gulf refineries reduce output, raising substrate landed cost.',
-    'Motherboard +11%':'Motherboard cost compounds PCB substrate (+9%) with increased assembly logistics (+2%). This is the largest single BOM item impact on XPS 15 and Precision 7770.',
-    'Helium −100%':'Iran is the world\'s 3rd-largest helium producer at ~15% of global supply. The strait closure simultaneously blocks helium tanker exports, triggering a supply cliff. Helium is used in NAND flash lithography cleaning.',
-    'NAND Lead +8wk':'NAND flash fabs (Samsung, Kioxia) rely on helium for wafer cleaning. With spot helium +340%, fabs are rationing. SSD component lead times extending 6-8 weeks immediately.',
-    'SSD Cost +8.8%':'NAND flash shortage + extended lead times = 8.8% cost increase on NVMe SSD components. This impacts XPS 15, XPS 17, and Precision 7770 builds.',
-    'LNG +28%':'LNG (liquefied natural gas) tankers are also blocked at Hormuz. Samsung and SK Hynix fabs in South Korea are heavy LNG consumers. Energy cost increase flows directly into wafer production cost.',
-    'Samsung Fab +9%':'Samsung fab energy costs increase +9% as LNG spot price rises +28%. This raises the cost of DDR5 memory wafer production.',
-    'Memory +8.9%':'Memory DRAM cost rises +8.9% from fab energy pressure. Samsung has passed through partial cost increases. This affects all product lines requiring DDR5.',
-    'ME Slowdown':'UAE, Saudi Arabia, and Oman — the key Dell Middle East markets — immediately reduce business activity due to geopolitical uncertainty and fuel supply anxiety. Distributor order confidence falls.',
-    'ME Demand −22%':'Three major Dell Middle East distributors have issued Q3 order freezes. Regional demand forecast revised down 22%. This reduces required EMEA procurement volumes.',
-    'EMEA Demand −18%':'EMEA demand contracts −18% as freight surcharges are passed to end customers, reducing affordability; Gulf corporate spending slowdown impacts tech purchasing decisions.',
-    'APAC Demand −8%':'APAC mobile product demand declines −8% as freight cost increases affect distributor pricing models. Enterprise segment largely held, consumer mobile most exposed.',
-    'NA Demand −2%':'North America is least exposed — no direct freight route dependency on Hormuz for Dell\'s NA supply chain. Minor impact from general sentiment.',
-    'Oil Capex Freeze':'Gulf oil producers freeze discretionary capital expenditure immediately on closure uncertainty. IT procurement by energy companies is non-essential capex — first to be cut.',
-    'Energy IT Spend −25%':'Energy sector IT budgets fall 25% as capex freezes hit downstream. Dell PowerEdge and Precision workstation demand from oil & gas customers contracts sharply.',
-    'GPU Demand −12%':'GPU-heavy workloads (seismic processing, reservoir modelling) in the energy sector slow. GPU demand from energy vertical falls 12%, impacting Nvidia RTX and A-series order flow.',
-    'Server/DC Slowdown':'Data-centre builds funded by Gulf sovereign wealth and energy companies pause. Dell PowerEdge R750 pipeline in ME/EMEA at risk — 15% of EMEA server forecast.',
-    'Tourism −35%':'Gulf tourism is 4.2% of UAE GDP and 2.8% of Saudi Arabia GDP. A Hormuz closure triggers immediate flight cancellations and travel advisory upgrades to Level 3. Hotel occupancy falls from 78% to 51% within 2 weeks. This is the entry point of the broader GDP cascade — tourism decline flows to hospitality, F&B, and ultimately consumer spending on IT.',
-    'Hospitality −28%':'Hospitality revenue tracks tourism with a 1.3x multiplier — hotel, food & beverage, and entertainment combined. UAE hospitality employs 2.8M workers of whom 31% are at job loss risk in a sustained closure event. Hospitality sector IT procurement (Dell PowerEdge, Latitude fleet) declines 22% as capex freezes across chains.',
-    'Agriculture −15%':'Iran and Iraq are major agricultural producers. Higher fuel costs (+18%) raise irrigation pump energy costs and cold-chain freight. Fertiliser logistics disrupted. Food price inflation in the region rises 8%, reducing real consumer spending on non-essential goods including electronics.',
-    'UAE GDP −2.1%':'UAE GDP contracts 2.1% — combining tourism collapse (−35%), energy capex freeze (oil sector is 30% of UAE GDP), and real estate slowdown from business uncertainty. IMF GDP elasticity coefficient: 0.82x. At 2.1% GDP decline, IT spend falls 1.7% — or $420M in absolute terms. This number feeds directly into the Middle East demand adjustment calculation.',
-    'SA GDP −1.8%':'Saudi Arabia GDP contracts 1.8% despite being an oil producer — the capex freeze and regional uncertainty offset oil revenue gains. Saudi government IT projects pause. NEOM and Vision 2030 tech procurement freezes worth $1.2B. This is the single largest corporate IT budget impact in the cascade.',
-    '18.4M Jobs at Risk':'Across 5 industries (tourism, hospitality, agriculture, energy, manufacturing) in 7 countries, 18.4M workers face elevated job loss risk. At a 28% average risk rate, ~5.1M actual job losses are expected in a 3-month sustained closure. Consumer spending by these workers = $48B annually — of which 1.2% is consumer electronics. Dell consumer ME/EMEA demand loses approximately $576M in addressable market.',
-    'Consumer IT −18%':'Consumer IT spending tracks employment anxiety and real income decline. Combining job loss effect ($576M addressable market reduction) with general consumer confidence decline (UAE consumer confidence index falls 18 points), consumer IT spend falls 18% in the ME/EMEA geography. This is one of two components driving the revised demand forecast. The other is corporate IT freeze.',
-    'Corporate IT Freeze':'Gulf corporate IT budgets freeze as companies face revenue uncertainty. Energy sector (−25%), hospitality (−22%), and real estate (−18%) IT budgets are cut immediately. This is the corporate demand channel — distinct from the consumer channel. Combined corporate + consumer IT demand reduction = the 22% ME demand revision and 18% EMEA revision shown in the demand adjustment panel.',
-  };
+  if (!window._trickleChart || window._trickleChart.isDisposed()) {
+    window._trickleChart = echarts.init(el, null, {renderer:'canvas'});
+    window.addEventListener('resize', () => window._trickleChart && window._trickleChart.resize());
+  }
 
-  window._trickleChart = chart;
-  chart.setOption({
-    backgroundColor:'transparent',
-    tooltip:{trigger:'item',formatter:params=>params.data.name ? `<strong>${params.data.name}</strong><br><span style="font-size:11px;color:#f4b428">Click node for causal reasoning</span>` : ''},
-    series:[{
-      type:'graph',layout:'force',animation:true,
-      data:allNodes,links,
-      roam:true,
-      force:{repulsion:320,gravity:0.025,edgeLength:[90,200],layoutAnimation:true,friction:0.65},
-      lineStyle:{width:1.5,curveness:0.15},
-      emphasis:{focus:'adjacency'},
-      label:{fontSize:10},
-      symbolSize:d=>d,
-    }]
+  const nodes = [];
+  const links = [];
+  const reasoning = {};
+  let idx = 0;
+
+  const rootId = idx;
+  nodes.push({id: idx, name: seed.root, symbolSize: 50, itemStyle: {color: '#ef4444'}, label: {show: true, color: '#dbe9ff', fontSize: 9.5}});
+  reasoning[seed.root] = `Root event selected from simulator input: ${eventText}`;
+  idx += 1;
+
+  const supplyIds = [];
+  seed.commodities.forEach((commodity, i) => {
+    const name = `${commodity}\nSupply Shock`;
+    nodes.push({id: idx, name, symbolSize: i === 0 ? 30 : 24, itemStyle: {color: i === 0 ? '#f97316' : '#f59e0b'}, label: {show: true, color: '#dbe9ff', fontSize: 9.5}});
+    supplyIds.push(idx);
+    links.push({source: rootId, target: idx, relation_short: _compactEdgeLabel('triggers')});
+    reasoning[name] = `${commodity} is impacted first. Cost, availability, and transit reliability are adjusted for this event.`;
+    idx += 1;
   });
-  setTimeout(()=>chart.resize(), 80);
-  window.addEventListener('resize', ()=>window._trickleChart && window._trickleChart.resize());
 
-  chart.on('click', params => {
-    if(params.dataType !== 'node') return;
+  const demandIds = [];
+  seed.geos.forEach((geo, i) => {
+    const name = `${geo}\nDemand Shift`;
+    nodes.push({id: idx, name, symbolSize: 24, itemStyle: {color: '#f97316'}, label: {show: true, color: '#dbe9ff', fontSize: 9.5}});
+    demandIds.push(idx);
+    links.push({source: rootId, target: idx, relation_short: _compactEdgeLabel('weakens demand')});
+    if (supplyIds.length) links.push({source: supplyIds[i % supplyIds.length], target: idx, relation_short: _compactEdgeLabel('passes through')});
+    reasoning[name] = `${geo} forecast is revised by downstream macro and logistics pressure from the selected disruption.`;
+    idx += 1;
+  });
+
+  seed.impacts.forEach((impact, i) => {
+    const name = impact;
+    nodes.push({id: idx, name, symbolSize: 22, itemStyle: {color: '#6366f1'}, label: {show: true, color: '#dbe9ff', fontSize: 9.5}});
+    const upstream = demandIds[i % Math.max(1, demandIds.length)] || supplyIds[i % Math.max(1, supplyIds.length)] || rootId;
+    links.push({source: upstream, target: idx, relation_short: _compactEdgeLabel('amplifies')});
+    reasoning[name] = `${impact} is a second-order effect used to recompute procurement exposure and demand confidence.`;
+    idx += 1;
+  });
+
+  window._trickleNodeReasoning = reasoning;
+  window._trRevealCtrl = _makeGraphRevealController({
+    chart: window._trickleChart,
+    nodes,
+    links,
+    rootId,
+    intervalMs: 260,
+    seriesOverrides: {
+      label: {show: true, color: '#dbe9ff', fontSize: 9.5},
+      symbolSize: (d) => d?.symbolSize || 20,
+    },
+    tooltipFormatter: (params) => params?.data?.name
+      ? `<strong>${params.data.name.replace('\n', ' ')}</strong><br><span style="font-size:11px;color:#f4b428">Click for causal reasoning</span>`
+      : '',
+  });
+  window._trRevealCtrl?.play();
+
+  window._trickleChart.off('click');
+  window._trickleChart.on('click', (params) => {
+    if (params.dataType !== 'node') return;
     const name = params.data.name;
-    const reasoning = NODE_REASONING[name];
+    window._trRevealCtrl?.expandFromNode(params.data?.id);
     const panel = document.getElementById('nodeReasoningPanel');
-    document.getElementById('nodeReasoningTitle').textContent = name;
-    document.getElementById('nodeReasoningBody').textContent = reasoning || 'This node represents a causal step in the trickle chain. The procurement impact is traced through the chain shown in the BOM Impact Table.';
+    document.getElementById('nodeReasoningTitle').textContent = String(name || '').replace('\n', ' ');
+    document.getElementById('nodeReasoningBody').textContent = (window._trickleNodeReasoning && window._trickleNodeReasoning[name])
+      || 'This node represents a causal step in the event-specific trickle chain. Click neighboring nodes to expand context.';
     panel.style.display = 'block';
     panel.scrollIntoView({behavior:'smooth', block:'nearest'});
   });
+}
 
-  window.addEventListener('resize',()=>chart.resize());
+function renderTrickleGraphFromAPI(data) {
+  // Init chart if tab 3 hasn't been opened yet
+  if (!window._trickleChart) {
+    const el = document.getElementById('trickleGraph');
+    if (!el) return;
+    window._trickleChart = echarts.init(el, null, {renderer: 'canvas'});
+    window.addEventListener('resize', () => window._trickleChart && window._trickleChart.resize());
+  }
+
+  const entities   = data.entities  || {};
+  const bomImpact  = data.bom_impact || [];
+  const demandAdj  = data.demand_adj || [];
+  const cascade    = data.eco_cascade || {};
+  const industries = cascade.industry_disruption || [];
+  const gdpList    = cascade.gdp_impact || [];
+  const empList    = cascade.employment || [];
+
+  const summary   = entities.summary || 'Supply Chain Disruption';
+  const rootLabel = summary.length > 38 ? summary.substring(0, 36) + '…' : summary;
+
+  const nodes = [];
+  const links = [];
+  const reasoning = {};
+  let idx = 0;
+
+  // Root event node
+  nodes.push({id: idx, name: rootLabel, symbolSize: 50,
+    itemStyle: {color: '#ef4444'}, label: {show: true, color: '#dbe9ff', fontSize: 9.5}});
+  reasoning[rootLabel] = `${summary}. Severity: ${entities.severity || 'medium'}. Disruption magnitude: ${entities.disruption_magnitude_pct || 20}%. Primary sector: ${(entities.primary_sector||'').replace(/_/g,' ')}.`;
+  idx++;
+
+  // BOM supply chain nodes
+  const bomStart = idx;
+  bomImpact.slice(0, 5).forEach(b => {
+    const pct = (b.pct_change || 0).toFixed(1);
+    const name = `${b.component}\n${pct > 0 ? '+' : ''}${pct}%`;
+    const color = b.pct_change > 15 ? '#ef4444' : b.pct_change > 5 ? '#f97316' : '#f59e0b';
+    nodes.push({id: idx, name, symbolSize: 24, itemStyle: {color},
+      label: {show: true, color: '#dbe9ff', fontSize: 9.5}});
+    reasoning[name] = `${b.component}: ${pct}% cost change. Base cost $${(b.base_cost||0).toFixed(2)} → Adjusted $${(b.adjusted_cost||0).toFixed(2)}.`;
+    links.push({source: 0, target: idx, lineStyle: {color: 'rgba(239,68,68,0.5)'}});
+    idx++;
+  });
+
+  // Demand adjustment nodes
+  const demStart = idx;
+  demandAdj.slice(0, 4).forEach(d => {
+    const pct = (d.pct_change || 0).toFixed(1);
+    const regionName = d.region || d.geo || 'Region';
+    const name = `${regionName} Demand\n${pct > 0 ? '+' : ''}${pct}%`;
+    const color = d.pct_change < -15 ? '#ef4444' : d.pct_change < -5 ? '#f97316' : '#22c55e';
+    nodes.push({id: idx, name, symbolSize: 26, itemStyle: {color},
+      label: {show: true, color: '#dbe9ff', fontSize: 9.5}});
+    reasoning[name] = `${regionName} demand revised ${pct}%. Adjusted demand: ${Number(d.adjusted_demand ?? d.revised_demand ?? 0).toFixed(0)} units vs base ${Number(d.base_demand ?? d.original_demand ?? 0).toFixed(0)}.`;
+    links.push({source: 0, target: idx, lineStyle: {color: 'rgba(249,115,22,0.5)'}});
+    idx++;
+  });
+
+  // Industry disruption nodes
+  const indStart = idx;
+  industries.slice(0, 3).forEach(ind => {
+    const sectorName = (ind.sector || ind.name || 'Industry').toString();
+    const pct = Number(ind.disruption_pct ?? ind.pct_disruption ?? 0).toFixed(1);
+    const name = `${sectorName.replace(/_/g,' ')}\n-${pct}%`;
+    nodes.push({id: idx, name, symbolSize: 22, itemStyle: {color: '#8b5cf6'},
+      label: {show: true, color: '#dbe9ff', fontSize: 9.5}});
+    reasoning[name] = `${sectorName.replace(/_/g,' ')} sector: ${pct}% disruption. Recovery estimate: ${ind.recovery_weeks || 'N/A'} weeks.`;
+    links.push({source: demStart, target: idx, lineStyle: {color: 'rgba(139,92,246,0.4)'}});
+    idx++;
+  });
+
+  // GDP impact nodes
+  const gdpStart = idx;
+  gdpList.slice(0, 2).forEach(g => {
+    const pct = (g.gdp_shock_pct || 0).toFixed(2);
+    const name = `${g.country} GDP\n${pct}%`;
+    nodes.push({id: idx, name, symbolSize: 26, itemStyle: {color: '#06b6d4'},
+      label: {show: true, color: '#dbe9ff', fontSize: 9.5}});
+    reasoning[name] = `${g.country} GDP shock: ${pct}%. Trade exposure: ${((g.trade_exposure||0)*100).toFixed(1)}%. IT demand elasticity applied.`;
+    if (industries.length > 0) {
+      links.push({source: indStart, target: idx, lineStyle: {color: 'rgba(6,182,212,0.5)'}});
+    } else {
+      links.push({source: 0, target: idx, lineStyle: {color: 'rgba(6,182,212,0.5)'}});
+    }
+    idx++;
+  });
+
+  // Employment risk node
+  if (empList.length > 0) {
+    const totalJobs = empList.reduce((s, e) => s + Number(e.jobs_at_risk ?? e.at_risk ?? 0), 0);
+    const topSectors = empList.slice(0, 2).map((e) => (e.sector || e.industry || 'Sector').toString().replace(/_/g,' ')).join(', ');
+    const name = `${(totalJobs / 1e6).toFixed(1)}M Jobs\nat Risk`;
+    nodes.push({id: idx, name, symbolSize: 28, itemStyle: {color: '#6366f1'},
+      label: {show: true, color: '#dbe9ff', fontSize: 9.5}});
+    reasoning[name] = `${totalJobs.toLocaleString()} jobs at risk across affected industries. Top exposed: ${topSectors}.`;
+    if (gdpList.length > 0) {
+      links.push({source: gdpStart, target: idx, lineStyle: {color: 'rgba(99,102,241,0.5)'}});
+    }
+    idx++;
+  }
+
+  window._trickleNodeReasoning = reasoning;
+  window._trRevealCtrl = _makeGraphRevealController({
+    chart: window._trickleChart,
+    nodes,
+    links: links.map((l) => ({
+      ...l,
+      relation_short: _compactEdgeLabel(l.relation || l.label || 'causes'),
+    })),
+    rootId: 0,
+    intervalMs: 240,
+    seriesOverrides: {
+      label: {show: true, color: '#dbe9ff', fontSize: 9.5},
+    },
+    tooltipFormatter: (p) => p?.data?.name
+      ? `<strong>${p.data.name.replace('\n',' ')}</strong><br><span style="font-size:11px;color:#f4b428">Click for causal reasoning</span>`
+      : '',
+  });
+  window._trRevealCtrl?.play();
+
+  window._trickleChart.off('click');
+  window._trickleChart.on('click', (params) => {
+    if (params.dataType !== 'node') return;
+    const name = params.data.name;
+    window._trRevealCtrl?.expandFromNode(params.data?.id);
+    const panel = document.getElementById('nodeReasoningPanel');
+    document.getElementById('nodeReasoningTitle').textContent = String(name || '').replace('\n', ' ');
+    document.getElementById('nodeReasoningBody').textContent = (window._trickleNodeReasoning && window._trickleNodeReasoning[name])
+      || 'This node represents a causal step in the event-specific trickle chain.';
+    panel.style.display = 'block';
+    panel.scrollIntoView({behavior:'smooth', block:'nearest'});
+  });
 }
 
 function renderBOMImpact() {
@@ -1472,58 +1955,259 @@ function renderChainIndex() {
     </div>`).join('');
 }
 
+function renderChainIndexFromAPI(data) {
+  const chainEl = document.getElementById('chainIndex');
+  if (!chainEl) return;
+  const eventName = data?.entities?.summary || 'Selected event';
+  const bom = (data?.bom_impact || []).slice(0, 2).map((b) => `${b.component} ${b.delta_pct > 0 ? '+' : ''}${b.delta_pct}%`);
+  const demand = (data?.demand_adj || []).slice(0, 2).map((d) => `${d.geo} ${d.pct_change > 0 ? '+' : ''}${d.pct_change}%`);
+  const chains = [
+    `${eventName} → Logistics disruption → Landed cost repricing`,
+    `${eventName} → Component shocks → ${bom.join(' | ') || 'BOM updates'}`,
+    `${eventName} → Macro sentiment → ${demand.join(' | ') || 'Demand adjustments'}`,
+  ];
+  chainEl.innerHTML = chains.map((c, i) => `
+    <div style="font-size:11px;color:var(--text2);padding:8px;border-radius:6px;background:rgba(255,255,255,.03);margin-bottom:6px;line-height:1.7">
+      <span style="color:var(--accent);font-weight:700">[Chain ${i + 1}]</span> ${c.replace(/→/g,'<span style="color:var(--accent)">→</span>')}
+    </div>`).join('');
+}
+
 // ============================================================
 // MODULE 4
 // ============================================================
-function initM4() {
-  initConvergence();
-  initScatter();
-  initHeatmap();
-  renderStrategies();
+function _seedFromString(text) {
+  const s = String(text || 'seed');
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return h || 131;
 }
 
-function initConvergence() {
+function _noise(seed, i) {
+  const x = Math.sin((seed + i * 17) * 12.9898) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+function _asMoney(v) {
+  const n = Number(v || 0);
+  if (!Number.isFinite(n)) return '$0.00';
+  return '$' + n.toFixed(n >= 100 ? 0 : 2);
+}
+
+function _parseNumFromCurrency(raw, fallback) {
+  const cleaned = String(raw ?? '').replace(/[^0-9.-]/g, '');
+  const parsed = parseFloat(cleaned);
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+function _hasSimulationData() {
+  return !!(window._lastSimResult && (window._lastSimResult.kg_nodes?.length || window._lastSimResult.bom_impact?.length || window._lastSimResult.demand_adj?.length));
+}
+
+function _setModuleNoData(elId, msg) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.innerHTML = `<div style="padding:18px;border:1px dashed var(--border);border-radius:8px;color:var(--text2);font-size:12px;line-height:1.6">${msg}</div>`;
+}
+
+function _deriveOptimizationModel() {
+  const module4 = window._module4Payload;
+  if (module4?.kpis && module4?.convergence) {
+    return {
+      margin: Number(module4.kpis.margin_protected || 0),
+      coverage: Number(module4.kpis.demand_coverage || 0),
+      routeRisk: Number(module4.kpis.route_risk_score || 0),
+      concentration: Number(module4.kpis.commodity_concentration || 0),
+      iterations: Number(module4.convergence.iterations || 0),
+      convergedAt: Number(module4.convergence.converged_at || 0),
+      seed: _seedFromString(window._lastSimResult?.entities?.summary || 'optimization'),
+      severity: Number(module4.kpis.severity || 40),
+      data: window._lastSimResult || {},
+      backend: true,
+    };
+  }
+
+  const data = window._lastSimResult || {};
+  const bom = data.bom_impact || [];
+  const demand = data.demand_adj || [];
+  const entities = data.entities || {};
+
+  if (_backendOnline && (!bom.length || !demand.length)) return null;
+
+  const avgDelta = bom.length
+    ? bom.reduce((s, b) => s + Math.max(0, Number(b.delta_pct) || 0), 0) / bom.length
+    : 8.5;
+  const avgDemandDrop = demand.length
+    ? demand.reduce((s, d) => s + Math.max(0, -(Number(d.pct_change) || 0)), 0) / demand.length
+    : 12;
+
+  const severity = Math.min(100, Math.max(5, avgDelta * 2.2 + avgDemandDrop * 1.6));
+  const routeRisk = Math.round(Math.min(100, 12 + severity * 0.9));
+  const concentration = (1.5 + severity / 70).toFixed(1);
+  const coverage = Math.max(76, Math.min(98, Math.round(96 - avgDemandDrop * 0.35 + avgDelta * 0.1)));
+  const margin = Math.max(8.5, Math.min(29, +(26 - avgDelta * 0.62 - avgDemandDrop * 0.24).toFixed(1)));
+
+  const iterations = Math.round(620 + severity * 4.4);
+  const convergedAt = Math.max(180, Math.round(iterations * (0.88 + Math.min(0.08, severity / 1200))));
+  const seed = _seedFromString(entities.summary || entities.event_text || 'optimization');
+
+  return {margin, coverage, routeRisk, concentration, iterations, convergedAt, seed, severity, data, backend: false};
+}
+
+function _updateModule4KPIs(model) {
+  const m = document.getElementById('m4MarginVal');
+  const mm = document.getElementById('m4MarginMeta');
+  const c = document.getElementById('m4CoverageVal');
+  const cm = document.getElementById('m4CoverageMeta');
+  const r = document.getElementById('m4RiskVal');
+  const rm = document.getElementById('m4RiskMeta');
+  const h = document.getElementById('m4ConcentrationVal');
+  const hm = document.getElementById('m4ConcentrationMeta');
+  if (m) m.textContent = `${model.margin}%`;
+  if (mm) mm.textContent = `Severity-adjusted margin for this event and cascade.`;
+  if (c) c.textContent = `${model.coverage}%`;
+  if (cm) cm.textContent = `Coverage under revised demand and route constraints.`;
+  if (r) r.textContent = `${model.routeRisk}/100`;
+  if (rm) rm.textContent = model.routeRisk > 65 ? 'Elevated route exposure. Rebalance advised.' : 'Contained route risk under selected strategy.';
+  if (h) h.textContent = `${model.concentration}x`;
+  if (hm) hm.textContent = 'Concentration index from current supplier split.';
+}
+
+function _deriveSplitAlloc() {
+  const fromBackend = window._module5Payload?.split_alloc;
+  if (Array.isArray(fromBackend) && fromBackend.length) return fromBackend;
+
+  const data = window._lastSimResult || {};
+  const demand = data.demand_adj || [];
+  const bom = (data.bom_impact || []).slice(0, 3);
+
+  if (!bom.length || !demand.length) return _backendOnline ? [] : SPLIT_ALLOC;
+
+  const totalDemand = demand.reduce((s, d) => s + Math.max(0, Number(d.revised_demand) || 0), 0);
+  const totalUnits = Math.max(600000, Math.round(totalDemand * 85));
+  const weights = bom.map((b) => 1 / (1 + Math.max(0, Number(b.delta_pct) || 0)));
+  const weightSum = weights.reduce((s, w) => s + w, 0) || 1;
+  const palette = ['#3b82f6', '#a855f7', '#22c55e'];
+  const topMarkets = demand
+    .slice()
+    .sort((a, b) => (Number(b.revised_demand) || 0) - (Number(a.revised_demand) || 0))
+    .slice(0, 2)
+    .map((d) => d.geo)
+    .join(' + ');
+
+  return bom.map((b, i) => {
+    const pct = Math.max(8, Math.round(weights[i] / weightSum * 100));
+    const units = Math.round(totalUnits * pct / 100);
+    const post = _parseNumFromCurrency(b.post_price, 4 + i * 0.35);
+    return {
+      vendor: `${b.supplier} — ${b.component}`,
+      pct,
+      units,
+      price: `${_asMoney(post)}/unit`,
+      route: b.alt_supplier || 'Diversified routing',
+      color: palette[i % palette.length],
+      coverage: topMarkets || 'Global allocation',
+    };
+  });
+}
+
+function _deriveNegotiationVendors(splitAlloc) {
+  const fromBackend = window._module5Payload?.negotiation_vendors;
+  if (Array.isArray(fromBackend) && fromBackend.length) return fromBackend;
+  return splitAlloc.slice(0, 4).map((a, idx) => {
+    const currentNum = _parseNumFromCurrency(a.price, 4.5 + idx * 0.2);
+    const targetNum = Math.max(0.1, currentNum * 0.93);
+    const walkNum = currentNum * 1.06;
+    return {
+      name: a.vendor,
+      cur: `${_asMoney(currentNum)}/unit`,
+      target: `${_asMoney(targetNum)}/unit`,
+      walk: `${_asMoney(walkNum)}/unit`,
+      lever: `${a.coverage}. Allocation ${a.pct}% (${a.units.toLocaleString()} units). Route signal: ${a.route}.`,
+    };
+  });
+}
+
+function _updateModule5Summary(splitAlloc) {
+  if (!splitAlloc.length) {
+    const totalEl = document.getElementById('m5TotalUnits');
+    const metaEl = document.getElementById('m5TotalCoverageMeta');
+    if (totalEl) totalEl.textContent = '--';
+    if (metaEl) metaEl.textContent = 'No simulation artifacts loaded yet.';
+    return;
+  }
+  const totalUnits = splitAlloc.reduce((s, a) => s + (Number(a.units) || 0), 0);
+  const largestPct = Math.max(...splitAlloc.map((a) => Number(a.pct) || 0), 0);
+  const totalEl = document.getElementById('m5TotalUnits');
+  const metaEl = document.getElementById('m5TotalCoverageMeta');
+  if (totalEl) totalEl.textContent = `${totalUnits.toLocaleString()} units`;
+  if (metaEl) {
+    metaEl.textContent = `Portfolio allocation computed from latest event impacts. Largest single-vendor share: ${largestPct}% (concentration-controlled).`;
+  }
+}
+
+function initM4() {
+  const model = _deriveOptimizationModel();
+  if (!model) {
+    _updateModule4KPIs({margin: '--', coverage: '--', routeRisk: '--', concentration: '--'});
+    _setModuleNoData('strategyGrid', 'Run a simulation to generate optimization artifacts for Module 4.');
+    return;
+  }
+  _updateModule4KPIs(model);
+  initConvergence(model);
+  initScatter(model);
+  initHeatmap(model);
+  renderStrategies(model);
+}
+
+function initConvergence(model) {
   const chart = echarts.init(document.getElementById('convChart'), null, {renderer:'canvas'});
   window._convChart = chart;
   const xData=[], yData=[];
-  let score=5;
-  for(let i=0;i<=847;i++){
-    score = score + (24.3-score)*0.007 + (Math.random()-0.5)*0.7;
-    if(i===831) score=24.3;
-    if(i>831) score=24.3+(Math.random()-0.5)*0.04;
+  let score = Math.max(3.5, model.margin * 0.28);
+  for(let i=0;i<=model.iterations;i++){
+    const n = (_noise(model.seed, i) - 0.5);
+    score = score + (model.margin - score) * 0.008 + n * 0.45;
+    if(i===model.convergedAt) score = model.margin;
+    if(i>model.convergedAt) score = model.margin + ((_noise(model.seed + 11, i) - 0.5) * 0.08);
     xData.push(i); yData.push(+score.toFixed(2));
   }
   chart.setOption({
     backgroundColor:'transparent',
     grid:{top:20,bottom:40,left:50,right:30},
     tooltip:{trigger:'axis',backgroundColor:'#0f1e3d',borderColor:'rgba(255,255,255,0.1)',textStyle:{color:'#dbe9ff',fontSize:11}},
-    xAxis:{type:'value',min:0,max:847,name:'Iteration',nameTextStyle:{color:'rgba(219,233,255,0.5)',fontSize:10},axisLabel:{color:'rgba(219,233,255,0.5)',fontSize:10},splitLine:{lineStyle:{color:'rgba(255,255,255,0.05)'}}},
+    xAxis:{type:'value',min:0,max:model.iterations,name:'Iteration',nameTextStyle:{color:'rgba(219,233,255,0.5)',fontSize:10},axisLabel:{color:'rgba(219,233,255,0.5)',fontSize:10},splitLine:{lineStyle:{color:'rgba(255,255,255,0.05)'}}},
     yAxis:{type:'value',min:0,max:26,name:'Margin %',nameTextStyle:{color:'rgba(219,233,255,0.5)',fontSize:10},axisLabel:{color:'rgba(219,233,255,0.5)',fontSize:10},splitLine:{lineStyle:{color:'rgba(255,255,255,0.05)'}}},
     series:[
       {type:'line',data:xData.map((x,i)=>[x,yData[i]]),smooth:true,lineStyle:{color:'#22c55e',width:2},showSymbol:false,areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:'rgba(34,197,94,0.2)'},{offset:1,color:'transparent'}]}}},
-      {type:'scatter',data:[[831,24.3]],symbolSize:14,itemStyle:{color:'#f4b428'},label:{show:true,formatter:'Converged\niter 831',position:'top',color:'#f4b428',fontSize:10,fontWeight:700}},
+      {type:'scatter',data:[[model.convergedAt,model.margin]],symbolSize:14,itemStyle:{color:'#f4b428'},label:{show:true,formatter:`Converged\niter ${model.convergedAt}`,position:'top',color:'#f4b428',fontSize:10,fontWeight:700}},
     ]
   });
+  const convMeta = document.querySelector('#convChart + div');
+  if (convMeta) {
+    convMeta.innerHTML = `System ran <strong style="color:var(--text)">${model.iterations} iterations</strong> · Converged at iteration <strong style="color:var(--accent)">${model.convergedAt}</strong> · Margin ${model.margin}%, Coverage ${model.coverage}%`;
+  }
   window.addEventListener('resize',()=>chart.resize());
 }
 
-function initScatter() {
+function initScatter(model) {
   const chart = echarts.init(document.getElementById('solutionScatter'), null, {renderer:'canvas'});
   const pts = [];
-  for(let i=0;i<600;i++){
-    const cost = 1800 + Math.random()*600;
-    const cov = 60 + Math.random()*38;
-    const margin = Math.max(5, 30 - (cost-1800)/50 + (cov-60)/8 + (Math.random()-0.5)*4);
+  const stress = model.severity / 100;
+  for(let i=0;i<460;i++){
+    const cost = 1700 + _noise(model.seed + 21, i) * (520 + stress * 180);
+    const cov = 62 + _noise(model.seed + 29, i) * (34 - stress * 6);
+    const jitter = (_noise(model.seed + 33, i) - 0.5) * 2.2;
+    const margin = Math.max(4, model.margin - (cost - 1750) / 70 + (cov - model.coverage) / 8 + jitter);
     pts.push([cost.toFixed(0), cov.toFixed(1), margin.toFixed(1)]);
   }
-  pts.push([2010, 94, 24.3]); // optimal
+  pts.push([+(1800 + stress * 120).toFixed(0), model.coverage, model.margin]);
   chart.setOption({
     backgroundColor:'transparent',
     grid:{top:20,bottom:50,left:60,right:30},
     tooltip:{trigger:'item',formatter:p=>`Cost: $${p.data[0]}/unit<br>Coverage: ${p.data[1]}%<br>Margin: ${p.data[2]}%`,backgroundColor:'#0f1e3d',borderColor:'rgba(255,255,255,0.1)',textStyle:{color:'#dbe9ff',fontSize:11}},
     xAxis:{type:'value',name:'Total Landed Cost ($/unit)',nameTextStyle:{color:'rgba(219,233,255,0.5)',fontSize:10},axisLabel:{color:'rgba(219,233,255,0.5)',fontSize:10},splitLine:{lineStyle:{color:'rgba(255,255,255,0.05)'}}},
     yAxis:{type:'value',name:'Demand Coverage %',nameTextStyle:{color:'rgba(219,233,255,0.5)',fontSize:10},axisLabel:{color:'rgba(219,233,255,0.5)',fontSize:10},splitLine:{lineStyle:{color:'rgba(255,255,255,0.05)'}}},
-    visualMap:{min:5,max:28,dimension:2,show:false,inRange:{color:['#ef4444','#f59e0b','#22c55e']}},
+    visualMap:{min:4,max:30,dimension:2,show:false,inRange:{color:['#ef4444','#f59e0b','#22c55e']}},
     series:[
       {type:'scatter',data:pts.slice(0,-1),symbolSize:5,opacity:0.6},
       {type:'scatter',data:[pts[pts.length-1]],symbolSize:16,itemStyle:{color:'#f4b428',borderColor:'#fff',borderWidth:2},label:{show:true,formatter:'★ Optimal',position:'top',color:'#f4b428',fontSize:10,fontWeight:700}},
@@ -1532,13 +2216,14 @@ function initScatter() {
   window.addEventListener('resize',()=>chart.resize());
 }
 
-function initHeatmap() {
+function initHeatmap(model) {
   const chart = echarts.init(document.getElementById('sensitivityMap'), null, {renderer:'canvas'});
   const xCats=[]; for(let i=0;i<=10;i++) xCats.push(i*20+'%');
   const yCats=[]; for(let i=0;i<=10;i++) yCats.push(i*5+'%');
   const data=[];
   for(let x=0;x<=10;x++) for(let y=0;y<=10;y++){
-    const margin = Math.max(0, 24.3 - x*1.8 - y*0.9 + (Math.random()-0.5)*1.5);
+    const n = (_noise(model.seed + 41, x * 20 + y) - 0.5) * 1.1;
+    const margin = Math.max(0, model.margin - x * 1.35 - y * 0.78 + n);
     data.push([x,y,+margin.toFixed(1)]);
   }
   chart.setOption({
@@ -1553,8 +2238,32 @@ function initHeatmap() {
   window.addEventListener('resize',()=>chart.resize());
 }
 
-function renderStrategies() {
-  document.getElementById('strategyGrid').innerHTML = STRATEGIES.map(s=>`
+function renderStrategies(model) {
+  if (model.backend && window._module4Payload?.strategies?.length) {
+    const strategies = window._module4Payload.strategies;
+    document.getElementById('strategyGrid').innerHTML = strategies.map(s=>`
+      <div class="strat-card ${s.opt?'opt':''}">
+        ${s.opt?'<div class="opt-badge">Optimal</div>':''}
+        <div class="strat-rank">${s.rank}</div>
+        <div class="strat-margin">${s.margin}% <small style="font-size:13px;color:var(--text2)">margin</small></div>
+        <div class="strat-cov">Coverage: ${s.coverage}%</div>
+        <div class="strat-detail">${s.detail}</div>
+      </div>`).join('');
+    return;
+  }
+
+  const data = model.data || {};
+  const entities = data.entities || {};
+  const alloc = _deriveSplitAlloc();
+  const strategies = alloc.slice(0, 5).map((a, i) => {
+    const margin = Math.max(8, +(model.margin - i * 1.4).toFixed(1));
+    const cov = Math.max(70, Math.round(model.coverage - i * 2 + (i === 1 ? 3 : 0)));
+    const rank = `#${i + 1}`;
+    const opt = i === 0;
+    const detail = `${entities.summary || 'Scenario'}: allocate ${a.pct}% to ${a.vendor}. ${a.units.toLocaleString()} units on ${a.route}. Coverage focus: ${a.coverage}.`;
+    return {rank, margin: `${margin}%`, cov: `${cov}%`, opt, detail};
+  });
+  document.getElementById('strategyGrid').innerHTML = strategies.map(s=>`
     <div class="strat-card ${s.opt?'opt':''}">
       ${s.opt?'<div class="opt-badge">Optimal</div>':''}
       <div class="strat-rank">${s.rank}</div>
@@ -1574,22 +2283,31 @@ const SPLIT_ALLOC = [
 ];
 
 function initM5() {
-  initSplitFulfill();
-  renderSplitTable();
+  const splitAlloc = _deriveSplitAlloc();
+  if (!splitAlloc.length) {
+    _updateModule5Summary([]);
+    _setModuleNoData('splitTable', 'Run a simulation to generate supplier allocation artifacts for Module 5.');
+    _setModuleNoData('negoTable', 'Negotiation targets appear after simulation artifacts are loaded.');
+    return;
+  }
+  const negoVendors = _deriveNegotiationVendors(splitAlloc);
+  _updateModule5Summary(splitAlloc);
+  initSplitFulfill(splitAlloc);
+  renderSplitTable(splitAlloc);
   initNegoRadar();
-  initDealZone();
-  renderNegoTable();
+  initDealZone(negoVendors);
+  renderNegoTable(negoVendors);
 }
 
-function initSplitFulfill() {
+function initSplitFulfill(splitAlloc) {
   const chart = echarts.init(document.getElementById('splitFulfillChart'), null, {renderer:'canvas'});
   chart.setOption({
     backgroundColor:'transparent',
-    tooltip:{trigger:'item',formatter:p=>`<strong>${p.name}</strong><br>${p.value.toLocaleString()} units (${p.percent}%)<br>Price: ${SPLIT_ALLOC[p.dataIndex].price}<br>Route: ${SPLIT_ALLOC[p.dataIndex].route}`,backgroundColor:'#0f1e3d',borderColor:'rgba(255,255,255,0.1)',textStyle:{color:'#dbe9ff',fontSize:11}},
+    tooltip:{trigger:'item',formatter:p=>`<strong>${p.name}</strong><br>${p.value.toLocaleString()} units (${p.percent}%)<br>Price: ${splitAlloc[p.dataIndex].price}<br>Route: ${splitAlloc[p.dataIndex].route}`,backgroundColor:'#0f1e3d',borderColor:'rgba(255,255,255,0.1)',textStyle:{color:'#dbe9ff',fontSize:11}},
     legend:{orient:'vertical',right:10,top:'middle',textStyle:{color:'rgba(219,233,255,0.7)',fontSize:11}},
     series:[{
       type:'pie',radius:['45%','75%'],center:['40%','50%'],
-      data:SPLIT_ALLOC.map(a=>({name:a.vendor,value:a.units,itemStyle:{color:a.color}})),
+      data:splitAlloc.map(a=>({name:a.vendor,value:a.units,itemStyle:{color:a.color}})),
       label:{show:true,formatter:'{d}%\n{b}',color:'#dbe9ff',fontSize:11},
       labelLine:{lineStyle:{color:'rgba(255,255,255,0.3)'}},
       emphasis:{scale:true,scaleSize:5},
@@ -1598,8 +2316,8 @@ function initSplitFulfill() {
   window.addEventListener('resize',()=>chart.resize());
 }
 
-function renderSplitTable() {
-  document.getElementById('splitTable').innerHTML = SPLIT_ALLOC.map(a=>`
+function renderSplitTable(splitAlloc) {
+  document.getElementById('splitTable').innerHTML = splitAlloc.map(a=>`
     <div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05)">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
         <span style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px">
@@ -1635,8 +2353,19 @@ function initNegoRadar() {
   window.addEventListener('resize',()=>chart.resize());
 }
 
-function initDealZone() {
+function initDealZone(negoVendors) {
   const chart = echarts.init(document.getElementById('dealZone'), null, {renderer:'canvas'});
+  const targetPoints = negoVendors.map((v, i) => {
+    const cur = _parseNumFromCurrency(v.cur, 10);
+    const tgt = _parseNumFromCurrency(v.target, cur * 0.93);
+    const normCur = Math.max(35, Math.min(95, 40 + cur * 12));
+    const normTgt = Math.max(30, normCur - 12 - i * 1.5);
+    const reliability = Math.max(68, 94 - i * 4);
+    return {
+      target: [normTgt, reliability, `${v.name}\n${v.target} target`],
+      current: [normCur, reliability, `${v.name}\n${v.cur} current`],
+    };
+  });
   chart.setOption({
     backgroundColor:'transparent',
     grid:{top:20,bottom:50,left:60,right:30},
@@ -1644,8 +2373,8 @@ function initDealZone() {
     xAxis:{type:'value',name:'Price Index',min:0,max:100,axisLabel:{color:'rgba(219,233,255,0.5)',fontSize:10},splitLine:{lineStyle:{color:'rgba(255,255,255,0.05)'}}},
     yAxis:{type:'value',name:'Reliability %',min:50,max:100,axisLabel:{color:'rgba(219,233,255,0.5)',fontSize:10},splitLine:{lineStyle:{color:'rgba(255,255,255,0.05)'}}},
     series:[
-      {type:'scatter',symbolSize:22,data:[[62,92,'Samsung\n$4.35 target'],[71,89,'Intel\n$455 target'],[88,95,'Nvidia\n$395 target'],[58,78,'Maersk\n$1,850 target']],itemStyle:{color:'#22c55e'}},
-      {type:'scatter',symbolSize:22,data:[[82,92,'Samsung\n$4.82 current'],[85,89,'Intel\n$485 current'],[95,95,'Nvidia\n$420 current'],[72,78,'Maersk\n$2,200 current']],itemStyle:{color:'#ef4444'}},
+      {type:'scatter',symbolSize:22,data:targetPoints.map((p) => p.target),itemStyle:{color:'#22c55e'}},
+      {type:'scatter',symbolSize:22,data:targetPoints.map((p) => p.current),itemStyle:{color:'#ef4444'}},
       {name:'Target (Green)',type:'scatter',data:[],itemStyle:{color:'#22c55e'}},
       {name:'Current (Red)',type:'scatter',data:[],itemStyle:{color:'#ef4444'}},
     ]
@@ -1653,8 +2382,8 @@ function initDealZone() {
   window.addEventListener('resize',()=>chart.resize());
 }
 
-function renderNegoTable() {
-  document.getElementById('negoTable').innerHTML = NEGO_VENDORS.map(v=>`
+function renderNegoTable(negoVendors) {
+  document.getElementById('negoTable').innerHTML = negoVendors.map(v=>`
     <div style="border-bottom:1px solid rgba(255,255,255,.04)">
       <div class="nego-row">
         <div class="nv-name">${v.name}</div>
@@ -1670,23 +2399,64 @@ function renderNegoTable() {
 // MODULE 6
 // ============================================================
 function initM6() {
-  initAccuracyChart();
-  renderLearnEvents();
-  renderWeights();
-  renderPVATable();
+  const module6 = window._module6Payload;
+  if (_backendOnline && !_hasSimulationData() && !module6) {
+    _setModuleNoData('learnEvents', 'Run a simulation to generate autonomous learning artifacts for Module 6.');
+    _setModuleNoData('weightBars', 'Model-weight recalibration appears after stored prediction-vs-actual artifacts are available.');
+    const pvaEl = document.getElementById('pvaTblBody');
+    if (pvaEl) pvaEl.innerHTML = '';
+    return;
+  }
+  const pvaRows = window._apiPvaRows || null;
+  initAccuracyChart(pvaRows, module6);
+  renderLearnEvents(pvaRows, module6);
+  renderWeights(pvaRows, module6);
+  if (pvaRows && pvaRows.length) renderPVATableFromAPI(pvaRows);
+  else renderPVATable();
 }
 
-function initAccuracyChart() {
+function initAccuracyChart(pvaRows, module6) {
   const chart = echarts.init(document.getElementById('accuracyChart'), null, {renderer:'canvas'});
-  const labels = LEARN_EVENTS.map(e=>e.time.slice(0,7));
-  const supply = [86,80,82,85,88];
-  const demand = [83,85,78,82,86];
+  if (module6?.accuracy?.labels?.length && module6?.accuracy?.supply?.length && module6?.accuracy?.demand?.length) {
+    const labels = module6.accuracy.labels.map((k) => String(k).slice(0, 7));
+    const supply = module6.accuracy.supply;
+    const demand = module6.accuracy.demand;
+    chart.setOption({
+      backgroundColor:'transparent',
+      legend:{data:['Supply Accuracy','Demand Accuracy'],textStyle:{color:'rgba(219,233,255,0.7)',fontSize:11},top:0},
+      grid:{top:35,bottom:40,left:50,right:20},
+      tooltip:{trigger:'axis',backgroundColor:'#0f1e3d',borderColor:'rgba(255,255,255,0.1)',textStyle:{color:'#dbe9ff',fontSize:11}},
+      xAxis:{type:'category',data:labels,axisLabel:{color:'rgba(219,233,255,0.5)',fontSize:10},axisLine:{lineStyle:{color:'rgba(255,255,255,0.1)'}}},
+      yAxis:{type:'value',min:70,max:95,name:'Accuracy %',nameTextStyle:{color:'rgba(219,233,255,0.5)',fontSize:10},axisLabel:{color:'rgba(219,233,255,0.5)',fontSize:10},splitLine:{lineStyle:{color:'rgba(255,255,255,0.05)'}}},
+      series:[
+        {name:'Supply Accuracy',type:'line',data:supply,smooth:true,lineStyle:{color:'#3b82f6',width:2},itemStyle:{color:'#3b82f6'},symbol:'circle',symbolSize:7},
+        {name:'Demand Accuracy',type:'line',data:demand,smooth:true,lineStyle:{color:'#f97316',width:2},itemStyle:{color:'#f97316'},symbol:'circle',symbolSize:7},
+      ]
+    });
+    window.addEventListener('resize',()=>chart.resize());
+    return;
+  }
+  const rows = (pvaRows || []).filter((r) => r && r.event);
+  const grouped = {};
+  rows.forEach((r) => {
+    const key = r.event;
+    if (!grouped[key]) grouped[key] = [];
+    grouped[key].push(Math.min(99, Math.max(35, 100 - Math.abs(Number(r.deviation_pct) || 0))));
+  });
+  const labels = Object.keys(grouped).slice(-6);
+  const supply = labels.length
+    ? labels.map((k, i) => +((grouped[k].reduce((s, v) => s + v, 0) / grouped[k].length) - (i % 2 ? 1.4 : 0)).toFixed(1))
+    : [86,80,82,85,88];
+  const demand = labels.length
+    ? labels.map((k, i) => +((grouped[k].reduce((s, v) => s + v, 0) / grouped[k].length) - (i % 2 ? 0 : 1.6)).toFixed(1))
+    : [83,85,78,82,86];
+  const xLabels = labels.length ? labels.map((k) => k.slice(0, 7)) : LEARN_EVENTS.map((e) => e.time.slice(0, 7));
   chart.setOption({
     backgroundColor:'transparent',
     legend:{data:['Supply Accuracy','Demand Accuracy'],textStyle:{color:'rgba(219,233,255,0.7)',fontSize:11},top:0},
     grid:{top:35,bottom:40,left:50,right:20},
     tooltip:{trigger:'axis',backgroundColor:'#0f1e3d',borderColor:'rgba(255,255,255,0.1)',textStyle:{color:'#dbe9ff',fontSize:11}},
-    xAxis:{type:'category',data:labels,axisLabel:{color:'rgba(219,233,255,0.5)',fontSize:10},axisLine:{lineStyle:{color:'rgba(255,255,255,0.1)'}}},
+    xAxis:{type:'category',data:xLabels,axisLabel:{color:'rgba(219,233,255,0.5)',fontSize:10},axisLine:{lineStyle:{color:'rgba(255,255,255,0.1)'}}},
     yAxis:{type:'value',min:70,max:95,name:'Accuracy %',nameTextStyle:{color:'rgba(219,233,255,0.5)',fontSize:10},axisLabel:{color:'rgba(219,233,255,0.5)',fontSize:10},splitLine:{lineStyle:{color:'rgba(255,255,255,0.05)'}}},
     series:[
       {name:'Supply Accuracy',type:'line',data:supply,smooth:true,lineStyle:{color:'#3b82f6',width:2},itemStyle:{color:'#3b82f6'},symbol:'circle',symbolSize:7,areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:'rgba(59,130,246,0.2)'},{offset:1,color:'transparent'}]}}},
@@ -1696,8 +2466,26 @@ function initAccuracyChart() {
   window.addEventListener('resize',()=>chart.resize());
 }
 
-function renderLearnEvents() {
-  document.getElementById('learnEvents').innerHTML = LEARN_EVENTS.map(e=>`
+function renderLearnEvents(pvaRows, module6) {
+  if (module6?.learn_events?.length) {
+    document.getElementById('learnEvents').innerHTML = module6.learn_events.map(e=>`
+      <div class="le-row">
+        <div class="le-time">${e.time}</div>
+        <div class="le-desc">${e.desc}</div>
+        <div class="le-acc" style="color:${parseInt(e.acc)>=85?'#22c55e':'#f59e0b'}">${e.acc ?? '--'}%</div>
+      </div>`).join('');
+    return;
+  }
+  const rows = pvaRows && pvaRows.length ? pvaRows.slice(-6).map((r) => {
+    const dev = Math.abs(Number(r.deviation_pct) || 0);
+    const acc = Math.max(35, Math.min(99, 100 - dev));
+    return {
+      time: r.event,
+      desc: `${r.metric}: predicted ${(r.predicted || 0).toFixed(1)}%, actual ${r.actual == null ? 'n/a' : (r.actual > 0 ? '+' : '') + r.actual + '%'}.`,
+      acc: `${acc.toFixed(0)}%`,
+    };
+  }) : LEARN_EVENTS;
+  document.getElementById('learnEvents').innerHTML = rows.map(e=>`
     <div class="le-row">
       <div class="le-time">${e.time}</div>
       <div class="le-desc">${e.desc}</div>
@@ -1705,8 +2493,38 @@ function renderLearnEvents() {
     </div>`).join('');
 }
 
-function renderWeights() {
-  document.getElementById('weightBars').innerHTML = WEIGHTS.map(w=>`
+function renderWeights(pvaRows, module6) {
+  if (module6?.weight_updates?.length) {
+    document.getElementById('weightBars').innerHTML = module6.weight_updates.map(w=>`
+      <div class="wt-row">
+        <div class="wt-label">${w.label}</div>
+        <div class="wt-bar"><div class="wt-fill" style="width:${w.val}%;background:${w.dir>0?'#22c55e':w.dir<0?'#ef4444':'#3b82f6'}"></div></div>
+        <div class="wt-val">${w.val}%</div>
+        <div style="font-size:11px;width:40px;font-weight:700;color:${w.dir>0?'#22c55e':w.dir<0?'#ef4444':'var(--text2)'}">${w.delta}</div>
+      </div>`).join('');
+    return;
+  }
+  let weights = WEIGHTS;
+  if (pvaRows && pvaRows.length) {
+    const byModel = {};
+    pvaRows.forEach((r) => {
+      const k = r.model || r.model_used || 'General model';
+      if (!byModel[k]) byModel[k] = [];
+      byModel[k].push(Math.abs(Number(r.deviation_pct) || 0));
+    });
+    weights = Object.entries(byModel).slice(0, 6).map(([label, vals]) => {
+      const avg = vals.reduce((s, v) => s + v, 0) / vals.length;
+      const val = Math.max(35, Math.min(92, Math.round(100 - avg)));
+      const delta = Math.round((10 - avg) * 0.8);
+      return {
+        label,
+        val,
+        delta: `${delta >= 0 ? '+' : ''}${delta}%`,
+        dir: delta === 0 ? 0 : (delta > 0 ? 1 : -1),
+      };
+    });
+  }
+  document.getElementById('weightBars').innerHTML = weights.map(w=>`
     <div class="wt-row">
       <div class="wt-label">${w.label}</div>
       <div class="wt-bar"><div class="wt-fill" style="width:${w.val}%;background:${w.dir>0?'#22c55e':w.dir<0?'#ef4444':'#3b82f6'}"></div></div>
@@ -1797,15 +2615,45 @@ function setScenario(scenario) {
 // ECONOMIC CASCADE ENGINE
 // ============================================================
 function initM3() {
-  initTrickleGraph();
-  renderBOMImpact();
-  renderDemandAdj();
-  renderChainIndex();
-  renderIndustryCards();
-  renderGDPTable();
-  renderEmploymentPanel();
-  renderSpendingPanel();
-  renderEconoModel();
+  if (window._lastSimResult) {
+    renderTrickleGraphFromAPI(window._lastSimResult);
+    if (window._lastSimResult.bom_impact?.length) renderBOMImpactFromAPI(window._lastSimResult.bom_impact);
+    else renderBOMImpact();
+    if (window._lastSimResult.demand_adj?.length) renderDemandAdjFromAPI(window._lastSimResult.demand_adj);
+    else renderDemandAdj();
+    renderChainIndexFromAPI(window._lastSimResult);
+    if (window._lastSimResult.eco_cascade?.industry_disruption) renderIndustryCardsFromAPI(window._lastSimResult.eco_cascade.industry_disruption);
+    else renderIndustryCards();
+    if (window._lastSimResult.eco_cascade?.gdp_impact) renderGDPTableFromAPI(window._lastSimResult.eco_cascade.gdp_impact);
+    else renderGDPTable();
+    if (window._lastSimResult.eco_cascade?.employment) renderEmploymentPanelFromAPI(window._lastSimResult.eco_cascade.employment);
+    else renderEmploymentPanel();
+    if (window._lastSimResult.eco_cascade?.eco_models) renderEconoModelFromAPI(window._lastSimResult.eco_cascade.eco_models);
+    else renderEconoModel();
+  } else {
+    if (_backendOnline) {
+      _setModuleNoData('chainIndex', 'Run simulation to generate real event-specific cascade chains.');
+      _setModuleNoData('demandAdj', 'Demand adjustments will appear after simulation artifacts are available.');
+      const bomBody = document.getElementById('bomImpactBody');
+      if (bomBody) bomBody.innerHTML = '';
+      _setModuleNoData('industryCards', 'Industry disruption cards will be generated from backend simulation output.');
+      _setModuleNoData('gdpTable', 'GDP impact table pending simulation artifacts.');
+      _setModuleNoData('employmentPanel', 'Employment risk panel pending simulation artifacts.');
+      _setModuleNoData('econoModelPanel', 'Econometric model basis will populate from backend output.');
+      return;
+    }
+    initTrickleGraph();
+    renderBOMImpact();
+    renderDemandAdj();
+    renderChainIndex();
+    renderIndustryCards();
+    renderGDPTable();
+    renderEmploymentPanel();
+    renderSpendingPanel();
+    renderEconoModel();
+  }
+  if (window._lastSimResult?.eco_cascade || window._lastSimResult?.demand_adj?.length) renderSpendingPanelFromAPI(window._lastSimResult);
+  else renderSpendingPanel();
 }
 function renderIndustryCards() {
   document.getElementById('industryCards').innerHTML = INDUSTRY_DISRUPTION.map(ind=>`
@@ -1854,6 +2702,44 @@ function renderSpendingPanel() {
       <span>${c.label}</span>
     </div>`).join('');
 }
+
+function renderSpendingPanelFromAPI(data) {
+  const el = document.getElementById('spendingPanel');
+  if (!el) return;
+  const demand = data?.demand_adj || [];
+  const emp = data?.eco_cascade?.employment || [];
+  const gdp = data?.eco_cascade?.gdp_impact || [];
+
+  if (!demand.length && !emp.length && !gdp.length) {
+    renderSpendingPanel();
+    return;
+  }
+
+  const demandLines = demand.slice(0, 3).map((d) => {
+    const geo = d.geo || d.region || 'Region';
+    const pct = Number(d.pct_change ?? 0);
+    return {
+      label: `${geo} demand revision: ${pct > 0 ? '+' : ''}${pct.toFixed(1)}%`,
+      color: pct <= -8 ? '#ef4444' : pct < 0 ? '#f59e0b' : '#22c55e',
+    };
+  });
+  const jobsAtRisk = emp.reduce((s, e) => s + Number(e.at_risk || e.jobs_at_risk || 0), 0);
+  const avgGdpShock = gdp.length
+    ? (gdp.reduce((s, x) => s + Number(x.gdp_shock_pct || 0), 0) / gdp.length)
+    : null;
+
+  const lines = [
+    ...(jobsAtRisk > 0 ? [{ label: `Employment risk: ${jobsAtRisk.toLocaleString()} jobs flagged across impacted sectors.`, color: '#6366f1' }] : []),
+    ...(avgGdpShock != null ? [{ label: `Average GDP shock across impacted countries: ${avgGdpShock.toFixed(2)}%.`, color: '#ec4899' }] : []),
+    ...demandLines,
+  ];
+
+  el.innerHTML = lines.map(c=>`
+    <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;font-size:11px;color:var(--text2);line-height:1.5">
+      <span style="color:${c.color};margin-top:1px">▶</span>
+      <span>${c.label}</span>
+    </div>`).join('');
+}
 function renderEconoModel() {
   const models = [
     {name:'GDP Elasticity Model (Middle East)',desc:'Event severity index → UAE/SA GDP shock via oil revenue multiplier (IMF 0.82x). GDP shock × IT-GDP elasticity = IT demand decline. Confidence interval computed from 12 historical ME events 2008–2023.'},
@@ -1881,7 +2767,7 @@ function toggleModel(i) {
 // ============================================================
 // BACKEND API INTEGRATION
 // ============================================================
-const API_BASE = 'http://localhost:8003/api/v2';
+const API_BASE = '/api/v2';
 
 // Check if backend is available
 let _backendOnline = false;
@@ -1913,29 +2799,38 @@ function showBackendStatus(online) {
 async function startSimulationReal() {
   if (simState === 'running') return;
   simState = 'running';
+  const runToken = `run-${Date.now()}`;
+  window._activeSimulationRun = runToken;
+  // Reset tab-3 so it re-applies fresh sim data on next open
+  window._m3init = false;
+  window._lastSimResult = null;
+  window._module4Payload = null;
+  window._module5Payload = null;
+  window._module6Payload = null;
   const btn = document.getElementById('simBtn');
   btn.disabled = true;
   btn.textContent = '⏳ Simulating…';
 
   const eventText = document.getElementById('eventText').value || DEFAULT_EVENT;
-  const eventStartEl = document.getElementById('eventStart');
-  const eventEndEl   = document.getElementById('eventEnd');
+  const eventStartEl = document.getElementById('eventStartDate');
+  const eventEndEl   = document.getElementById('eventEndDate');
   const sliderEl     = document.getElementById('durationSlider');
   const eventStart   = eventStartEl ? eventStartEl.value : new Date().toISOString().split('T')[0];
   const eventEnd     = eventEndEl   ? eventEndEl.value   : null;
-  const phase        = window._currentPhase || 'acute';
-  const phaseMult    = window._currentMult  || 1.4;
+  const phase        = window._currentPhase || currentPhase || 'sustained';
+  const phaseMult    = window._currentMult  || PHASE_CONFIG[phase]?.mult || 1.0;
   const duration     = sliderEl ? (parseInt(sliderEl.value) || 30) : 30;
 
-  // Step 1: Show animated KG immediately while API call runs in background
+  // Step 1: Show loading state on KG canvas while API runs in background
   activateStep(1);
   document.getElementById('prog1').textContent = 'Extracting entities with AI…';
-  buildKnowledgeGraph(eventText);
+  showKGLoading(eventText);
 
   // Fire API call immediately — don't await yet
   const apiPromise = fetch(`${API_BASE}/simulate/run`, {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
+    signal: AbortSignal.timeout(45000),
     body: JSON.stringify({
       event_text: eventText,
       event_start: eventStart,
@@ -1945,6 +2840,13 @@ async function startSimulationReal() {
       duration_days: duration,
     }),
   }).then(r => r.ok ? r.json() : Promise.reject(r.status));
+
+  // Always show graph construction immediately, then replace with backend KG when available.
+  setTimeout(() => {
+    if (window._activeSimulationRun === runToken && !window._kgRevealCtrl) {
+      buildKnowledgeGraph(eventText);
+    }
+  }, 700);
 
   // Animated progress steps while API runs
   await new Promise(r => setTimeout(r, 2200));
@@ -1964,59 +2866,84 @@ async function startSimulationReal() {
   // Now await the actual API result
   try {
     const data = await apiPromise;
-    _applySimulationResult(data);
+    if (window._activeSimulationRun === runToken) {
+      _applySimulationResult(data, runToken);
+    }
   } catch (e) {
     console.warn('API sim failed, using offline fallback:', e);
-    // Offline mode — just finish with hardcoded data
+    if (window._activeSimulationRun === runToken) {
+      buildKnowledgeGraph(eventText);
+      document.getElementById('prog1').textContent = 'Entities extracted (offline mode) ✓';
+      document.getElementById('prog2').textContent = 'Running in fallback mode';
+      window._lastSimResult = null;
+    }
   }
 
   // Step 4 completes after sim feed runs (~10s), handled by runSimFeed's timeout
 }
 
-function _applySimulationResult(data) {
+function renderKnowledgeGraphFromAPI(data) {
+  if (!data?.kg_nodes?.length) return false;
+  const cats = [
+    {name:'Event',    itemStyle:{color:'#ef4444'}},
+    {name:'Geography',itemStyle:{color:'#06b6d4'}},
+    {name:'Commodity',itemStyle:{color:'#f59e0b'}},
+    {name:'Actor',    itemStyle:{color:'#8b5cf6'}},
+    {name:'Impact',   itemStyle:{color:'#10b981'}},
+  ];
+
+  if (!window._kgChart) initKG();
+  if (!window._kgChart) return false;
+
+  const nodes = data.kg_nodes.map((n) => ({
+    ...n,
+    label: {show: true, color: '#dbe9ff', fontSize: 10},
+    itemStyle: n.itemStyle || cats[Math.min(n.category || 0, cats.length - 1)].itemStyle,
+  }));
+  const links = (data.kg_links || []).map((l) => ({
+    source: l.source,
+    target: l.target,
+    relation_short: _compactEdgeLabel(l.label || l.relation || ''),
+    lineStyle: {opacity: 0.5, width: 1.5},
+  }));
+
+  window._kgRevealCtrl = _makeGraphRevealController({
+    chart: window._kgChart,
+    nodes,
+    links,
+    categories: cats,
+    rootId: 0,
+    intervalMs: 200,
+    seriesOverrides: {
+      legendHoverLink: true,
+      label: {show: true, color: '#dbe9ff', fontSize: 10},
+    },
+    tooltipFormatter: '{b}',
+  });
+  window._kgRevealCtrl?.play();
+
+  setTimeout(() => { if (window._kgChart) window._kgChart.resize(); }, 180);
+  return true;
+}
+
+function _applySimulationResult(data, runToken) {
+  if (runToken && window._activeSimulationRun !== runToken) return;
+  // Stop the hardcoded reveal animation if still running
+  if (window._kgRevealInterval) { clearInterval(window._kgRevealInterval); window._kgRevealInterval = null; }
+
+  if (data.simulation_id) {
+    window._lastSimulationId = data.simulation_id;
+    try { localStorage.setItem('scintel_last_simulation_id', String(data.simulation_id)); } catch {}
+  }
+  window._module4Payload = data.module4 || null;
+  window._module5Payload = data.module5 || null;
+  window._module6Payload = data.module6 || null;
+
   // Update Knowledge Graph with real LLM-generated nodes
-  if (data.kg_nodes && data.kg_links) {
-    const cats = [
-      {name:'Event',    itemStyle:{color:'#ef4444'}},
-      {name:'Geography',itemStyle:{color:'#06b6d4'}},
-      {name:'Commodity',itemStyle:{color:'#f59e0b'}},
-      {name:'Actor',    itemStyle:{color:'#8b5cf6'}},
-      {name:'Impact',   itemStyle:{color:'#10b981'}},
-    ];
-
-    // Re-init chart if needed (tab might still be hidden)
-    if (!window._kgChart) {
-      const el = document.getElementById('knowledgeGraph');
-      window._kgChart = echarts.init(el, null, {renderer:'canvas'});
-      window.addEventListener('resize', ()=>window._kgChart.resize());
-    }
-
-    window._kgChart.setOption({
-      backgroundColor: 'transparent',
-      legend:[{data:cats.map(c=>c.name),textStyle:{color:'rgba(219,233,255,0.6)',fontSize:10},top:0,right:0,itemWidth:10,itemHeight:10}],
-      tooltip:{trigger:'item',formatter:'{b}'},
-      series:[{
-        type:'graph', layout:'force', animation:true,
-        data: data.kg_nodes.map(n=>({
-          ...n,
-          label:{show:true,color:'#dbe9ff',fontSize:10},
-          itemStyle: n.itemStyle || cats[Math.min(n.category||0, cats.length-1)].itemStyle,
-        })),
-        links: data.kg_links.map(l=>({
-          source: l.source, target: l.target,
-          label:{show:!!(l.label), formatter:l.label||'', fontSize:9},
-          lineStyle:{opacity:0.5, width:1.5},
-        })),
-        categories: cats,
-        roam:true, draggable:true,
-        force:{repulsion:320,gravity:0.025,edgeLength:[90,200],layoutAnimation:true,friction:0.65},
-        lineStyle:{opacity:0.4, width:1.5, curveness:0.15},
-        emphasis:{focus:'adjacency'},
-      }]
-    });
-
-    // Resize after a short delay to handle hidden tab case
-    setTimeout(()=>{ if(window._kgChart) window._kgChart.resize(); }, 200);
+  const renderedKg = renderKnowledgeGraphFromAPI(data);
+  if (!renderedKg) {
+    const fallbackEventText = data?.event_text || document.getElementById('eventText')?.value || DEFAULT_EVENT;
+    buildKnowledgeGraph(fallbackEventText);
   }
 
   // Agents
@@ -2045,6 +2972,9 @@ function _applySimulationResult(data) {
     renderDemandAdjFromAPI(data.demand_adj);
   }
 
+  renderChainIndexFromAPI(data);
+  renderSpendingPanelFromAPI(data);
+
   // Economic Cascade
   if (data.eco_cascade) {
     window._apiEcoCascade = data.eco_cascade;
@@ -2065,6 +2995,42 @@ function _applySimulationResult(data) {
     window._apiPvaRows = data.pva_rows;
     renderPVATableFromAPI(data.pva_rows);
   }
+
+  // Trickle Web — update force graph with event-specific data
+  window._lastSimResult = data;  // store so tab-3 can apply it on first open
+  renderTrickleGraphFromAPI(data);
+
+  // Refresh downstream modules if they were already initialized
+  if (window._m4init) initM4();
+  if (window._m5init) initM5();
+  if (window._m6init) initM6();
+}
+
+async function loadSimulationArtifactsById(simulationId) {
+  if (!simulationId || !_backendOnline) return false;
+  try {
+    const resp = await fetch(`${API_BASE}/simulate/${simulationId}`, {signal: AbortSignal.timeout(5000)});
+    if (!resp.ok) return false;
+    const data = await resp.json();
+    if (data?.error) return false;
+    _applySimulationResult(data);
+    window._lastSimulationId = data.simulation_id || simulationId;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function restoreLastSimulationArtifacts() {
+  const params = new URLSearchParams(window.location.search);
+  const fromUrl = params.get('simulation_id');
+  const fromStorage = (() => {
+    try { return localStorage.getItem('scintel_last_simulation_id'); }
+    catch { return null; }
+  })();
+  const candidate = Number(fromUrl || fromStorage || 0);
+  if (!candidate) return false;
+  return loadSimulationArtifactsById(candidate);
 }
 
 function _finishSimulation() {
@@ -2078,7 +3044,8 @@ function _finishSimulation() {
 }
 
 function _fallbackSimulation(eventText) {
-  // Use hardcoded simulation when backend is offline
+  // Use event-driven fallback simulation when backend is offline
+  window._lastSimResult = null;
   buildKnowledgeGraph(eventText);
   setTimeout(() => {
     document.getElementById('prog1').textContent = 'Entities extracted (offline mode) ✓';
@@ -2114,12 +3081,35 @@ function renderBOMImpactFromAPI(bom) {
 function renderDemandAdjFromAPI(demand) {
   const el = document.getElementById('demandAdj');
   if (!el) return;
-  const maxOrig = Math.max(...demand.map(d => d.original_demand));
-  el.innerHTML = demand.map((d, i) => {
-    const pct = d.pct_change;
+  const rows = (demand || []).map((d) => {
+    const original = Number(d.original_demand ?? d.base_demand ?? d.orig ?? 0);
+    const revised = Number(d.revised_demand ?? d.adjusted_demand ?? d.rev ?? original);
+    const pct = Number(d.pct_change ?? (original ? ((revised - original) / original) * 100 : 0));
+    return {
+      geo: d.geo || d.region || 'Unknown Region',
+      original,
+      revised,
+      pct,
+      conf_low: d.conf_low ?? d.confLow ?? Math.round((pct || 0) - 0.3),
+      conf_high: d.conf_high ?? d.confHigh ?? Math.round((pct || 0) + 0.3),
+      model: d.model || 'Demand Model',
+      coeff: d.coeff || d.coefficients || 'Coefficient data pending',
+      calib: d.calib || d.calibration || 'Calibration details pending',
+      source: d.source || 'Simulation output',
+    };
+  });
+
+  if (!rows.length) {
+    renderDemandAdj();
+    return;
+  }
+
+  const maxOrig = Math.max(1, ...rows.map((d) => d.original));
+  el.innerHTML = rows.map((d, i) => {
+    const pct = d.pct;
     const color = pct < -15 ? '#ef4444' : pct < -5 ? '#f59e0b' : '#22c55e';
-    const barW = Math.round(d.original_demand / maxOrig * 100);
-    const revW = Math.round(d.revised_demand  / maxOrig * 100);
+    const barW = Math.round(d.original / maxOrig * 100);
+    const revW = Math.round(d.revised / maxOrig * 100);
     return `
     <div class="da-row" id="daRow${i}">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
@@ -2136,14 +3126,14 @@ function renderDemandAdjFromAPI(demand) {
         <div style="flex:1;height:6px;background:var(--border);border-radius:3px">
           <div style="width:${barW}%;height:100%;background:rgba(59,130,246,0.5);border-radius:3px"></div>
         </div>
-        <span style="font-size:10px;width:56px;text-align:right">$${Math.round(d.original_demand).toLocaleString()}</span>
+        <span style="font-size:10px;width:56px;text-align:right">$${Math.round(d.original).toLocaleString()}</span>
       </div>
       <div style="display:flex;gap:4px;align-items:center;margin-bottom:10px">
         <span style="font-size:10px;color:var(--text2);width:56px">Revised</span>
         <div style="flex:1;height:6px;background:var(--border);border-radius:3px">
           <div style="width:${revW}%;height:100%;background:${color};border-radius:3px"></div>
         </div>
-        <span style="font-size:10px;width:56px;text-align:right;color:${color}">$${Math.round(d.revised_demand).toLocaleString()}</span>
+        <span style="font-size:10px;width:56px;text-align:right;color:${color}">$${Math.round(d.revised).toLocaleString()}</span>
       </div>
       <div style="font-size:10px;color:var(--text2)">
         <strong style="color:var(--text)">${d.model}</strong> — ${d.coeff}
@@ -2310,14 +3300,9 @@ function renderPVATableFromAPI(rows) {
   }).join('');
 }
 
-// Override startSimulation to use real API when backend is online
+// Always attempt real API — startSimulationReal has its own fallback
 function startSimulation() {
-  if (_backendOnline) {
-    startSimulationReal();
-  } else {
-    // Original offline simulation
-    _startSimulationOffline();
-  }
+  startSimulationReal();
 }
 
 function _startSimulationOffline() {
@@ -2346,11 +3331,18 @@ function _startSimulationOffline() {
 }
 
 // Phase tracking for real API calls
-window._currentPhase = 'acute';
-window._currentMult  = 1.4;
+window._currentPhase = 'sustained';
+window._currentMult  = PHASE_CONFIG.sustained.mult;
 
 // Wrap setPhase to also update tracking vars
 const _origSetPhase = typeof setPhase === 'function' ? setPhase : null;
+if (_origSetPhase) {
+  setPhase = function patchedSetPhase(phase) {
+    _origSetPhase(phase);
+    window._currentPhase = phase;
+    window._currentMult = PHASE_CONFIG[phase]?.mult || 1.0;
+  };
+}
 
 // ============================================================
 // LIVE TICKER (with API fallback)
@@ -2412,21 +3404,49 @@ function loadTickerEvent(idx) {
 // ============================================================
 // INIT
 // ============================================================
-window.addEventListener('load', ()=>{
+function bootstrapApp() {
+  if (_appBootstrapped) return;
+  _appBootstrapped = true;
   // Set default event text
   document.getElementById('eventText').value = DEFAULT_EVENT;
-  // Check backend & init live ticker from API
-  checkBackend().then(()=> initLiveTickerWithAPI());
+  _bindGraphControls();
+  setPhase('sustained');
+  // Check backend, init ticker, and restore persisted simulation artifacts if available
+  checkBackend().then(async ()=> {
+    await initLiveTickerWithAPI();
+    if (_backendOnline) {
+      const restored = await restoreLastSimulationArtifacts();
+      if (!restored) {
+        _setModuleNoData('chainIndex', 'Run simulation to populate Module 3/4/5/6 from backend artifacts.');
+      }
+    } else {
+      // Offline fallback mode may still show static demo content
+      renderBOMImpact();
+      renderDemandAdj();
+      renderChainIndex();
+    }
+  });
   // Module 1
   renderForecast();
   renderPositions();
   initBomTree();
   // Module 2 graph init
   initKG();
-  // Module 3 pre-render (so it's ready when user navigates)
-  renderBOMImpact();
-  renderDemandAdj();
-  renderChainIndex();
+  // Module 3 content is loaded from simulation artifacts or offline fallback in checkBackend flow.
+}
+
+window.addEventListener('load', ()=>{
+  const form = document.getElementById('authForm');
+  const logoutBtn = document.getElementById('logoutBtn');
+  if (form) form.addEventListener('submit', handleLogin);
+  if (logoutBtn) logoutBtn.addEventListener('click', handleLogout);
+
+  if (isAuthenticated()) {
+    showAppShell();
+    bootstrapApp();
+  } else {
+    showLoginScreen();
+  }
 });
 </script>
 </body>

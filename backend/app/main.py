@@ -4,9 +4,12 @@ Replaces the old OpenAI/Neo4j-based main.py.
 """
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 
 from app.config import settings
 from app.database import init_db
@@ -62,3 +65,18 @@ async def root_health():
         "ollama": "online" if ollama else "offline (keyword fallback active)",
         "prefix": PREFIX,
     }
+
+
+# Serve the frontend HTML at root — must come after API routes
+FRONTEND_DIR = Path(__file__).parent.parent.parent  # supply-chain-command-center-v4/
+HTML_FILE = FRONTEND_DIR / "procurement-world-simulator.html"
+
+
+@app.get("/")
+async def serve_frontend():
+    return FileResponse(HTML_FILE)
+
+
+@app.get("/procurement-world-simulator.html")
+async def serve_frontend_explicit():
+    return FileResponse(HTML_FILE)

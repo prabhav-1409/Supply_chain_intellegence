@@ -32,6 +32,11 @@ class MiroFishState(TypedDict, total=False):
     impact_summary: dict[str, Any]
     pva_rows: list[dict[str, Any]]
 
+    # Derived module payloads for frontend tabs 4/5/6
+    module4: dict[str, Any]
+    module5: dict[str, Any]
+    module6: dict[str, Any]
+
     # Control
     errors: list[str]
     stream_events: list[str]         # SSE event log for frontend

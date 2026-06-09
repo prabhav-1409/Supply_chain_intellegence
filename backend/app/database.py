@@ -2,6 +2,7 @@ from datetime import datetime
 from sqlalchemy import String, Float, Integer, DateTime, Text, JSON
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
+from sqlalchemy import text
 from app.config import settings
 
 
@@ -25,6 +26,14 @@ class SimulationORM(Base):
     demand_adj: Mapped[dict] = mapped_column(JSON, nullable=True)
     bom_impact: Mapped[dict] = mapped_column(JSON, nullable=True)
     eco_cascade: Mapped[dict] = mapped_column(JSON, nullable=True)
+    entities: Mapped[dict] = mapped_column(JSON, nullable=True)
+    agents: Mapped[list] = mapped_column(JSON, nullable=True)
+    forecast: Mapped[dict] = mapped_column(JSON, nullable=True)
+    impact_summary: Mapped[dict] = mapped_column(JSON, nullable=True)
+    pva_rows: Mapped[list] = mapped_column(JSON, nullable=True)
+    module4_payload: Mapped[dict] = mapped_column(JSON, nullable=True)
+    module5_payload: Mapped[dict] = mapped_column(JSON, nullable=True)
+    module6_payload: Mapped[dict] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
@@ -75,6 +84,22 @@ def get_session_factory():
 async def init_db():
     async with get_engine().begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        # Backward-compatible schema upgrades for existing sqlite DBs.
+        cols = (await conn.execute(text("PRAGMA table_info(simulations)"))).fetchall()
+        existing = {c[1] for c in cols}
+        additions = {
+            "entities": "ALTER TABLE simulations ADD COLUMN entities JSON",
+            "agents": "ALTER TABLE simulations ADD COLUMN agents JSON",
+            "forecast": "ALTER TABLE simulations ADD COLUMN forecast JSON",
+            "impact_summary": "ALTER TABLE simulations ADD COLUMN impact_summary JSON",
+            "pva_rows": "ALTER TABLE simulations ADD COLUMN pva_rows JSON",
+            "module4_payload": "ALTER TABLE simulations ADD COLUMN module4_payload JSON",
+            "module5_payload": "ALTER TABLE simulations ADD COLUMN module5_payload JSON",
+            "module6_payload": "ALTER TABLE simulations ADD COLUMN module6_payload JSON",
+        }
+        for name, ddl in additions.items():
+            if name not in existing:
+                await conn.execute(text(ddl))
 
 
 async def get_session() -> AsyncSession:
