@@ -5,22 +5,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Procurement World Simulator — Enterprise Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b1731;--bg2:#0f1e3d;--bg3:#152447;--card:rgba(255,255,255,0.04);--border:rgba(255,255,255,0.08);--text:#dbe9ff;--text2:rgba(219,233,255,0.6);--accent:#f4b428;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;--blue:#3b82f6;--purple:#a855f7;--orange:#f97316}
+:root{
+  /* Color tokens – dark (default) */
+  --bg:#0b1731;--bg2:#0f1e3d;--bg3:#152447;--card:rgba(255,255,255,0.04);--card-solid:#131e3a;--border:rgba(255,255,255,0.08);--text:#dbe9ff;--text2:rgba(219,233,255,0.6);--text3:rgba(219,233,255,0.35);--accent:#f4b428;--accent-hover:#e8a820;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;--blue:#3b82f6;--purple:#a855f7;--orange:#f97316;
+  --overlay:rgba(5,12,30,0.72);--shadow:0 4px 24px rgba(0,0,0,0.35);--chart-text:rgba(219,233,255,0.5);--chart-split:rgba(255,255,255,0.05);--chart-tooltip-bg:#0f1e3d;--chart-tooltip-border:rgba(255,255,255,0.1);
+  /* Spacing scale */
+  --sp-1:1px;--sp-2:2px;--sp-3:3px;--sp-4:4px;--sp-5:5px;--sp-6:6px;--sp-8:8px;--sp-10:10px;--sp-12:12px;--sp-14:14px;--sp-16:16px;--sp-20:20px;--sp-24:24px;--sp-28:28px;--sp-32:32px;
+  /* Typography */
+  --font-display:'Outfit',sans-serif;--font-body:'DM Sans',sans-serif;
+  --fs-2xs:9px;--fs-xs:10px;--fs-sm:11px;--fs-base:13px;--fs-lg:15px;--fs-xl:18px;--fs-2xl:22px;--fs-3xl:28px;--fs-4xl:32px;
+  --fw-light:300;--fw-normal:400;--fw-medium:500;--fw-semibold:600;--fw-bold:700;--fw-extrabold:800;
+  --lh-tight:1.2;--lh-snug:1.4;--lh-normal:1.6;--lh-relaxed:1.8;
+  --ls-tight:-0.01em;--ls-normal:0;--ls-wide:0.04em;--ls-wider:0.08em;--ls-widest:0.15em;
+  /* Radius */
+  --radius-xs:4px;--radius-sm:6px;--radius-md:8px;--radius-lg:12px;--radius-xl:16px;--radius-full:9999px;
+  /* Sidebar */
+  --sidebar-w:240px;--sidebar-w-collapsed:56px;
+  /* Transitions */
+  --ease-out:cubic-bezier(0.16,1,0.3,1);--ease-spring:cubic-bezier(0.34,1.56,0.64,1);--dur-fast:150ms;--dur-normal:250ms;--dur-slow:400ms;
+}
+
+[data-theme="light"]{
+  --bg:#f4f6fb;--bg2:#ffffff;--bg3:#eaecf3;--card:rgba(0,0,0,0.025);--card-solid:#ffffff;--border:rgba(0,0,0,0.08);--text:#1a1f36;--text2:rgba(26,31,54,0.55);--text3:rgba(26,31,54,0.3);
+  --overlay:rgba(244,246,251,0.82);--shadow:0 4px 24px rgba(0,0,0,0.08);--chart-text:rgba(26,31,54,0.45);--chart-split:rgba(0,0,0,0.06);--chart-tooltip-bg:#ffffff;--chart-tooltip-border:rgba(0,0,0,0.1);
+}
+
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;min-height:100vh}
-body.auth-locked{overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);height:100vh;overflow:hidden;transition:background var(--dur-slow) var(--ease-out),color var(--dur-slow) var(--ease-out)}
 body.auth-locked #appShell{display:none}
-#appShell{min-height:100vh}
+#appShell{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 
 /* Auth / Login */
 .auth-screen{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 20% 20%,rgba(59,130,246,0.14),transparent 40%),radial-gradient(circle at 80% 80%,rgba(244,180,40,0.12),transparent 45%),linear-gradient(145deg,#081225,#0b1731 45%,#101f40)}
 .auth-screen.hidden{display:none}
-.auth-card{width:min(420px,92vw);background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:14px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,0.45)}
-.auth-logo{font-size:11px;font-weight:700;letter-spacing:2.4px;color:var(--accent);text-transform:uppercase;margin-bottom:10px}
-.auth-title{font-size:24px;font-weight:700;margin-bottom:6px}
-.auth-sub{font-size:12px;color:var(--text2);margin-bottom:18px;line-height:1.6}
+.auth-card{width:min(420px,92vw);background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:var(--radius-xl);padding:var(--sp-24);box-shadow:0 20px 60px rgba(0,0,0,0.45)}
+.auth-logo{font-size:var(--fs-sm);font-weight:var(--fw-bold);letter-spacing:2.4px;color:var(--accent);text-transform:uppercase;margin-bottom:var(--sp-10);font-family:var(--font-display)}
+.auth-title{font-size:var(--fs-3xl);font-weight:var(--fw-bold);margin-bottom:var(--sp-6);font-family:var(--font-display)}
+.auth-sub{font-size:var(--fs-sm);color:var(--text2);margin-bottom:var(--sp-16);line-height:var(--lh-normal)}
 .auth-field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
 .auth-label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2)}
 .auth-input{width:100%;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:11px 12px;color:var(--text);font-family:inherit;font-size:13px;transition:border-color .2s,background .2s}
@@ -33,34 +56,121 @@ body.auth-locked #appShell{display:none}
 .header-user{font-size:11px;color:var(--text2);padding:4px 10px;border:1px solid var(--border);border-radius:16px;display:none}
 .header-logout{display:none;padding:6px 12px;border-radius:7px;border:1px solid var(--border);background:rgba(255,255,255,.03);color:var(--text);font-size:11px;font-weight:600;cursor:pointer;font-family:inherit}
 .header-logout:hover{background:rgba(255,255,255,.08)}
-.header{background:rgba(11,23,49,0.97);border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:center;gap:16px;height:64px;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
-.header-logo{font-size:11px;font-weight:700;letter-spacing:3px;color:var(--accent);text-transform:uppercase}
-.header-sep{width:1px;height:32px;background:var(--border)}
-.header-title{font-size:18px;font-weight:700}
-.header-sub{font-size:12px;color:var(--text2);margin-left:auto}
-.live-badge{background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#ef4444;font-size:11px;padding:3px 10px;border-radius:20px;display:flex;align-items:center;gap:6px}
+.header{background:rgba(11,23,49,0.97);border-bottom:1px solid var(--border);padding:0 var(--sp-20);display:flex;align-items:center;gap:var(--sp-12);height:52px;flex-shrink:0;position:relative;z-index:200;backdrop-filter:blur(12px);transition:background var(--dur-slow) var(--ease-out)}
+[data-theme="light"] .header{background:rgba(255,255,255,0.92)}
+.header-logo{font-size:var(--fs-sm);font-weight:var(--fw-bold);letter-spacing:3px;color:var(--accent);text-transform:uppercase;font-family:var(--font-display)}
+.header-sep{width:1px;height:24px;background:var(--border)}
+.header-title{font-size:var(--fs-lg);font-weight:var(--fw-bold);font-family:var(--font-display)}
+.header-sub{font-size:var(--fs-sm);color:var(--text2);margin-left:auto;display:none}
+@media(min-width:1100px){.header-sub{display:block}}
+.live-badge{background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#ef4444;font-size:var(--fs-xs);padding:var(--sp-2) var(--sp-8);border-radius:var(--radius-full);display:flex;align-items:center;gap:var(--sp-5)}
 .live-dot{width:6px;height:6px;background:#ef4444;border-radius:50%;animation:pulse 1.5s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
-.tab-nav{background:var(--bg2);border-bottom:1px solid var(--border);display:flex;padding:0 32px;overflow-x:auto}
-.tab-nav::-webkit-scrollbar{height:3px}
-.tab-nav::-webkit-scrollbar-thumb{background:var(--bg3)}
-.tab-btn{padding:14px 18px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;display:flex;align-items:center;gap:8px;font-family:inherit}
-.tab-btn:hover{color:var(--text)}
-.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
-.tab-num{width:20px;height:20px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
-.tab-btn.active .tab-num{background:var(--accent);color:#000}
-.main{padding:28px 32px;max-width:1600px;margin:0 auto}
-.module{display:none}.module.active{display:block}
-.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px}
-.card-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text2);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+
+/* Theme Toggle */
+.theme-toggle{width:34px;height:34px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--card);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all var(--dur-fast);flex-shrink:0}
+.theme-toggle:hover{border-color:var(--accent);color:var(--accent);background:rgba(244,180,40,0.08)}
+
+/* Sidebar Toggle */
+.sidebar-toggle{width:34px;height:34px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--card);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all var(--dur-fast);flex-shrink:0}
+.sidebar-toggle:hover{border-color:var(--accent);color:var(--text)}
+
+/* Sidebar */
+.sidebar{position:fixed;top:52px;left:0;bottom:0;width:var(--sidebar-w);background:var(--bg2);border-right:1px solid var(--border);z-index:150;display:flex;flex-direction:column;padding:var(--sp-8) 0;overflow:hidden;transition:width var(--dur-normal) var(--ease-out),transform var(--dur-normal) var(--ease-out)}
+[data-theme="light"] .sidebar{background:var(--bg2)}
+.sidebar.collapsed{width:var(--sidebar-w-collapsed)}
+.sidebar-item{display:flex;align-items:center;gap:var(--sp-10);padding:var(--sp-10) var(--sp-16);margin:var(--sp-2) var(--sp-8);border-radius:var(--radius-md);cursor:pointer;color:var(--text2);font-size:var(--fs-base);font-weight:var(--fw-medium);white-space:nowrap;overflow:hidden;transition:all var(--dur-fast);font-family:var(--font-body);border:none;background:none;width:calc(100% - var(--sp-16));text-align:left}
+.sidebar-item:hover{color:var(--text);background:rgba(255,255,255,0.04)}
+[data-theme="light"] .sidebar-item:hover{background:rgba(0,0,0,0.04)}
+.sidebar-item.active{color:var(--accent);background:rgba(244,180,40,0.08)}
+.sidebar-num{width:24px;height:24px;border-radius:var(--radius-sm);background:var(--border);display:flex;align-items:center;justify-content:center;font-size:var(--fs-xs);font-weight:var(--fw-bold);flex-shrink:0;transition:all var(--dur-fast)}
+.sidebar-item.active .sidebar-num{background:var(--accent);color:#000}
+.sidebar-label{opacity:1;transition:opacity var(--dur-fast)}
+.sidebar.collapsed .sidebar-label{opacity:0;width:0}
+.sidebar.collapsed .sidebar-item{padding:var(--sp-10) var(--sp-14);margin:var(--sp-2) var(--sp-4);justify-content:center}
+.sidebar-bottom{margin-top:auto;padding:var(--sp-8) var(--sp-16);border-top:1px solid var(--border)}
+.sidebar.collapsed .sidebar-bottom{padding:var(--sp-8) var(--sp-4)}
+
+/* Old tab-nav hidden */
+.tab-nav{display:none!important}
+
+/* App Layout */
+.app-body{display:flex;padding-top:0;flex:1;overflow:hidden}
+.main{padding:var(--sp-12) var(--sp-16);max-width:1600px;margin-left:var(--sidebar-w);transition:margin-left var(--dur-normal) var(--ease-out);width:calc(100% - var(--sidebar-w));display:flex;flex-direction:column;overflow:hidden;flex:1}
+.sidebar.collapsed ~ .main,.sidebar.collapsed + .app-body .main{margin-left:var(--sidebar-w-collapsed);width:calc(100% - var(--sidebar-w-collapsed))}
+body.sidebar-collapsed .main{margin-left:var(--sidebar-w-collapsed);width:calc(100% - var(--sidebar-w-collapsed))}
+body.sidebar-collapsed .live-ticker{margin-left:var(--sidebar-w-collapsed);width:calc(100% - var(--sidebar-w-collapsed))}
+
+.module{display:none}.module.active{display:flex;flex-direction:column;flex:1;overflow:hidden;animation:moduleIn var(--dur-normal) var(--ease-out)}
+@keyframes moduleIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.module-scroll{flex:1;overflow-y:auto;overflow-x:hidden;min-height:0}
+.module-scroll::-webkit-scrollbar{width:5px}
+.module-scroll::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:3px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:var(--sp-12);transition:background var(--dur-slow),border-color var(--dur-slow)}
+.card-title{font-size:var(--fs-xs);font-weight:var(--fw-bold);text-transform:uppercase;letter-spacing:1.5px;color:var(--text2);margin-bottom:var(--sp-8);display:flex;align-items:center;gap:var(--sp-8);font-family:var(--font-display)}
 .cdot{width:8px;height:8px;border-radius:50%;display:inline-block}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
-.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.mb16{margin-bottom:16px}.mb24{margin-bottom:24px}.mb32{margin-bottom:32px}
-.section-header{margin-bottom:24px}
-.section-title{font-size:22px;font-weight:700;margin-bottom:6px}
-.section-desc{font-size:13px;color:var(--text2);line-height:1.6}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-10)}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--sp-10)}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-8)}
+.bento-60-40{display:grid;grid-template-columns:1.5fr 1fr;gap:var(--sp-10)}
+.bento-40-60{display:grid;grid-template-columns:1fr 1.5fr;gap:var(--sp-10)}
+.m1-bento-panel{display:flex;flex-direction:column;max-height:320px;min-height:0;overflow:hidden}
+.m1-bento-panel__head{flex-shrink:0}
+.m1-bento-panel__body{flex:1;min-height:0;overflow-y:auto;overflow-x:auto}
+.m1-bento-panel__body::-webkit-scrollbar{width:5px;height:5px}
+.m1-bento-panel__body::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:3px}
+.fc-table-scroll .fc-table thead th{position:sticky;top:0;background:var(--card-solid);z-index:1;box-shadow:0 1px 0 var(--border)}
+[data-theme="light"] .fc-table-scroll .fc-table thead th{background:var(--card-solid)}
+.mb8{margin-bottom:var(--sp-8)}.mb12{margin-bottom:var(--sp-12)}.mb16{margin-bottom:var(--sp-16)}.mb24{margin-bottom:var(--sp-24)}.mb32{margin-bottom:var(--sp-32)}
+.section-header{margin-bottom:var(--sp-10);display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-8);flex-wrap:wrap;flex-shrink:0}
+.section-title{font-size:var(--fs-xl);font-weight:var(--fw-bold);font-family:var(--font-display)}
+.section-desc{font-size:var(--fs-sm);color:var(--text2);line-height:var(--lh-normal);max-width:720px}
+
+/* Disclosure / Collapsible */
+.disclosure{overflow:hidden;transition:max-height var(--dur-normal) var(--ease-out),opacity var(--dur-fast)}
+.disclosure.collapsed{max-height:0!important;opacity:0;pointer-events:none}
+.disclosure-toggle{display:inline-flex;align-items:center;gap:var(--sp-6);font-size:var(--fs-sm);font-weight:var(--fw-semibold);color:var(--accent);cursor:pointer;border:1px solid rgba(244,180,40,0.2);background:rgba(244,180,40,0.05);padding:var(--sp-4) var(--sp-12);border-radius:var(--radius-full);font-family:var(--font-body);transition:all var(--dur-fast)}
+.disclosure-toggle:hover{background:rgba(244,180,40,0.12);border-color:rgba(244,180,40,0.4)}
+.disclosure-toggle .arrow{display:inline-block;transition:transform var(--dur-fast);font-size:10px}
+.disclosure-toggle.open .arrow{transform:rotate(180deg)}
+
+/* Info Tooltip */
+.info-tip{position:relative;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--border);color:var(--text2);font-size:9px;font-weight:var(--fw-bold);cursor:help;flex-shrink:0}
+.info-tip .tip-content{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--card-solid);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--sp-10) var(--sp-12);font-size:var(--fs-sm);color:var(--text2);line-height:var(--lh-normal);width:260px;opacity:0;pointer-events:none;transition:opacity var(--dur-fast);z-index:50;box-shadow:var(--shadow);font-weight:var(--fw-normal)}
+.info-tip:hover .tip-content{opacity:1;pointer-events:auto}
+
+/* Filter Modal */
+.filter-modal-overlay{position:fixed;inset:0;z-index:300;background:var(--overlay);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity var(--dur-normal) var(--ease-out)}
+.filter-modal-overlay.open{opacity:1;pointer-events:auto}
+.filter-modal{background:var(--card-solid);border:1px solid var(--border);border-radius:var(--radius-xl);padding:var(--sp-24);width:min(580px,92vw);max-height:85vh;overflow-y:auto;transform:translateY(12px);transition:transform var(--dur-normal) var(--ease-out);box-shadow:var(--shadow)}
+.filter-modal-overlay.open .filter-modal{transform:translateY(0)}
+.filter-modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--sp-20)}
+.filter-modal-title{font-size:var(--fs-lg);font-weight:var(--fw-bold);font-family:var(--font-display)}
+.filter-modal-close{width:32px;height:32px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--card);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all var(--dur-fast)}
+.filter-modal-close:hover{border-color:var(--red);color:var(--red)}
+.filter-pill{display:inline-flex;align-items:center;gap:var(--sp-8);font-size:var(--fs-sm);padding:var(--sp-4) var(--sp-12);border-radius:var(--radius-full);background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);color:var(--blue);cursor:pointer;font-weight:var(--fw-semibold);font-family:var(--font-body);transition:all var(--dur-fast)}
+.filter-pill:hover{background:rgba(59,130,246,0.15);border-color:rgba(59,130,246,0.35)}
+
+/* Insights Modal */
+.insights-modal-overlay{position:fixed;inset:0;z-index:300;background:var(--overlay);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity var(--dur-normal) var(--ease-out)}
+.insights-modal-overlay.open{opacity:1;pointer-events:auto}
+.insights-modal{background:var(--card-solid);border:1px solid var(--border);border-radius:var(--radius-xl);padding:var(--sp-24);width:min(640px,92vw);max-height:85vh;overflow-y:auto;transform:translateY(12px);transition:transform var(--dur-normal) var(--ease-out);box-shadow:var(--shadow)}
+.insights-modal-overlay.open .insights-modal{transform:translateY(0)}
+.insights-modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--sp-20)}
+.insights-modal-title{font-size:var(--fs-lg);font-weight:var(--fw-bold);font-family:var(--font-display)}
+.insights-modal-body{display:flex;flex-direction:column;gap:var(--sp-12)}
+.insights-modal-section{padding:var(--sp-12);background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:var(--radius-md)}
+[data-theme="light"] .insights-modal-section{background:rgba(0,0,0,.02)}
+.insights-modal-section-title{font-size:var(--fs-xs);font-weight:var(--fw-bold);text-transform:uppercase;letter-spacing:1px;color:var(--text2);margin-bottom:var(--sp-8);display:flex;align-items:center;gap:var(--sp-6)}
+.insights-modal-empty{text-align:center;padding:var(--sp-24) var(--sp-12);color:var(--text2);font-size:var(--fs-sm);line-height:var(--lh-relaxed)}
+.insights-modal-empty-icon{font-size:24px;margin-bottom:var(--sp-8);opacity:.5}
+
+/* Insights Pill */
+.insights-pill{position:relative;display:inline-flex;align-items:center;gap:var(--sp-6);font-size:var(--fs-sm);padding:var(--sp-4) var(--sp-12);border-radius:var(--radius-full);background:rgba(244,180,40,0.06);border:1px solid rgba(244,180,40,0.18);color:var(--accent);cursor:pointer;font-weight:var(--fw-semibold);font-family:var(--font-body);transition:all var(--dur-fast);white-space:nowrap}
+.insights-pill:hover{background:rgba(244,180,40,0.14);border-color:rgba(244,180,40,0.4)}
+.insights-pill:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.insights-pill-icon{font-size:13px;line-height:1}
+.insights-pill[data-alert]::after{content:'';position:absolute;top:-2px;right:-2px;width:7px;height:7px;border-radius:50%;background:#ef4444;border:2px solid var(--card-solid);box-sizing:content-box}
 
 /* M1 Forecast */
 .fc-table{width:100%;border-collapse:collapse}
@@ -76,61 +186,94 @@ body.auth-locked #appShell{display:none}
 .wk-r{background:rgba(239,68,68,.15);color:#ef4444}
 
 /* M1 Positions */
-.pos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.pos-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px}
-.pos-commodity{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:4px}
-.pos-vendor{font-size:14px;font-weight:600;margin-bottom:2px}
-.pos-units{font-size:20px;font-weight:700;margin-bottom:8px;font-variant-numeric:tabular-nums}
-.cov-bar{height:4px;background:var(--border);border-radius:2px;margin:8px 0}
+.pos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--sp-8)}
+.pos-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--sp-10);display:flex;flex-direction:column;gap:var(--sp-4);transition:border-color var(--dur-fast)}
+.pos-card:hover{border-color:var(--pos-status-color,var(--border))}
+.pos-header{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-6)}
+.pos-commodity{font-size:var(--fs-2xs);font-weight:var(--fw-bold);letter-spacing:1px;text-transform:uppercase;color:var(--text2)}
+.pos-vendor{font-size:var(--fs-base);font-weight:var(--fw-semibold)}
+.pos-units{font-size:var(--fs-xl);font-weight:var(--fw-bold);font-variant-numeric:tabular-nums;font-family:var(--font-display)}
+.cov-bar{height:4px;background:var(--border);border-radius:2px;margin:4px 0}
 .cov-fill{height:100%;border-radius:2px}
 .cov-row{display:flex;justify-content:space-between;font-size:11px;color:var(--text2)}
-.pos-badge{font-size:10px;padding:2px 8px;border-radius:4px;border:1px solid;font-weight:700;display:inline-block;margin-top:6px}
+.pos-badge{font-size:9px;padding:2px 7px;border-radius:var(--radius-xs);border:1px solid;font-weight:700;white-space:nowrap;flex-shrink:0}
+
+/* M1 Insights */
+.insights-row{display:flex;gap:var(--sp-10);flex-wrap:wrap}
+.insight-item{flex:1;min-width:180px;display:flex;align-items:flex-start;gap:var(--sp-8);padding:var(--sp-8) var(--sp-10);background:rgba(255,255,255,.02);border-radius:var(--radius-sm);font-size:var(--fs-sm);line-height:var(--lh-snug);color:var(--text2)}
+[data-theme="light"] .insight-item{background:rgba(0,0,0,.02)}
+.insight-icon{font-size:14px;flex-shrink:0;line-height:1}
+.insight-text strong{color:var(--text);font-weight:var(--fw-semibold)}
 
 /* BOM tree */
-#bomTree{width:100%;height:400px}
+#bomTree{width:100%;height:240px;min-height:160px}
 
 /* M2 Simulator */
-.sim-layout{display:grid;grid-template-columns:420px 1fr;gap:24px;margin-bottom:24px;align-items:stretch}
-.event-textarea{width:100%;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:14px;color:var(--text);font-family:inherit;font-size:13px;line-height:1.7;resize:vertical;min-height:150px;transition:border-color .2s}
+.sim-layout{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-12);margin-bottom:var(--sp-12);align-items:start;grid-template-rows:auto auto}
+.sim-input-col{display:flex;flex-direction:column;gap:var(--sp-10)}
+.sim-graph-col{grid-row:1/3}
+.event-textarea{width:100%;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--sp-12);color:var(--text);font-family:var(--font-body);font-size:var(--fs-base);line-height:var(--lh-relaxed);resize:vertical;min-height:120px;transition:border-color .2s}
+[data-theme="light"] .event-textarea{background:rgba(0,0,0,0.02)}
 .event-textarea:focus{outline:none;border-color:var(--accent)}
-.sim-btn{width:100%;padding:13px;background:var(--accent);color:#000;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;margin-top:10px;font-family:inherit;letter-spacing:.5px;transition:all .2s}
-.sim-btn:hover:not(:disabled){background:#e8a820;transform:translateY(-1px)}
+.sim-btn{width:100%;padding:var(--sp-10);background:var(--accent);color:#000;border:none;border-radius:var(--radius-md);font-size:var(--fs-base);font-weight:var(--fw-bold);cursor:pointer;margin-top:var(--sp-8);font-family:var(--font-display);letter-spacing:.5px;transition:all .2s}
+.sim-btn:hover:not(:disabled){background:var(--accent-hover);transform:translateY(-1px)}
 .sim-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
-.pipeline{display:flex;flex-direction:column;gap:10px;margin-top:16px}
-.step{display:flex;align-items:flex-start;gap:12px;padding:12px;border-radius:8px;border:1px solid var(--border);opacity:.4;transition:all .3s}
-.step.active{opacity:1;border-color:var(--accent);background:rgba(244,180,40,.05)}
-.step.done{opacity:.85;border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.03)}
-.step-n{width:28px;height:28px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px}
-.step.active .step-n{background:var(--accent);color:#000}
-.step.done .step-n{background:#22c55e;color:#000}
-.step-title{font-size:13px;font-weight:600;margin-bottom:2px}
-.step-sub{font-size:11px;color:var(--text2)}
-.step-prog{font-size:11px;color:var(--accent);margin-top:4px;min-height:16px}
-#knowledgeGraph{width:100%;height:100%;min-height:560px}
+
+/* Pipeline — hidden, replaced by sim-status */
+.pipeline{display:none}
+
+/* Sim Status — two-line animated status */
+.sim-status{margin-top:var(--sp-10);padding:var(--sp-10) var(--sp-14);border-radius:var(--radius-md);border:1px solid var(--border);background:var(--card);display:flex;align-items:center;gap:var(--sp-12);min-height:52px;overflow:hidden;transition:border-color var(--dur-fast),background var(--dur-fast)}
+.sim-status.idle{border-color:var(--border)}
+.sim-status.running{border-color:rgba(244,180,40,0.3);background:rgba(244,180,40,0.04)}
+.sim-status.complete{border-color:rgba(34,197,94,0.3);background:rgba(34,197,94,0.04)}
+.sim-status-icon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;font-weight:var(--fw-bold)}
+.sim-status.idle .sim-status-icon{background:var(--border);color:var(--text2)}
+.sim-status.running .sim-status-icon{background:rgba(244,180,40,0.15);color:var(--accent);animation:statusPulse 1.5s ease infinite}
+.sim-status.complete .sim-status-icon{background:rgba(34,197,94,0.15);color:var(--green)}
+@keyframes statusPulse{0%,100%{opacity:1}50%{opacity:.5}}
+.sim-status-text{flex:1;overflow:hidden}
+.sim-status-line1{font-size:var(--fs-base);font-weight:var(--fw-semibold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sim-status-line2{font-size:var(--fs-sm);color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.sim-status.running .sim-status-line1{animation:textSlide 600ms var(--ease-out)}
+@keyframes textSlide{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.sim-status-badge{font-size:var(--fs-xs);padding:var(--sp-2) var(--sp-8);border-radius:var(--radius-full);font-weight:var(--fw-bold);white-space:nowrap;flex-shrink:0}
+
+/* Legacy step classes kept for JS compat but hidden */
+.step{display:none}
+.step-n,.step-title,.step-sub,.step-prog{display:none}
+#knowledgeGraph{width:100%;height:100%;min-height:320px}
 .graph-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .graph-tool-btn{background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--text2);font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:5px 10px;border-radius:16px;cursor:pointer;font-family:inherit;transition:all .15s}
 .graph-tool-btn:hover{border-color:rgba(244,180,40,0.45);color:var(--text);background:rgba(244,180,40,0.1)}
 .graph-tool-btn.primary{border-color:rgba(34,197,94,0.45);color:#22c55e}
 .graph-tool-note{font-size:10px;color:var(--text2);margin-left:auto}
 
-/* Agents */
-.agent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:16px}
-.agent-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;animation:fadeUp .3s ease}
-@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-.agent-type{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
-.agent-name{font-size:13px;font-weight:600;margin-bottom:4px}
-.agent-stance{font-size:11px;color:var(--text2);border-top:1px solid var(--border);padding-top:8px;margin-top:6px;line-height:1.5}
+/* Agents — compact dot row with tooltips */
+.agent-grid{display:flex;flex-wrap:wrap;gap:var(--sp-6);margin-top:var(--sp-8);align-items:center}
+.agent-card{position:relative;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:var(--fw-bold);color:#000;cursor:pointer;animation:fadeUp .3s ease;flex-shrink:0;border:2px solid transparent;transition:transform var(--dur-fast),border-color var(--dur-fast)}
+.agent-card:hover{transform:scale(1.2);border-color:rgba(255,255,255,0.3);z-index:10}
+@keyframes fadeUp{from{opacity:0;transform:scale(0.7)}to{opacity:1;transform:scale(1)}}
+.agent-type{display:none}
+.agent-name{display:none}
+.agent-stance{display:none}
+.agent-tooltip{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);background:var(--card-solid);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--sp-10) var(--sp-12);width:240px;opacity:0;pointer-events:none;transition:opacity var(--dur-fast);z-index:50;box-shadow:var(--shadow);text-align:left}
+.agent-card:hover .agent-tooltip{opacity:1;pointer-events:auto}
+.agent-tooltip-type{font-size:var(--fs-2xs);font-weight:var(--fw-bold);letter-spacing:1px;text-transform:uppercase;margin-bottom:var(--sp-3)}
+.agent-tooltip-name{font-size:var(--fs-base);font-weight:var(--fw-semibold);color:var(--text);margin-bottom:var(--sp-4)}
+.agent-tooltip-stance{font-size:var(--fs-sm);color:var(--text2);line-height:var(--lh-normal)}
 
 /* Sim feed */
-.sim-feed{background:rgba(0,0,0,0.35);border:1px solid var(--border);border-radius:8px;padding:14px;height:210px;overflow-y:auto;font-size:11.5px;font-family:'Courier New',monospace;line-height:1.9}
+.sim-feed{background:rgba(0,0,0,0.25);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--sp-10);height:140px;overflow-y:auto;font-size:var(--fs-sm);font-family:'DM Mono','Courier New',monospace;line-height:var(--lh-relaxed)}
+[data-theme="light"] .sim-feed{background:rgba(0,0,0,0.03)}
 .sim-feed::-webkit-scrollbar{width:4px}
 .sim-feed::-webkit-scrollbar-thumb{background:var(--bg3)}
 .fl{animation:fadeIn .2s ease}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .fh{color:var(--accent);font-weight:700}
 .fs{color:#a855f7}.fl2{color:#3b82f6}.fd{color:#f97316}.fc2{color:#22c55e}
-.hour-counter{display:inline-flex;align-items:center;gap:8px;background:rgba(244,180,40,.1);border:1px solid rgba(244,180,40,.2);border-radius:20px;padding:4px 14px;font-size:12px;font-weight:600;margin-bottom:10px}
-.hour-num{font-size:18px;color:var(--accent);font-weight:700}
+.hour-counter{display:inline-flex;align-items:center;gap:var(--sp-6);background:rgba(244,180,40,.1);border:1px solid rgba(244,180,40,.2);border-radius:var(--radius-full);padding:var(--sp-3) var(--sp-12);font-size:var(--fs-sm);font-weight:var(--fw-semibold)}
+.hour-num{font-size:var(--fs-lg);color:var(--accent);font-weight:var(--fw-bold)}
 
 /* Impact pack */
 .impact-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -143,7 +286,9 @@ body.auth-locked #appShell{display:none}
 .chain-arrow{color:var(--accent)}
 
 /* M3 Trickle */
-#trickleGraph{width:100%;height:460px}
+.bento-55-45{display:grid;grid-template-columns:1.2fr 1fr;gap:var(--sp-10)}
+#trickleGraph{width:100%;height:220px}
+.bom-table-wrap{max-height:260px;overflow-y:auto;-webkit-mask-image:linear-gradient(to bottom,black 90%,transparent);mask-image:linear-gradient(to bottom,black 90%,transparent)}
 .bom-tbl{width:100%;border-collapse:collapse;font-size:12px}
 .bom-tbl th{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);padding:8px;text-align:left;border-bottom:1px solid var(--border)}
 .bom-tbl td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:top}
@@ -168,22 +313,23 @@ body.auth-locked #appShell{display:none}
 .alert-rec{margin-top:10px;font-size:12px;color:var(--accent);font-weight:600}
 
 /* M4 Karpathy */
-#convChart{width:100%;height:280px}
-#solutionScatter{width:100%;height:340px}
-#sensitivityMap{width:100%;height:340px}
-.strat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:20px}
-.strat-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;position:relative}
+#convChart{width:100%;height:180px;min-height:140px}
+#solutionScatter{width:100%;height:220px;min-height:160px}
+#sensitivityMap{width:100%;height:220px;min-height:160px}
+.strat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--sp-10);margin-top:var(--sp-12)}
+.strat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--sp-12);position:relative;transition:border-color var(--dur-fast)}
 .strat-card.opt{border-color:var(--accent);background:rgba(244,180,40,.06)}
-.strat-rank{font-size:22px;font-weight:700;color:var(--text2);margin-bottom:6px}
+.strat-card.strat-hidden{display:none}
+.strat-rank{font-size:var(--fs-xl);font-weight:var(--fw-bold);color:var(--text2);margin-bottom:var(--sp-4);font-family:var(--font-display)}
 .strat-card.opt .strat-rank{color:var(--accent)}
-.strat-margin{font-size:20px;font-weight:700;margin-bottom:3px}
-.strat-cov{font-size:12px;color:var(--text2);margin-bottom:8px}
-.strat-detail{font-size:11px;color:var(--text2);line-height:1.6;border-top:1px solid var(--border);padding-top:8px;margin-top:4px}
-.opt-badge{position:absolute;top:10px;right:10px;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:var(--accent);color:#000;padding:2px 6px;border-radius:4px}
+.strat-margin{font-size:var(--fs-xl);font-weight:var(--fw-bold);margin-bottom:var(--sp-2)}
+.strat-cov{font-size:var(--fs-sm);color:var(--text2);margin-bottom:var(--sp-6)}
+.strat-detail{font-size:var(--fs-sm);color:var(--text2);line-height:var(--lh-normal);border-top:1px solid var(--border);padding-top:var(--sp-6);margin-top:var(--sp-4)}
+.opt-badge{position:absolute;top:var(--sp-8);right:var(--sp-8);font-size:var(--fs-2xs);font-weight:var(--fw-bold);letter-spacing:1px;text-transform:uppercase;background:var(--accent);color:#000;padding:var(--sp-2) var(--sp-6);border-radius:var(--radius-xs)}
 
 /* M5 Negotiation */
-#negoRadar{width:100%;height:340px}
-#dealZone{width:100%;height:340px}
+#negoRadar{width:100%;height:220px;min-height:160px}
+#dealZone{width:100%;height:220px;min-height:160px}
 .nego-row{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.04)}
 .nv-name{font-size:14px;font-weight:600;width:130px}
 .nv-cur{font-size:13px;color:var(--text2);flex:1}
@@ -193,7 +339,7 @@ body.auth-locked #appShell{display:none}
 .nego-expanded{display:grid;grid-template-columns:1fr;gap:0}
 
 /* M6 Learning */
-#accuracyChart{width:100%;height:300px}
+#accuracyChart{width:100%;height:180px;min-height:140px}
 .le-row{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.04)}
 .le-time{font-size:11px;color:var(--text2);white-space:nowrap;width:100px;padding-top:2px}
 .le-desc{font-size:13px;flex:1;line-height:1.5}
@@ -208,11 +354,12 @@ body.auth-locked #appShell{display:none}
 .trigger-body{font-size:13px;color:var(--text2);line-height:1.6}
 
 /* CTA bar */
-.cta-bar{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}
-.btn-primary{padding:10px 22px;background:var(--accent);color:#000;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s}
-.btn-primary:hover{background:#e8a820}
-.btn-ghost{padding:10px 22px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s}
+.cta-bar{display:flex;align-items:center;justify-content:flex-end;gap:var(--sp-10);margin-top:var(--sp-8);padding-top:var(--sp-8);border-top:1px solid var(--border);flex-shrink:0}
+.btn-primary{padding:var(--sp-8) var(--sp-20);background:var(--accent);color:#000;border:none;border-radius:var(--radius-md);font-size:var(--fs-base);font-weight:var(--fw-bold);cursor:pointer;font-family:var(--font-display);transition:all .2s}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-ghost{padding:var(--sp-8) var(--sp-20);background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-md);font-size:var(--fs-base);font-weight:var(--fw-semibold);cursor:pointer;font-family:var(--font-body);transition:all .2s}
 .btn-ghost:hover{background:rgba(255,255,255,.08)}
+[data-theme="light"] .btn-ghost:hover{background:rgba(0,0,0,.05)}
 
 /* Coverage legend */
 .legend{display:flex;gap:16px;align-items:center;font-size:11px;color:var(--text2);margin-bottom:12px}
@@ -222,13 +369,48 @@ body.auth-locked #appShell{display:none}
 ::-webkit-scrollbar{width:6px;height:6px}
 ::-webkit-scrollbar-track{background:var(--bg2)}
 ::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:3px}
-@media(max-width:1100px){.g2{grid-template-columns:1fr}.sim-layout{grid-template-columns:1fr}.strat-grid{grid-template-columns:repeat(3,1fr)}.industry-grid{grid-template-columns:repeat(3,1fr)}.eco-three{grid-template-columns:1fr}}
-@media(max-width:768px){.g3{grid-template-columns:1fr}.main{padding:16px}.strat-grid{grid-template-columns:1fr 1fr}.industry-grid{grid-template-columns:repeat(2,1fr)}}
-
+@media(max-width:1100px){.g2{grid-template-columns:1fr}.bento-60-40,.bento-40-60,.bento-55-45{grid-template-columns:1fr}.sim-layout{grid-template-columns:1fr}.sim-graph-col{grid-row:auto}.strat-grid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.industry-grid{grid-template-columns:repeat(3,1fr)}.eco-three{grid-template-columns:1fr}}
+@media(max-width:768px){
+  .g3{grid-template-columns:1fr}
+  .g4{grid-template-columns:1fr 1fr}
+  .main{padding:var(--sp-8);margin-left:0!important;width:100%!important}
+  .live-ticker{margin-left:0!important;width:100%!important}
+  .strat-grid{grid-template-columns:1fr 1fr}
+  .industry-grid{grid-template-columns:repeat(2,1fr)}
+  .sidebar{transform:translateX(-100%);width:var(--sidebar-w);position:fixed;z-index:180}
+  .sidebar.mobile-open{transform:translateX(0)}
+  .sidebar-overlay{position:fixed;inset:0;top:52px;background:rgba(0,0,0,0.4);z-index:170;opacity:0;pointer-events:none;transition:opacity var(--dur-normal)}
+  .sidebar-overlay.visible{opacity:1;pointer-events:auto}
+  .sidebar-item{min-height:44px}
+  .sim-layout{grid-template-columns:1fr}
+  .sim-graph-col{grid-row:auto}
+  .disclosure-toggle,.filter-pill,.theme-toggle,.sidebar-toggle{min-height:44px;min-width:44px}
+  .section-header{flex-direction:column;align-items:flex-start}
+  .header-title{font-size:var(--fs-base)}
+  .header-logo{display:none}
+  .header-sep{display:none}
+  .eco-three{grid-template-columns:1fr}
+  #bomTree{height:180px;min-height:140px}
+  #trickleGraph{height:220px}
+  #convChart{height:140px;min-height:120px}
+  #solutionScatter,#sensitivityMap{height:180px;min-height:140px}
+  #negoRadar,#dealZone{height:180px;min-height:140px}
+  #accuracyChart{height:140px;min-height:120px}
+  #knowledgeGraph{min-height:240px}
+  #splitFulfillChart{height:200px!important}
+  .sim-feed{height:120px}
+}
+@media(max-width:480px){
+  .g4{grid-template-columns:1fr}
+  .strat-grid{grid-template-columns:1fr}
+  .industry-grid{grid-template-columns:1fr}
+  .alert-card .alert-body div[style*="grid-template-columns:repeat(3"]{grid-template-columns:1fr!important}
+}
 @media(max-width:768px){.graph-tool-note{width:100%;margin-left:0}}
 
 /* ── Live Events Ticker ── */
-.live-ticker{background:rgba(244,180,40,.05);border-bottom:1px solid rgba(244,180,40,.12);padding:0 32px;display:flex;align-items:center;gap:16px;height:34px;overflow:hidden}
+.live-ticker{background:rgba(244,180,40,.05);border-bottom:1px solid rgba(244,180,40,.12);padding:0 var(--sp-20);margin-left:var(--sidebar-w);width:calc(100% - var(--sidebar-w));display:flex;align-items:center;gap:var(--sp-12);height:30px;flex-shrink:0;overflow:hidden;position:relative;z-index:100;transition:margin-left var(--dur-normal) var(--ease-out),width var(--dur-normal) var(--ease-out),background var(--dur-slow)}
+[data-theme="light"] .live-ticker{background:rgba(244,180,40,.06)}
 .ticker-label{font-size:9px;font-weight:800;color:var(--accent);letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap;padding-right:14px;border-right:1px solid rgba(255,255,255,.1)}
 .ticker-scroll{flex:1;overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(to right,transparent,black 2%,black 98%,transparent);mask-image:linear-gradient(to right,transparent,black 2%,black 98%,transparent)}
 .ticker-inner{display:inline-flex;animation:tickerScroll 70s linear infinite;white-space:nowrap}
@@ -238,8 +420,8 @@ body.auth-locked #appShell{display:none}
 .ticker-tag{font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;text-transform:uppercase;letter-spacing:.5px}
 @keyframes tickerScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 
-/* ── Timeline / Duration Engine ── */
-.timeline-engine{background:rgba(59,130,246,.04);border:1px solid rgba(59,130,246,.2);border-radius:12px;padding:16px 20px;margin-bottom:20px}
+/* ── Timeline / Duration Engine (now in modal) ── */
+.timeline-engine{background:transparent;border:none;border-radius:0;padding:0;margin-bottom:0}
 .tl-row{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px}
 .tl-group{display:flex;flex-direction:column;gap:4px;min-width:160px}
 .tl-label{font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:1px}
@@ -321,12 +503,14 @@ input[type=range].dur-slider{flex:1;accent-color:var(--accent)}
 <div id="appShell">
 
 <div class="header">
+  <button class="sidebar-toggle" id="sidebarToggle" title="Toggle sidebar" type="button">☰</button>
   <div class="header-logo">Enterprise Dashboard</div>
   <div class="header-sep"></div>
   <div class="header-title">Procurement World Simulator</div>
   <div class="header-sub">Any-event · Full supply + demand trickle simulation · MiroFish engine</div>
   <div class="live-badge"><div class="live-dot"></div>LIVE</div>
   <div id="backendStatus" style="display:none;align-items:center;gap:6px;font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid;margin-left:8px"></div>
+  <button class="theme-toggle" id="themeToggle" title="Toggle light/dark mode" type="button">☀</button>
   <div id="headerUser" class="header-user"></div>
   <button id="logoutBtn" class="header-logout" type="button">Log Out</button>
 </div>
@@ -336,6 +520,18 @@ input[type=range].dur-slider{flex:1;accent-color:var(--accent)}
   <div class="ticker-scroll"><div class="ticker-inner" id="tickerInner"></div></div>
 </div>
 
+<!-- Sidebar Navigation -->
+<nav class="sidebar" id="appSidebar">
+  <button class="sidebar-item active" onclick="switchTab(1)"><span class="sidebar-num">1</span><span class="sidebar-label">Demand Intelligence</span></button>
+  <button class="sidebar-item" onclick="switchTab(2)"><span class="sidebar-num">2</span><span class="sidebar-label">World Event Simulator</span></button>
+  <button class="sidebar-item" onclick="switchTab(3)"><span class="sidebar-num">3</span><span class="sidebar-label">Trickle Effect Engine</span></button>
+  <button class="sidebar-item" onclick="switchTab(4)"><span class="sidebar-num">4</span><span class="sidebar-label">Karpathy Optimization</span></button>
+  <button class="sidebar-item" onclick="switchTab(5)"><span class="sidebar-num">5</span><span class="sidebar-label">Negotiation Intelligence</span></button>
+  <button class="sidebar-item" onclick="switchTab(6)"><span class="sidebar-num">6</span><span class="sidebar-label">Autonomous Learning</span></button>
+</nav>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- Old tab-nav kept for JS compat but hidden via CSS -->
 <div class="tab-nav">
   <button class="tab-btn active" onclick="switchTab(1)"><div class="tab-num">1</div>Demand Intelligence</button>
   <button class="tab-btn" onclick="switchTab(2)"><div class="tab-num">2</div>World Event Simulator</button>
@@ -345,72 +541,115 @@ input[type=range].dur-slider{flex:1;accent-color:var(--accent)}
   <button class="tab-btn" onclick="switchTab(6)"><div class="tab-num">6</div>Autonomous Learning</button>
 </div>
 
+<!-- Filter Modal for Event Timeline -->
+<div class="filter-modal-overlay" id="filterModal">
+  <div class="filter-modal">
+    <div class="filter-modal-head">
+      <div class="filter-modal-title">Event Timeline &amp; Configuration</div>
+      <button class="filter-modal-close" id="filterModalClose" type="button">✕</button>
+    </div>
+    <div id="filterModalBody"></div>
+  </div>
+</div>
+
+<!-- Insights Modal -->
+<div class="insights-modal-overlay" id="insightsOverlay" onclick="if(event.target===this)closeInsightsModal()">
+  <div class="insights-modal" role="dialog" aria-modal="true" aria-labelledby="insightsTitle">
+    <div class="insights-modal-head">
+      <div class="insights-modal-title" id="insightsTitle"></div>
+      <button class="filter-modal-close" onclick="closeInsightsModal()" type="button" aria-label="Close insights">✕</button>
+    </div>
+    <div class="insights-modal-body" id="insightsBody"></div>
+  </div>
+</div>
+
 <div class="main">
 
 <!-- MODULE 1: DEMAND INTELLIGENCE -->
 <div id="m1" class="module active">
   <div class="section-header">
-    <div class="section-title">Demand Intelligence</div>
-    <div class="section-desc">90-day rolling forecast drives procurement positions. Bulk orders placed against forecast, not individual customer orders.</div>
+    <div><div class="section-title">Demand Intelligence</div>
+    <div class="section-desc">90-day rolling forecast drives procurement positions.</div></div>
+    <button class="insights-pill" id="insightsPill1" onclick="openInsightsModal(1)" aria-label="View Demand Intelligence insights"><span class="insights-pill-icon">◉</span> Key Insights</button>
+  </div>
+  <div class="module-scroll">
+
+  <!-- KPI Summary Cards — compact with info tooltips -->
+  <div class="g3 mb12">
+    <div class="card" style="border-top:2px solid #3b82f6;padding:var(--sp-12)">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-4)">
+        <div class="card-title" style="margin-bottom:0"><span class="cdot" style="background:#3b82f6"></span>Forecast Demand (90D)</div>
+        <span class="info-tip">i<span class="tip-content">Source: demand planning system. Updated weekly. This is what procurement is buying toward — not an individual order.</span></span>
+      </div>
+      <div style="font-size:var(--fs-3xl);font-weight:var(--fw-extrabold);font-family:var(--font-display)">201,700</div>
+      <div style="font-size:var(--fs-sm);color:var(--text2)">units · all product lines</div>
+    </div>
+    <div class="card" style="border-top:2px solid #f59e0b;padding:var(--sp-12)">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-4)">
+        <div class="card-title" style="margin-bottom:0"><span class="cdot" style="background:#f59e0b"></span>Coverage Ratio</div>
+        <span class="info-tip">i<span class="tip-content">Below 4 wk = red · 4–8 wk = amber · Above 8 wk = green. 3 commodities currently in red.</span></span>
+      </div>
+      <div style="font-size:var(--fs-3xl);font-weight:var(--fw-extrabold);font-family:var(--font-display)">6.8 <span style="font-size:var(--fs-lg);color:var(--text2)">wk avg</span></div>
+      <div style="font-size:var(--fs-sm);color:var(--text2)">across all open POs</div>
+    </div>
+    <div class="card" style="border-top:2px solid #f97316;padding:var(--sp-12)">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-4)">
+        <div class="card-title" style="margin-bottom:0"><span class="cdot" style="background:#f97316"></span>Commodity Exposure</div>
+        <span class="info-tip">i<span class="tip-content">Helium · Tungsten · Cobalt · Rare Earths · Silicon · Copper — each mapped to components below. A shortage in any one cascades.</span></span>
+      </div>
+      <div style="font-size:var(--fs-3xl);font-weight:var(--fw-extrabold);font-family:var(--font-display)">6 <span style="font-size:var(--fs-lg);color:var(--text2)">critical</span></div>
+      <div style="font-size:var(--fs-sm);color:var(--text2)">raw materials in critical BOM path</div>
+    </div>
   </div>
 
-  <!-- KPI Summary Cards -->
-  <div class="g3 mb24">
-    <div class="card" style="border-left:3px solid #3b82f6">
-      <div class="card-title"><span class="cdot" style="background:#3b82f6"></span>Forecast Demand (90D)</div>
-      <div style="font-size:32px;font-weight:700;margin-bottom:4px">201,700</div>
-      <div style="font-size:12px;color:var(--text2);margin-bottom:10px">units · all product lines combined</div>
-      <div style="font-size:11px;color:var(--text2);border-top:1px solid var(--border);padding-top:10px;line-height:1.6">Source: demand planning system. Updated weekly. This is what procurement is buying toward — not an individual order.</div>
+  <!-- Bento: Forecast + Positions side-by-side (matched height) -->
+  <div class="bento-60-40 mb8">
+    <!-- Panel A: 90-Day Rolling Forecast -->
+    <div class="card m1-bento-panel">
+      <div class="m1-bento-panel__head">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div class="card-title" style="margin-bottom:0"><span class="cdot" style="background:#3b82f6"></span>90-Day Rolling Forecast</div>
+          <button class="disclosure-toggle" id="forecastToggle" onclick="toggleForecast()"><span class="arrow">▼</span> Details</button>
+        </div>
+        <div class="legend" style="margin-top:var(--sp-8);margin-bottom:var(--sp-8)">
+          <span class="legend-item"><span class="lsq" style="background:rgba(34,197,94,.4)"></span>8+ wk</span>
+          <span class="legend-item"><span class="lsq" style="background:rgba(245,158,11,.4)"></span>4–8 wk</span>
+          <span class="legend-item"><span class="lsq" style="background:rgba(239,68,68,.4)"></span>&lt;4 wk</span>
+        </div>
+      </div>
+      <div class="m1-bento-panel__body fc-table-scroll">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Product Line</th><th>NA</th><th>EMEA</th><th>APAC</th><th>ME</th><th>Total</th>
+            </tr>
+          </thead>
+          <tbody id="forecastBody"></tbody>
+        </table>
+      </div>
     </div>
-    <div class="card" style="border-left:3px solid #f59e0b">
-      <div class="card-title"><span class="cdot" style="background:#f59e0b"></span>Coverage Ratio</div>
-      <div style="font-size:32px;font-weight:700;margin-bottom:4px">6.8 <span style="font-size:16px;color:var(--text2)">weeks avg</span></div>
-      <div style="font-size:12px;color:var(--text2);margin-bottom:10px">across all open commodity POs</div>
-      <div style="font-size:11px;color:var(--text2);border-top:1px solid var(--border);padding-top:10px;line-height:1.6">Below 4 wk = <span style="color:#ef4444;font-weight:700">red</span> · 4–8 wk = <span style="color:#f59e0b;font-weight:700">amber</span> · Above 8 wk = <span style="color:#22c55e;font-weight:700">green</span>. 3 commodities currently in red.</div>
-    </div>
-    <div class="card" style="border-left:3px solid #f97316">
-      <div class="card-title"><span class="cdot" style="background:#f97316"></span>Commodity Exposure</div>
-      <div style="font-size:32px;font-weight:700;margin-bottom:4px">6 <span style="font-size:16px;color:var(--text2)">critical raw</span></div>
-      <div style="font-size:12px;color:var(--text2);margin-bottom:10px">commodities in the critical BOM path</div>
-      <div style="font-size:11px;color:var(--text2);border-top:1px solid var(--border);padding-top:10px;line-height:1.6">Helium · Tungsten · Cobalt · Rare Earths · Silicon · Copper — each mapped to components below. A shortage in any one cascades.</div>
+
+    <!-- Panel B: Bulk Procurement Positions -->
+    <div class="card m1-bento-panel">
+      <div class="card-title"><span class="cdot" style="background:#f4b428"></span>Procurement Positions</div>
+      <div class="m1-bento-panel__body">
+        <div class="pos-grid" id="positionsGrid"></div>
+      </div>
     </div>
   </div>
 
-  <!-- Panel A: 90-Day Rolling Forecast -->
-  <div class="card mb24">
-    <div class="card-title"><span class="cdot" style="background:#3b82f6"></span>Panel A — 90-Day Rolling Forecast</div>
-    <div class="legend">
-      <span class="legend-item"><span class="lsq" style="background:rgba(34,197,94,.4)"></span>8+ wk coverage</span>
-      <span class="legend-item"><span class="lsq" style="background:rgba(245,158,11,.4)"></span>4–8 wk coverage</span>
-      <span class="legend-item"><span class="lsq" style="background:rgba(239,68,68,.4)"></span>&lt;4 wk — reorder now</span>
-    </div>
-    <table class="fc-table">
-      <thead>
-        <tr>
-          <th>Product Line</th>
-          <th>North America</th>
-          <th>EMEA</th>
-          <th>APAC</th>
-          <th>Middle East</th>
-          <th>Total 90-Day</th>
-        </tr>
-      </thead>
-      <tbody id="forecastBody"></tbody>
-    </table>
-  </div>
-
-  <!-- Panel B: Bulk Procurement Positions -->
-  <div class="card mb24">
-    <div class="card-title"><span class="cdot" style="background:#f4b428"></span>Panel B — Bulk Procurement Positions (Open POs)</div>
-    <div class="pos-grid" id="positionsGrid"></div>
-  </div>
-
-  <!-- Panel C: Commodity BOM Map -->
+  <!-- Panel C: Commodity BOM Map — collapsed by default -->
   <div class="card">
-    <div class="card-title"><span class="cdot" style="background:#f97316"></span>Panel C — Commodity → Component → Product Dependency Map</div>
-    <div id="bomTree"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div class="card-title" style="margin-bottom:0"><span class="cdot" style="background:#f97316"></span>Commodity → Component → Product Map</div>
+      <button class="disclosure-toggle" id="bomTreeToggle" onclick="toggleBomTree()"><span class="arrow">▼</span> Show Map</button>
+    </div>
+    <div class="disclosure collapsed" id="bomTreeBody" style="max-height:300px">
+      <div id="bomTree"></div>
+    </div>
   </div>
 
+  </div><!-- /module-scroll -->
   <div class="cta-bar">
     <button class="btn-ghost" onclick="switchTab(2)">Simulate a disruption event →</button>
   </div>
@@ -419,12 +658,17 @@ input[type=range].dur-slider{flex:1;accent-color:var(--accent)}
 <!-- MODULE 2: WORLD EVENT SIMULATOR -->
 <div id="m2" class="module">
   <div class="section-header">
-    <div class="section-title">World Event Simulator</div>
-    <div class="section-desc">Describe any geopolitical, natural, or economic event in plain language. MiroFish builds a knowledge graph, spawns autonomous agents, and simulates emergent supply + demand effects.</div>
+    <div><div class="section-title">World Event Simulator</div>
+    <div class="section-desc">Describe any event in plain language. MiroFish simulates emergent supply + demand effects.</div></div>
+    <div style="display:flex;align-items:center;gap:var(--sp-8);flex-wrap:wrap">
+      <button class="insights-pill" id="insightsPill2" onclick="openInsightsModal(2)" aria-label="View World Event Simulator insights"><span class="insights-pill-icon">◉</span> Key Insights</button>
+      <button class="filter-pill" id="filterPillBtn" onclick="openFilterModal()">⚙ <span id="filterPillText">Sustained · 60d · Apr–Jun 2025</span></button>
+    </div>
   </div>
+  <div class="module-scroll">
 
-  <!-- Event Timeline & Duration Engine -->
-  <div class="timeline-engine">
+  <!-- Timeline Engine — moved into modal, hidden here for JS compat -->
+  <div class="timeline-engine" id="timelineEngine" style="display:none">
     <div class="card-title" style="margin-bottom:12px"><span class="cdot" style="background:#3b82f6"></span>Event Timeline &amp; Duration Model <span class="mult-badge" id="multBadge">Phase multiplier: 1.0×</span></div>
     <div class="tl-row">
       <div class="tl-group">
@@ -468,88 +712,65 @@ input[type=range].dur-slider{flex:1;accent-color:var(--accent)}
   </div>
 
   <div class="sim-layout">
-    <div>
-      <div class="card-title"><span class="cdot" style="background:#f4b428"></span>Describe Any Disruption Event</div>
-      <textarea class="event-textarea" id="eventText" placeholder="Describe a geopolitical, natural, economic, or supply chain event in plain language.
+    <div class="sim-input-col">
+      <div class="card" style="padding:var(--sp-12)">
+        <div class="card-title"><span class="cdot" style="background:#f4b428"></span>Describe Any Disruption Event</div>
+        <textarea class="event-textarea" id="eventText" placeholder="Describe a geopolitical, natural, economic, or supply chain event...&#10;&#10;Examples:&#10;• India-Pakistan conflict · TSMC earthquake&#10;• US sanctions on chipmakers · Hormuz closure"></textarea>
+        <button class="sim-btn" id="simBtn" onclick="startSimulation()">⚡ Simulate This Event</button>
 
-Examples:
-• India-Pakistan conflict escalating to conventional warfare
-• Major earthquake near TSMC fabs in Hsinchu
-• US sanctions on Chinese chipmakers
-• Global helium shortage from Siberian plant closure
-• Strait of Hormuz closure by Iran"></textarea>
-      <button class="sim-btn" id="simBtn" onclick="startSimulation()">⚡ Simulate This Event</button>
+        <!-- Sim Status -->
+        <div class="sim-status idle" id="simStatus">
+          <div class="sim-status-icon" id="simStatusIcon">◉</div>
+          <div class="sim-status-text">
+            <div class="sim-status-line1" id="simStatusLine1">Ready to simulate</div>
+            <div class="sim-status-line2" id="simStatusLine2">Enter an event and press simulate</div>
+          </div>
+          <span class="sim-status-badge" id="simStatusBadge" style="display:none"></span>
+        </div>
+      </div>
 
+      <!-- Hidden pipeline kept for JS compat -->
       <div class="pipeline" id="pipeline">
-        <div class="step" id="step1">
-          <div class="step-n">1</div>
-          <div>
-            <div class="step-title">GraphRAG Extraction</div>
-            <div class="step-sub">Parse event → extract entities → build knowledge graph</div>
-            <div class="step-prog" id="prog1"></div>
-          </div>
-        </div>
-        <div class="step" id="step2">
-          <div class="step-n">2</div>
-          <div>
-            <div class="step-title">Agent Persona Generation</div>
-            <div class="step-sub">Spawn supplier, logistics, commodity, demand agents</div>
-            <div class="step-prog" id="prog2"></div>
-          </div>
-        </div>
-        <div class="step" id="step3">
-          <div class="step-n">3</div>
-          <div>
-            <div class="step-title">World Simulation</div>
-            <div class="step-sub">80-hour agent interaction simulation</div>
-            <div class="step-prog" id="prog3">
-              <span class="hour-counter" id="hourCounter" style="display:none"><span class="hour-num" id="hourNum">0</span> of 80 sim-hours</span>
-            </div>
-          </div>
-        </div>
-        <div class="step" id="step4">
-          <div class="step-n">4</div>
-          <div>
-            <div class="step-title">Impact Pack Generation</div>
-            <div class="step-sub">Structured supply + demand signals + trickle chains</div>
-            <div class="step-prog" id="prog4"></div>
-          </div>
-        </div>
+        <div class="step" id="step1"><div class="step-n">1</div><div><div class="step-title">GraphRAG Extraction</div><div class="step-sub">Parse event → extract entities → build knowledge graph</div><div class="step-prog" id="prog1"></div></div></div>
+        <div class="step" id="step2"><div class="step-n">2</div><div><div class="step-title">Agent Persona Generation</div><div class="step-sub">Spawn supplier, logistics, commodity, demand agents</div><div class="step-prog" id="prog2"></div></div></div>
+        <div class="step" id="step3"><div class="step-n">3</div><div><div class="step-title">World Simulation</div><div class="step-sub">80-hour agent interaction simulation</div><div class="step-prog" id="prog3"><span class="hour-counter" id="hourCounter" style="display:none"><span class="hour-num" id="hourNum">0</span> of 80 sim-hours</span></div></div></div>
+        <div class="step" id="step4"><div class="step-n">4</div><div><div class="step-title">Impact Pack Generation</div><div class="step-sub">Structured supply + demand signals + trickle chains</div><div class="step-prog" id="prog4"></div></div></div>
+      </div>
+
+      <!-- Agent personas -->
+      <div class="card" id="agentsSection" style="display:none;padding:var(--sp-10)">
+        <div class="card-title" style="margin-bottom:var(--sp-6)"><span class="cdot" style="background:#a855f7"></span>Agent Personas <span style="font-size:var(--fs-xs);color:var(--text3);text-transform:none;letter-spacing:0;font-weight:var(--fw-normal);margin-left:var(--sp-4)">hover for details</span></div>
+        <div class="agent-grid" id="agentGrid"></div>
       </div>
     </div>
 
-    <div class="card" style="display:flex;flex-direction:column;min-height:560px">
+    <div class="card sim-graph-col" style="display:flex;flex-direction:column;min-height:360px">
       <div class="card-title"><span class="cdot" style="background:#f97316"></span>Knowledge Graph — Entity Extraction</div>
       <div class="graph-toolbar">
         <button class="graph-tool-btn primary" id="kgPlayBtn">Play</button>
         <button class="graph-tool-btn" id="kgPauseBtn">Pause</button>
         <button class="graph-tool-btn" id="kgStepBtn">Step</button>
         <button class="graph-tool-btn" id="kgResetBtn">Reset</button>
-        <span class="graph-tool-note">Edge labels show on hover/focus to reduce clutter</span>
+        <span class="graph-tool-note">Edge labels show on hover</span>
       </div>
       <div id="knowledgeGraph" style="flex:1"></div>
     </div>
   </div>
 
-  <!-- Agent personas -->
-  <div class="card mb24" id="agentsSection" style="display:none">
-    <div class="card-title"><span class="cdot" style="background:#a855f7"></span>Spawned Agent Personas</div>
-    <div class="agent-grid" id="agentGrid"></div>
-  </div>
-
   <!-- Simulation feed -->
-  <div class="g2 mb24" id="feedSection" style="display:none">
+  <div class="g2 mb12" id="feedSection" style="display:none">
     <div class="card">
-      <div class="card-title"><span class="cdot" style="background:#22c55e"></span>Live Agent Interaction Feed</div>
+      <div class="card-title"><span class="cdot" style="background:#22c55e"></span>Live Agent Feed</div>
       <div class="sim-feed" id="simFeed"></div>
     </div>
     <div class="card">
-      <div class="card-title"><span class="cdot" style="background:#3b82f6"></span>Impact Pack — Simulation Output</div>
+      <div class="card-title"><span class="cdot" style="background:#3b82f6"></span>Impact Pack</div>
       <div id="impactPack"></div>
       <div id="impactPackAI" style="display:none"></div>
     </div>
   </div>
 
+  </div><!-- /module-scroll -->
   <div class="cta-bar">
     <button class="btn-ghost" onclick="switchTab(1)">← Demand Intelligence</button>
     <button class="btn-primary" id="trickleBtn" style="display:none" onclick="switchTab(3)">View Trickle Effects →</button>
@@ -559,11 +780,13 @@ Examples:
 <!-- MODULE 3: TRICKLE EFFECT ENGINE -->
 <div id="m3" class="module">
   <div class="section-header">
-    <div class="section-title">Trickle Effect Engine</div>
-    <div class="section-desc">Multi-hop causal chain — every downstream supply cost and upstream demand contraction traced from the root event.</div>
+    <div><div class="section-title">Trickle Effect Engine</div>
+    <div class="section-desc">Multi-hop causal chain — every downstream supply cost and demand contraction traced from the root event.</div></div>
+    <button class="insights-pill" id="insightsPill3" onclick="openInsightsModal(3)" aria-label="View Trickle Effect Engine insights"><span class="insights-pill-icon">◉</span> Key Insights</button>
   </div>
+  <div class="module-scroll">
 
-  <div class="g2 mb24">
+  <div class="bento-55-45 mb12">
     <div class="card">
       <div class="card-title"><span class="cdot" style="background:#ef4444"></span>Trickle Web — Force Graph</div>
       <div class="graph-toolbar">
@@ -577,7 +800,7 @@ Examples:
     </div>
     <div class="card">
       <div class="card-title"><span class="cdot" style="background:#f4b428"></span>BOM Impact Table</div>
-      <div style="overflow-x:auto">
+      <div class="bom-table-wrap" style="overflow-x:auto">
         <table class="bom-tbl" id="bomImpactTable">
           <thead>
             <tr>
@@ -595,84 +818,93 @@ Examples:
     </div>
   </div>
 
-  <div class="g2 mb24">
-    <div class="card">
-      <div class="card-title"><span class="cdot" style="background:#f97316"></span>Demand Adjustment — Revised vs Original Forecast</div>
-      <div id="demandAdj"></div>
-      <div style="margin-top:14px;padding:12px;background:rgba(249,115,22,.06);border:1px solid rgba(249,115,22,.2);border-radius:8px">
-        <div style="font-size:11px;font-weight:700;color:#f97316;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">Energy Sector Demand Trickle</div>
-        <div style="font-size:12px;color:var(--text2);line-height:1.8">
-          Oil producers' capex freeze → <strong style="color:var(--text)">Energy sector IT spend −25%</strong><br>
-          Data-centre build-out halted → <strong style="color:var(--text)">Server/GPU demand −12%</strong> (energy vertical)<br>
-          Gulf corporate activity slows → <strong style="color:var(--text)">Dell PowerEdge EMEA orders −15%</strong>
-        </div>
-      </div>
+  <!-- Demand & Supply Detail — collapsed by default -->
+  <div class="card mb8">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div class="card-title" style="margin-bottom:0"><span class="cdot" style="background:#f97316"></span>Demand and Supply Detail</div>
+      <button class="disclosure-toggle" id="m3DetailToggle" onclick="toggleM3Detail()"><span class="arrow">▼</span> Show Detail</button>
     </div>
-    <div>
-      <div class="alert-card mb16">
-        <div class="alert-title">⚠ Over-Procurement Alert</div>
-        <div class="alert-body">Current Samsung DDR5 EMEA open PO covers <strong>2,400,000 units</strong> against revised EMEA demand of <strong>31,160 units</strong>. Demand fell 18% — existing PO exceeds revised Q3 EMEA window by <strong>88,000 units</strong>.</div>
-        <div class="alert-rec">→ Recommend: renegotiate Q3 delivery schedule with Samsung. Defer 88K units to Q4 or redirect to APAC inventory.</div>
-      </div>
-      <div class="card mb16">
-        <div class="card-title"><span class="cdot" style="background:#22c55e"></span>Trickle Chain Index</div>
-        <div id="chainIndex"></div>
-      </div>
-      <div class="card" style="border-color:rgba(244,180,40,.3);background:rgba(244,180,40,.04)">
-        <div class="card-title"><span class="cdot" style="background:#f4b428"></span>Procurement Ceiling — Recalculated</div>
-        <div style="font-size:11px;color:var(--text2);margin-bottom:12px">Adjusted supply cost × adjusted demand quantity = revised total exposure. This feeds Module 5 bulk negotiation volumes.</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <div style="padding:10px;background:rgba(255,255,255,.03);border-radius:6px">
-            <div style="font-size:10px;color:var(--text2);margin-bottom:3px;text-transform:uppercase;letter-spacing:1px">Baseline Q3 Budget</div>
-            <div style="font-size:20px;font-weight:700;color:var(--text2)">$54.7M</div>
-          </div>
-          <div style="padding:10px;background:rgba(244,180,40,.08);border-radius:6px;border:1px solid rgba(244,180,40,.2)">
-            <div style="font-size:10px;color:var(--accent);margin-bottom:3px;text-transform:uppercase;letter-spacing:1px">Revised Ceiling</div>
-            <div style="font-size:20px;font-weight:700;color:var(--accent)">$48.2M</div>
+    <div class="disclosure collapsed" id="m3DetailBody" style="max-height:2000px">
+      <div class="g2 mb8" style="margin-top:var(--sp-10)">
+        <div class="card">
+          <div class="card-title"><span class="cdot" style="background:#f97316"></span>Demand Adjustment</div>
+          <div id="demandAdj"></div>
+          <div style="margin-top:14px;padding:12px;background:rgba(249,115,22,.06);border:1px solid rgba(249,115,22,.2);border-radius:8px">
+            <div style="font-size:11px;font-weight:700;color:#f97316;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">Energy Sector Demand Trickle</div>
+            <div style="font-size:12px;color:var(--text2);line-height:1.8">
+              Oil producers' capex freeze → <strong style="color:var(--text)">Energy sector IT spend −25%</strong><br>
+              Data-centre build-out halted → <strong style="color:var(--text)">Server/GPU demand −12%</strong> (energy vertical)<br>
+              Gulf corporate activity slows → <strong style="color:var(--text)">Dell PowerEdge EMEA orders −15%</strong>
+            </div>
           </div>
         </div>
-        <div style="font-size:11px;color:var(--text2);margin-top:10px">−$6.5M headroom. Samsung renegotiation target adjusted downward. Module 5 negotiation volumes updated.</div>
+        <div>
+          <div class="alert-card mb12">
+            <div class="alert-title">⚠ Over-Procurement Alert</div>
+            <div class="alert-body">Current Samsung DDR5 EMEA open PO covers <strong>2,400,000 units</strong> against revised EMEA demand of <strong>31,160 units</strong>. Demand fell 18% — existing PO exceeds revised Q3 EMEA window by <strong>88,000 units</strong>.</div>
+            <div class="alert-rec">→ Recommend: renegotiate Q3 delivery schedule with Samsung. Defer 88K units to Q4 or redirect to APAC inventory.</div>
+          </div>
+          <div class="card mb12">
+            <div class="card-title"><span class="cdot" style="background:#22c55e"></span>Trickle Chain Index</div>
+            <div id="chainIndex"></div>
+          </div>
+          <div class="card" style="border-color:rgba(244,180,40,.3);background:rgba(244,180,40,.04)">
+            <div class="card-title"><span class="cdot" style="background:#f4b428"></span>Procurement Ceiling — Recalculated</div>
+            <div style="font-size:11px;color:var(--text2);margin-bottom:12px">Adjusted supply cost × adjusted demand quantity = revised total exposure. This feeds Module 5 bulk negotiation volumes.</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div style="padding:10px;background:rgba(255,255,255,.03);border-radius:6px">
+                <div style="font-size:10px;color:var(--text2);margin-bottom:3px;text-transform:uppercase;letter-spacing:1px">Baseline Q3 Budget</div>
+                <div style="font-size:20px;font-weight:700;color:var(--text2)">$54.7M</div>
+              </div>
+              <div style="padding:10px;background:rgba(244,180,40,.08);border-radius:6px;border:1px solid rgba(244,180,40,.2)">
+                <div style="font-size:10px;color:var(--accent);margin-bottom:3px;text-transform:uppercase;letter-spacing:1px">Revised Ceiling</div>
+                <div style="font-size:20px;font-weight:700;color:var(--accent)">$48.2M</div>
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--text2);margin-top:10px">−$6.5M headroom. Samsung renegotiation target adjusted downward. Module 5 negotiation volumes updated.</div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- Node-click reasoning tooltip -->
-  <div id="nodeReasoningPanel" style="display:none" class="card mb16">
+  <div id="nodeReasoningPanel" style="display:none" class="card mb8">
     <div class="card-title"><span class="cdot" style="background:#3b82f6"></span>Causal Reasoning — <span id="nodeReasoningTitle" style="color:var(--text)">Click any node in the trickle web</span></div>
     <div id="nodeReasoningBody" style="font-size:13px;color:var(--text2);line-height:1.7"></div>
   </div>
 
-  <!-- Economic Cascade Engine -->
-  <div class="card mb24" id="ecoCascadeSection">
-    <div class="card-title"><span class="cdot" style="background:#06b6d4"></span>Economic Cascade Engine — Industry → GDP → Employment → Demand</div>
-    <div style="font-size:11px;color:var(--text2);margin-bottom:16px">The demand adjustments above are not hardcoded — they are the <strong style="color:var(--text)">end-output</strong> of this full economic cascade. Each percentage traces from the root event through industry disruption, national GDP shock, employment impact, and consumer/corporate spending decline.</div>
-
-    <!-- Layer 1: Industry Disruption Cards -->
-    <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Layer 1 — Industry Disruption</div>
-    <div class="industry-grid" id="industryCards"></div>
-
-    <!-- Layers 2/3/4: GDP + Employment + Spending -->
-    <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Layers 2–4 — GDP Shock · Employment at Risk · Spending Impact</div>
-    <div class="eco-three">
-      <div class="card" style="padding:14px">
-        <div style="font-size:11px;font-weight:700;color:#06b6d4;margin-bottom:10px">Country GDP Impact</div>
-        <table class="gdp-tbl" id="gdpTable"></table>
-      </div>
-      <div class="card" style="padding:14px">
-        <div style="font-size:11px;font-weight:700;color:#6366f1;margin-bottom:10px">Employment at Risk</div>
-        <div id="employmentPanel"></div>
-      </div>
-      <div class="card" style="padding:14px">
-        <div style="font-size:11px;font-weight:700;color:#ec4899;margin-bottom:10px">Spending Impact → Demand Revision</div>
-        <div id="spendingPanel"></div>
-      </div>
+  <!-- Economic Cascade Engine — collapsed by default -->
+  <div class="card mb8" id="ecoCascadeSection">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div class="card-title" style="margin-bottom:0"><span class="cdot" style="background:#06b6d4"></span>Economic Cascade Engine</div>
+      <button class="disclosure-toggle" id="ecoCascadeToggle" onclick="toggleEcoCascade()"><span class="arrow">▼</span> Show Cascade</button>
     </div>
-
-    <!-- Econometric Model Basis -->
-    <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Econometric Model Methodology</div>
-    <div id="econoModelPanel"></div>
+    <div class="disclosure collapsed" id="ecoCascadeBody" style="max-height:2000px">
+      <div style="font-size:var(--fs-sm);color:var(--text2);margin:var(--sp-12) 0">Demand adjustments are the end-output of this full economic cascade: industry disruption → GDP shock → employment → spending decline.</div>
+      <div style="font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:var(--sp-8)">Layer 1 — Industry Disruption</div>
+      <div class="industry-grid" id="industryCards"></div>
+      <div style="font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:var(--sp-8)">Layers 2–4 — GDP · Employment · Spending</div>
+      <div class="eco-three">
+        <div class="card" style="padding:var(--sp-12)">
+          <div style="font-size:var(--fs-sm);font-weight:var(--fw-bold);color:#06b6d4;margin-bottom:var(--sp-8)">Country GDP Impact</div>
+          <table class="gdp-tbl" id="gdpTable"></table>
+        </div>
+        <div class="card" style="padding:var(--sp-12)">
+          <div style="font-size:var(--fs-sm);font-weight:var(--fw-bold);color:#6366f1;margin-bottom:var(--sp-8)">Employment at Risk</div>
+          <div id="employmentPanel"></div>
+        </div>
+        <div class="card" style="padding:var(--sp-12)">
+          <div style="font-size:var(--fs-sm);font-weight:var(--fw-bold);color:#ec4899;margin-bottom:var(--sp-8)">Spending Impact</div>
+          <div id="spendingPanel"></div>
+        </div>
+      </div>
+      <div style="font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:var(--sp-8)">Econometric Model Methodology</div>
+      <div id="econoModelPanel"></div>
+    </div>
   </div>
 
+  </div><!-- /module-scroll -->
   <div class="cta-bar">
     <button class="btn-ghost" onclick="switchTab(2)">← Simulator</button>
     <button class="btn-primary" onclick="switchTab(4)">Optimize Strategy →</button>
@@ -682,56 +914,70 @@ Examples:
 <!-- MODULE 4: KARPATHY OPTIMIZATION LOOP -->
 <div id="m4" class="module">
   <div class="section-header">
-    <div class="section-title">Karpathy Self-Optimization Loop</div>
-    <div class="section-desc">Iterative proposal → score → refine. System searches thousands of sourcing strategies and converges on the optimal split-fulfilment portfolio against demand-adjusted forecast.</div>
+    <div><div class="section-title">Karpathy Self-Optimization Loop</div>
+    <div class="section-desc">Iterative proposal → score → refine against demand-adjusted forecast.</div></div>
+    <button class="insights-pill" id="insightsPill4" onclick="openInsightsModal(4)" aria-label="View Karpathy Optimization insights"><span class="insights-pill-icon">◉</span> Key Insights</button>
+  </div>
+  <div class="module-scroll">
+
+  <!-- Scoring dimensions — compact strip -->
+  <div class="g4 mb12">
+    <div class="card" style="border-top:2px solid #22c55e;padding:var(--sp-10) var(--sp-12)">
+      <div style="font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:var(--sp-3)">Margin</div>
+      <div id="m4MarginVal" style="font-size:var(--fs-2xl);font-weight:var(--fw-extrabold);color:#22c55e;font-family:var(--font-display)">24.3%</div>
+      <div id="m4MarginMeta" style="font-size:var(--fs-xs);color:var(--text3);margin-top:var(--sp-2)">vs 18.1% baseline</div>
+    </div>
+    <div class="card" style="border-top:2px solid #3b82f6;padding:var(--sp-10) var(--sp-12)">
+      <div style="font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:var(--sp-3)">Coverage</div>
+      <div id="m4CoverageVal" style="font-size:var(--fs-2xl);font-weight:var(--fw-extrabold);color:#3b82f6;font-family:var(--font-display)">94%</div>
+      <div id="m4CoverageMeta" style="font-size:var(--fs-xs);color:var(--text3);margin-top:var(--sp-2)">Threshold: 85%</div>
+    </div>
+    <div class="card" style="border-top:2px solid #f59e0b;padding:var(--sp-10) var(--sp-12)">
+      <div style="font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:var(--sp-3)">Route Risk</div>
+      <div id="m4RiskVal" style="font-size:var(--fs-2xl);font-weight:var(--fw-extrabold);color:#f59e0b;font-family:var(--font-display)">31/100</div>
+      <div id="m4RiskMeta" style="font-size:var(--fs-xs);color:var(--text3);margin-top:var(--sp-2)">Low-medium</div>
+    </div>
+    <div class="card" style="border-top:2px solid #a855f7;padding:var(--sp-10) var(--sp-12)">
+      <div style="font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:var(--sp-3)">Concentration</div>
+      <div id="m4ConcentrationVal" style="font-size:var(--fs-2xl);font-weight:var(--fw-extrabold);color:#a855f7;font-family:var(--font-display)">2.1x</div>
+      <div id="m4ConcentrationMeta" style="font-size:var(--fs-xs);color:var(--text3);margin-top:var(--sp-2)">Herfindahl index</div>
+    </div>
   </div>
 
-  <!-- Scoring dimensions -->
-  <div class="g4 mb24">
-    <div class="card" style="border-left:3px solid #22c55e">
-      <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:6px">Margin Protected</div>
-      <div id="m4MarginVal" style="font-size:26px;font-weight:700;color:#22c55e">24.3%</div>
-      <div id="m4MarginMeta" style="font-size:11px;color:var(--text2);margin-top:4px">vs 18.1% baseline. +6.2pp above threshold.</div>
-    </div>
-    <div class="card" style="border-left:3px solid #3b82f6">
-      <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:6px">Demand Coverage</div>
-      <div id="m4CoverageVal" style="font-size:26px;font-weight:700;color:#3b82f6">94%</div>
-      <div id="m4CoverageMeta" style="font-size:11px;color:var(--text2);margin-top:4px">Against revised 90-day forecast. Threshold: 85%.</div>
-    </div>
-    <div class="card" style="border-left:3px solid #f59e0b">
-      <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:6px">Route Risk Score</div>
-      <div id="m4RiskVal" style="font-size:26px;font-weight:700;color:#f59e0b">31/100</div>
-      <div id="m4RiskMeta" style="font-size:11px;color:var(--text2);margin-top:4px">Low-medium. Cape reroute is stable. Suez avoided.</div>
-    </div>
-    <div class="card" style="border-left:3px solid #a855f7">
-      <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:6px">Commodity Concentration</div>
-      <div id="m4ConcentrationVal" style="font-size:26px;font-weight:700;color:#a855f7">2.1x</div>
-      <div id="m4ConcentrationMeta" style="font-size:11px;color:var(--text2);margin-top:4px">Herfindahl index. Helium hedge reduces single-source risk.</div>
-    </div>
-  </div>
-
-  <div class="card mb24">
-    <div class="card-title"><span class="cdot" style="background:#22c55e"></span>Convergence Chart — Optimization Score vs Iteration</div>
+  <div class="card mb12">
+    <div class="card-title"><span class="cdot" style="background:#22c55e"></span>Convergence — Score vs Iteration</div>
     <div id="convChart"></div>
-    <div style="font-size:12px;color:var(--text2);margin-top:8px;text-align:center">System ran <strong style="color:var(--text)">847 iterations</strong> · Converged at iteration <strong style="color:var(--accent)">831</strong> · Margin 24.3%, Coverage 94%</div>
+    <div style="font-size:var(--fs-sm);color:var(--text2);margin-top:var(--sp-6);text-align:center">System ran <strong style="color:var(--text)">847 iterations</strong> · Converged at <strong style="color:var(--accent)">831</strong> · Margin 24.3%, Coverage 94%</div>
   </div>
 
-  <div class="g2 mb24">
-    <div class="card">
-      <div class="card-title"><span class="cdot" style="background:#3b82f6"></span>Solution Space Explorer — All Strategies Evaluated</div>
-      <div id="solutionScatter"></div>
+  <div class="card mb8">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div class="card-title" style="margin-bottom:0"><span class="cdot" style="background:#3b82f6"></span>Solution Space and Sensitivity Analysis</div>
+      <button class="disclosure-toggle" id="m4ExplorerToggle" onclick="toggleM4Explorer()"><span class="arrow">▼</span> Show Charts</button>
     </div>
-    <div class="card">
-      <div class="card-title"><span class="cdot" style="background:#a855f7"></span>Sensitivity Surface — Margin Under Stress Scenarios</div>
-      <div id="sensitivityMap"></div>
+    <div class="disclosure collapsed" id="m4ExplorerBody" style="max-height:600px">
+      <div class="g2" style="margin-top:var(--sp-10)">
+        <div class="card">
+          <div class="card-title"><span class="cdot" style="background:#3b82f6"></span>Solution Space Explorer</div>
+          <div id="solutionScatter"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="cdot" style="background:#a855f7"></span>Sensitivity Surface</div>
+          <div id="sensitivityMap"></div>
+        </div>
+      </div>
     </div>
   </div>
 
   <div class="card">
-    <div class="card-title"><span class="cdot" style="background:#f4b428"></span>Top 5 Strategies</div>
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div class="card-title" style="margin-bottom:0"><span class="cdot" style="background:#f4b428"></span>Top Strategies</div>
+      <button class="disclosure-toggle" id="stratToggle" onclick="toggleStrategies()"><span class="arrow">▼</span> Show All 5</button>
+    </div>
     <div class="strat-grid" id="strategyGrid"></div>
   </div>
 
+  </div><!-- /module-scroll -->
   <div class="cta-bar">
     <button class="btn-ghost" onclick="switchTab(3)">← Trickle Effects</button>
     <button class="btn-primary" onclick="switchTab(5)">Negotiation Intelligence →</button>
@@ -741,79 +987,101 @@ Examples:
 <!-- MODULE 5: NEGOTIATION INTELLIGENCE -->
 <div id="m5" class="module">
   <div class="section-header">
-    <div class="section-title">Procurement Decision + Negotiation</div>
-    <div class="section-desc">Operating at bulk forecast scale — not a single order. The 90-day forecast from Module 1, adjusted by demand trickle from Module 3, is the actual procurement quantity. Samsung's floor price for 2.4M units is structurally different from its price for 1,200 units.</div>
+    <div><div class="section-title">Procurement Decision + Negotiation</div>
+    <div class="section-desc">Bulk forecast scale — Samsung's floor price for 2.4M units is structurally different from 1,200 units.</div></div>
+    <button class="insights-pill" id="insightsPill5" onclick="openInsightsModal(5)" aria-label="View Negotiation Intelligence insights"><span class="insights-pill-icon">◉</span> Key Insights</button>
   </div>
+  <div class="module-scroll">
 
   <!-- Split-fulfillment allocation map -->
-  <div class="card mb24">
-    <div class="card-title"><span class="cdot" style="background:#f4b428"></span>Split-Fulfillment Strategy — Portfolio Allocation Across Suppliers</div>
-    <div style="font-size:11px;color:var(--text2);margin-bottom:14px">Optimal strategy from Module 4 converged on a 3-vendor split covering the full 90-day demand-adjusted forecast. This is how procurement actually works — portfolio allocation, not single-vendor selection.</div>
-    <div class="g2">
+  <div class="card mb12">
+    <div class="card-title"><span class="cdot" style="background:#f4b428"></span>Split-Fulfillment — Portfolio Allocation</div>
+    <div class="bento-40-60">
       <div>
-        <div id="splitFulfillChart" style="width:100%;height:320px"></div>
+        <div class="card-title" style="font-size:var(--fs-2xs);margin-bottom:var(--sp-6)"><span class="cdot" style="background:#a855f7"></span>Vendor Distribution</div>
+        <div id="splitFulfillChart" style="width:100%;height:240px;min-height:200px"></div>
       </div>
       <div>
         <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)">Allocation Breakdown — Memory (DDR5)</div>
         <div id="splitTable"></div>
-        <div style="margin-top:16px;padding:12px;background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);border-radius:8px">
-          <div style="font-size:11px;font-weight:700;color:#22c55e;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Total Coverage</div>
-          <div id="m5TotalUnits" style="font-size:20px;font-weight:700">3,420,000 units</div>
-          <div id="m5TotalCoverageMeta" style="font-size:11px;color:var(--text2);margin-top:4px">Covers 94% of demand-adjusted 90-day forecast across all geographies. 6% buffer for spot procurement.</div>
+      </div>
+    </div>
+    <div style="margin-top:var(--sp-12);padding:var(--sp-10) var(--sp-12);background:rgba(34,197,94,.05);border:1px solid rgba(34,197,94,.15);border-radius:var(--radius-md);display:flex;align-items:center;gap:var(--sp-16);flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:var(--sp-8)">
+        <div style="width:8px;height:8px;border-radius:50%;background:#22c55e"></div>
+        <div style="font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:1px;text-transform:uppercase;color:#22c55e">Total Coverage</div>
+      </div>
+      <div id="m5TotalUnits" style="font-size:var(--fs-xl);font-weight:var(--fw-bold)">3,420,000 units</div>
+      <div id="m5TotalCoverageMeta" style="font-size:var(--fs-sm);color:var(--text2);flex:1;min-width:200px">Covers 94% of demand-adjusted 90-day forecast across all geographies. 6% buffer for spot procurement.</div>
+    </div>
+  </div>
+
+  <!-- Demand hedge indicator — compact with disclosure -->
+  <div class="alert-card mb8" style="background:rgba(245,158,11,.07);border-color:rgba(245,158,11,.25)">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div class="alert-title" style="color:#f59e0b;margin-bottom:0">⚡ Over-Procurement: 432K excess units (Samsung EMEA Q3)</div>
+      <button class="disclosure-toggle" id="hedgeToggle" onclick="toggleHedge()"><span class="arrow">▼</span> Details</button>
+    </div>
+    <div class="alert-rec" style="color:#f59e0b;margin-top:var(--sp-6)">→ Renegotiate Samsung Q3. Defer 432K units to Q4 or APAC. Cost avoidance: $2.1M.</div>
+    <div class="disclosure collapsed" id="hedgeBody" style="max-height:400px">
+      <div class="alert-body" style="margin-top:var(--sp-10)">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-10)">
+          <div style="padding:var(--sp-8);background:rgba(255,255,255,.04);border-radius:var(--radius-sm)">
+            <div style="font-size:var(--fs-xs);color:var(--text2);margin-bottom:var(--sp-2);text-transform:uppercase;letter-spacing:1px">Open PO</div>
+            <div style="font-size:var(--fs-xl);font-weight:var(--fw-bold)">2,400,000</div>
+            <div style="font-size:var(--fs-sm);color:var(--text2)">units committed</div>
+          </div>
+          <div style="padding:var(--sp-8);background:rgba(255,255,255,.04);border-radius:var(--radius-sm)">
+            <div style="font-size:var(--fs-xs);color:var(--text2);margin-bottom:var(--sp-2);text-transform:uppercase;letter-spacing:1px">Revised Demand</div>
+            <div style="font-size:var(--fs-xl);font-weight:var(--fw-bold);color:#f59e0b">1,968,000</div>
+            <div style="font-size:var(--fs-sm);color:var(--text2)">−18% adjusted</div>
+          </div>
+          <div style="padding:var(--sp-8);background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:var(--radius-sm)">
+            <div style="font-size:var(--fs-xs);color:#ef4444;margin-bottom:var(--sp-2);text-transform:uppercase;letter-spacing:1px">Excess</div>
+            <div style="font-size:var(--fs-xl);font-weight:var(--fw-bold);color:#ef4444">432,000</div>
+            <div style="font-size:var(--fs-sm);color:var(--text2)">units in Q3</div>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Demand hedge indicator -->
-  <div class="alert-card mb24" style="background:rgba(245,158,11,.07);border-color:rgba(245,158,11,.25)">
-    <div class="alert-title" style="color:#f59e0b">⚡ Demand Hedge Indicator — Over-Procurement Position</div>
-    <div class="alert-body">
-      Demand-side trickle from Module 3 reduced EMEA forecast by 18%. The Samsung DDR5 open PO was placed against the <strong>original</strong> forecast.<br><br>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0">
-        <div style="padding:10px;background:rgba(255,255,255,.04);border-radius:6px">
-          <div style="font-size:10px;color:var(--text2);margin-bottom:3px;text-transform:uppercase;letter-spacing:1px">Open PO (Samsung EMEA Q3)</div>
-          <div style="font-size:18px;font-weight:700">2,400,000</div>
-          <div style="font-size:11px;color:var(--text2)">units committed</div>
+  <div class="card mb8">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div class="card-title" style="margin-bottom:0"><span class="cdot" style="background:#a855f7"></span>Vendor Analysis Charts</div>
+      <button class="disclosure-toggle" id="m5VendorToggle" onclick="toggleM5Vendor()"><span class="arrow">▼</span> Show Charts</button>
+    </div>
+    <div class="disclosure collapsed" id="m5VendorBody" style="max-height:600px">
+      <div class="g2" style="margin-top:var(--sp-10)">
+        <div class="card">
+          <div class="card-title"><span class="cdot" style="background:#a855f7"></span>Vendor Capability Radar</div>
+          <div id="negoRadar"></div>
         </div>
-        <div style="padding:10px;background:rgba(255,255,255,.04);border-radius:6px">
-          <div style="font-size:10px;color:var(--text2);margin-bottom:3px;text-transform:uppercase;letter-spacing:1px">Revised EMEA Demand</div>
-          <div style="font-size:18px;font-weight:700;color:#f59e0b">1,968,000</div>
-          <div style="font-size:11px;color:var(--text2)">units (−18% adjusted)</div>
-        </div>
-        <div style="padding:10px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:6px">
-          <div style="font-size:10px;color:#ef4444;margin-bottom:3px;text-transform:uppercase;letter-spacing:1px">Over-Procured</div>
-          <div style="font-size:18px;font-weight:700;color:#ef4444">432,000</div>
-          <div style="font-size:11px;color:var(--text2)">units excess in Q3</div>
+        <div class="card">
+          <div class="card-title"><span class="cdot" style="background:#f4b428"></span>Deal Zone Map</div>
+          <div id="dealZone"></div>
         </div>
       </div>
     </div>
-    <div class="alert-rec" style="color:#f59e0b">→ Recommend: Renegotiate Samsung Q3 delivery schedule. Defer 432K units to Q4 or redirect to APAC spot market. Estimated cost avoidance: $2.1M in carrying cost.</div>
   </div>
 
-  <div class="g2 mb24">
-    <div class="card">
-      <div class="card-title"><span class="cdot" style="background:#a855f7"></span>Vendor Capability Radar</div>
-      <div id="negoRadar"></div>
+  <div class="card mb8">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div class="card-title" style="margin-bottom:0"><span class="cdot" style="background:#22c55e"></span>Vendor Negotiation — Bulk Volume</div>
+      <button class="disclosure-toggle" id="m5NegoToggle" onclick="toggleM5Nego()"><span class="arrow">▼</span> Show Table</button>
     </div>
-    <div class="card">
-      <div class="card-title"><span class="cdot" style="background:#f4b428"></span>Deal Zone Map — Price × Reliability</div>
-      <div id="dealZone"></div>
+    <div class="disclosure collapsed" id="m5NegoBody" style="max-height:600px">
+      <div style="display:flex;gap:8px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);padding-bottom:8px;border-bottom:1px solid var(--border);margin-top:var(--sp-10)">
+        <div style="width:130px">Vendor / Commodity</div>
+        <div style="flex:1">Current (Bulk)</div>
+        <div style="width:90px;text-align:right">Target</div>
+        <div style="width:80px;text-align:right">Walk-Away</div>
+      </div>
+      <div id="negoTable"></div>
     </div>
   </div>
 
-  <div class="card mb24">
-    <div class="card-title"><span class="cdot" style="background:#22c55e"></span>Vendor Negotiation Positions — Bulk Volume Scale</div>
-    <div style="font-size:11px;color:var(--text2);margin-bottom:12px">Targets calibrated against demand-adjusted forecast volumes. Samsung's leverage is reduced — EMEA demand fell 18%, creating 432K unit excess in their Q3 production plan.</div>
-    <div style="display:flex;gap:8px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);padding-bottom:8px;border-bottom:1px solid var(--border)">
-      <div style="width:130px">Vendor / Commodity</div>
-      <div style="flex:1">Current (Bulk)</div>
-      <div style="width:90px;text-align:right">Target</div>
-      <div style="width:80px;text-align:right">Walk-Away</div>
-    </div>
-    <div id="negoTable"></div>
-  </div>
-
+  </div><!-- /module-scroll -->
   <div class="cta-bar">
     <button class="btn-ghost" onclick="switchTab(4)">← Optimization</button>
     <button class="btn-primary" onclick="switchTab(6)">Autonomous Learning →</button>
@@ -823,93 +1091,94 @@ Examples:
 <!-- MODULE 6: AUTONOMOUS LEARNING -->
 <div id="m6" class="module">
   <div class="section-header">
-    <div class="section-title">Autonomous Learning Loop</div>
-    <div class="section-desc">After every procurement decision closes, the system does not wait for a human to review the outcome. It automatically runs a post-decision audit, updates its world model, and makes the next simulation better. The Karpathy AutoResearch loop applied to procurement.</div>
+    <div><div class="section-title">Autonomous Learning Loop</div>
+    <div class="section-desc">Post-decision auto-audit, world model update, and continuous simulation improvement.</div></div>
+    <button class="insights-pill" id="insightsPill6" onclick="openInsightsModal(6)" aria-label="View Autonomous Learning insights"><span class="insights-pill-icon">◉</span> Key Insights</button>
   </div>
+  <div class="module-scroll">
 
-  <!-- 4-step learning cycle -->
-  <div class="card mb24">
-    <div class="card-title"><span class="cdot" style="background:#22c55e"></span>The Learning Cycle — Triggered Automatically After Every Closed Decision</div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:8px;position:relative">
-      <!-- connector line -->
-      <div style="position:absolute;top:36px;left:12.5%;right:12.5%;height:2px;background:linear-gradient(to right,#22c55e,#3b82f6,#a855f7,#f4b428);z-index:0;border-radius:2px"></div>
-      <div style="padding:20px 16px;text-align:center;position:relative;z-index:1">
-        <div style="width:52px;height:52px;border-radius:50%;background:rgba(34,197,94,.15);border:2px solid #22c55e;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:20px">📦</div>
-        <div style="font-size:12px;font-weight:700;color:#22c55e;margin-bottom:6px">Decision Closes</div>
-        <div style="font-size:11px;color:var(--text2);line-height:1.6">Shipment received. Actual cost, actual delivery time, and actual demand realisation are recorded against the simulation prediction.</div>
+  <!-- 4-step learning cycle — compact horizontal stepper -->
+  <div class="card mb12" style="padding:var(--sp-12)">
+    <div class="card-title"><span class="cdot" style="background:#22c55e"></span>Learning Cycle — Triggered After Every Closed Decision</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative">
+      <div style="position:absolute;top:18px;left:12.5%;right:12.5%;height:2px;background:linear-gradient(to right,#22c55e,#3b82f6,#a855f7,#f4b428);z-index:0;border-radius:2px"></div>
+      <div style="text-align:center;position:relative;z-index:1">
+        <div class="info-tip" style="width:36px;height:36px;border-radius:50%;background:rgba(34,197,94,.15);border:2px solid #22c55e;margin:0 auto var(--sp-6);font-size:16px;color:#22c55e">📦<span class="tip-content">Shipment received. Actual cost, delivery time, and demand realisation recorded against prediction.</span></div>
+        <div style="font-size:var(--fs-sm);font-weight:var(--fw-bold);color:#22c55e">Decision Closes</div>
       </div>
-      <div style="padding:20px 16px;text-align:center;position:relative;z-index:1">
-        <div style="width:52px;height:52px;border-radius:50%;background:rgba(59,130,246,.15);border:2px solid #3b82f6;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:20px">🔍</div>
-        <div style="font-size:12px;font-weight:700;color:#3b82f6;margin-bottom:6px">Auto-Audit Fires</div>
-        <div style="font-size:11px;color:var(--text2);line-height:1.6">System compares projected trickle effects vs what actually happened. Was helium +34% or +18%? Did Middle East demand fall 22% or 8%? Deviation scores computed.</div>
+      <div style="text-align:center;position:relative;z-index:1">
+        <div class="info-tip" style="width:36px;height:36px;border-radius:50%;background:rgba(59,130,246,.15);border:2px solid #3b82f6;margin:0 auto var(--sp-6);font-size:16px;color:#3b82f6">🔍<span class="tip-content">System compares projected trickle effects vs actuals. Deviation scores computed for each prediction.</span></div>
+        <div style="font-size:var(--fs-sm);font-weight:var(--fw-bold);color:#3b82f6">Auto-Audit</div>
       </div>
-      <div style="padding:20px 16px;text-align:center;position:relative;z-index:1">
-        <div style="width:52px;height:52px;border-radius:50%;background:rgba(168,85,247,.15);border:2px solid #a855f7;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:20px">🧠</div>
-        <div style="font-size:12px;font-weight:700;color:#a855f7;margin-bottom:6px">World Model Update</div>
-        <div style="font-size:11px;color:var(--text2);line-height:1.6">MiroFish agent persona weights updated. The "helium trader" agent is recalibrated on what actually happened to helium prices. The "ME distributor" agent is recalibrated on actual order freeze duration.</div>
+      <div style="text-align:center;position:relative;z-index:1">
+        <div class="info-tip" style="width:36px;height:36px;border-radius:50%;background:rgba(168,85,247,.15);border:2px solid #a855f7;margin:0 auto var(--sp-6);font-size:16px;color:#a855f7">🧠<span class="tip-content">Agent persona weights updated. Each agent recalibrated on actual vs predicted outcomes.</span></div>
+        <div style="font-size:var(--fs-sm);font-weight:var(--fw-bold);color:#a855f7">Model Update</div>
       </div>
-      <div style="padding:20px 16px;text-align:center;position:relative;z-index:1">
-        <div style="width:52px;height:52px;border-radius:50%;background:rgba(244,180,40,.15);border:2px solid #f4b428;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:20px">📈</div>
-        <div style="font-size:12px;font-weight:700;color:#f4b428;margin-bottom:6px">Next Simulation Better</div>
-        <div style="font-size:11px;color:var(--text2);line-height:1.6">When a similar event fires again, MiroFish starts with calibrated agent priors. Trickle effect estimates are more accurate. Demand adjustment signals are less uncertain. The system improves without human input.</div>
+      <div style="text-align:center;position:relative;z-index:1">
+        <div class="info-tip" style="width:36px;height:36px;border-radius:50%;background:rgba(244,180,40,.15);border:2px solid #f4b428;margin:0 auto var(--sp-6);font-size:16px;color:#f4b428">📈<span class="tip-content">Next simulation starts with calibrated priors. More accurate trickle effects and demand signals.</span></div>
+        <div style="font-size:var(--fs-sm);font-weight:var(--fw-bold);color:#f4b428">Better Next Time</div>
       </div>
     </div>
   </div>
 
-  <div class="g2 mb24">
+  <div class="g2 mb8">
     <div class="card">
-      <div class="card-title"><span class="cdot" style="background:#22c55e"></span>World Model Accuracy — Prediction vs Actual</div>
+      <div class="card-title"><span class="cdot" style="background:#22c55e"></span>Model Accuracy</div>
       <div id="accuracyChart"></div>
     </div>
     <div class="card">
-      <div class="card-title"><span class="cdot" style="background:#3b82f6"></span>Event History — Closed Decisions</div>
+      <div class="card-title"><span class="cdot" style="background:#3b82f6"></span>Closed Decisions</div>
       <div id="learnEvents"></div>
     </div>
   </div>
 
-  <div class="g2 mb24">
-    <div class="card">
-      <div class="card-title"><span class="cdot" style="background:#a855f7"></span>Agent Weight Updates — Last Calibration</div>
-      <div id="weightBars"></div>
+  <div class="card mb8">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div class="card-title" style="margin-bottom:0"><span class="cdot" style="background:#a855f7"></span>Agent Weights and Re-Simulation Monitor</div>
+      <button class="disclosure-toggle" id="m6WeightsToggle" onclick="toggleM6Weights()"><span class="arrow">▼</span> Show Detail</button>
     </div>
-    <div>
-      <div class="trigger-card">
-        <div class="trigger-status"><span style="width:10px;height:10px;border-radius:50%;background:#22c55e;display:inline-block;animation:pulse 2s infinite"></span>Autonomous Re-Simulation Monitor</div>
-        <div class="trigger-body">
-          If real-world commodity prices deviate from simulation prediction by more than <strong>10% threshold</strong>, system automatically re-runs the MiroFish simulation with updated seed data and re-scores all open positions.<br><br>
-          <strong>Helium spot price</strong>: Predicted +340% · Actual +312% · Deviation 8.2% — within threshold ✓<br>
-          <strong>EMEA freight</strong>: Predicted +22% · Actual +19% · Deviation 3.0% — within threshold ✓<br>
-          <strong>ME demand</strong>: Predicted −22% · Actual −26% · Deviation 18.2% — <span style="color:#ef4444;font-weight:700">TRIGGER FIRED</span><br><br>
-          <div style="margin-top:10px;padding:10px;background:rgba(244,180,40,.08);border:1px solid rgba(244,180,40,.2);border-radius:6px;font-size:12px;color:var(--text)">
-            <strong style="color:var(--accent)">Auto-rerun complete (12 min ago):</strong> Middle East demand moved beyond simulation threshold — re-analysis complete — current positions are still optimal. Recommend monitoring ME distributor freeze duration. Procurement team notified.
+    <div class="disclosure collapsed" id="m6WeightsBody" style="max-height:1200px">
+      <div class="g2 mb8" style="margin-top:var(--sp-10)">
+        <div class="card">
+          <div class="card-title"><span class="cdot" style="background:#a855f7"></span>Agent Weight Updates</div>
+          <div id="weightBars"></div>
+        </div>
+        <div>
+          <div class="trigger-card">
+            <div class="trigger-status"><span style="width:10px;height:10px;border-radius:50%;background:#22c55e;display:inline-block;animation:pulse 2s infinite"></span>Autonomous Re-Simulation Monitor</div>
+            <div class="trigger-body">
+              If real-world commodity prices deviate from simulation prediction by more than <strong>10% threshold</strong>, system automatically re-runs the MiroFish simulation with updated seed data and re-scores all open positions.<br><br>
+              <strong>Helium spot price</strong>: Predicted +340% · Actual +312% · Deviation 8.2% — within threshold ✓<br>
+              <strong>EMEA freight</strong>: Predicted +22% · Actual +19% · Deviation 3.0% — within threshold ✓<br>
+              <strong>ME demand</strong>: Predicted −22% · Actual −26% · Deviation 18.2% — <span style="color:#ef4444;font-weight:700">TRIGGER FIRED</span><br><br>
+              <div style="margin-top:10px;padding:10px;background:rgba(244,180,40,.08);border:1px solid rgba(244,180,40,.2);border-radius:6px;font-size:12px;color:var(--text)">
+                <strong style="color:var(--accent)">Auto-rerun complete (12 min ago):</strong> Middle East demand moved beyond simulation threshold — re-analysis complete — current positions are still optimal. Recommend monitoring ME distributor freeze duration. Procurement team notified.
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Prediction vs Actual Validation Table -->
-  <div class="card mb24">
-    <div class="card-title"><span class="cdot" style="background:#f4b428"></span>Prediction vs Actual — Validation Audit Trail</div>
-    <div style="font-size:11px;color:var(--text2);margin-bottom:14px">Every simulation prediction is logged against real-world outcomes when decisions close. Deviation drives automatic model recalibration. This table is the empirical proof that the numbers are not arbitrary.</div>
-    <div style="overflow-x:auto">
-      <table class="pva-tbl" id="pvaTbl">
-        <thead>
-          <tr>
-            <th>Event</th>
-            <th>Metric</th>
-            <th>Predicted</th>
-            <th>Actual</th>
-            <th>Deviation</th>
-            <th>Direction</th>
-            <th>Model Correction</th>
-          </tr>
-        </thead>
-        <tbody id="pvaTblBody"></tbody>
-      </table>
+  <!-- Prediction vs Actual Validation Table — collapsed by default -->
+  <div class="card mb8">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div class="card-title" style="margin-bottom:0"><span class="cdot" style="background:#f4b428"></span>Prediction vs Actual — Validation Trail</div>
+      <button class="disclosure-toggle" id="pvaToggle" onclick="togglePVA()"><span class="arrow">▼</span> Show Trail</button>
+    </div>
+    <div class="disclosure collapsed" id="pvaBody" style="max-height:600px">
+      <div style="font-size:var(--fs-sm);color:var(--text2);margin:var(--sp-10) 0">Every prediction logged against actuals. Deviation drives automatic recalibration.</div>
+      <div style="overflow-x:auto">
+        <table class="pva-tbl" id="pvaTbl">
+          <thead><tr><th>Event</th><th>Metric</th><th>Predicted</th><th>Actual</th><th>Deviation</th><th>Direction</th><th>Correction</th></tr></thead>
+          <tbody id="pvaTblBody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
+  </div><!-- /module-scroll -->
   <div class="cta-bar">
     <button class="btn-ghost" onclick="switchTab(5)">← Negotiation</button>
     <button class="btn-primary" onclick="switchTab(1)">↺ Back to Demand Intelligence</button>
@@ -1171,6 +1440,216 @@ const WEIGHTS = [
 ];
 
 // ============================================================
+// THEME TOGGLE
+// ============================================================
+function initTheme() {
+  const saved = localStorage.getItem('scintel_theme');
+  if (saved === 'light') document.documentElement.setAttribute('data-theme', 'light');
+  updateThemeIcon();
+}
+function toggleTheme() {
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  if (isLight) {
+    document.documentElement.removeAttribute('data-theme');
+    localStorage.setItem('scintel_theme', 'dark');
+  } else {
+    document.documentElement.setAttribute('data-theme', 'light');
+    localStorage.setItem('scintel_theme', 'light');
+  }
+  updateThemeIcon();
+  refreshChartsTheme();
+}
+function updateThemeIcon() {
+  const btn = document.getElementById('themeToggle');
+  if (!btn) return;
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  btn.textContent = isLight ? '🌙' : '☀';
+  btn.title = isLight ? 'Switch to dark mode' : 'Switch to light mode';
+}
+function refreshChartsTheme() {
+  const charts = [window._kgChart, window._trickleChart, window._convChart];
+  charts.forEach(c => { if (c && !c.isDisposed()) c.resize(); });
+}
+
+// ============================================================
+// SIDEBAR
+// ============================================================
+function initSidebar() {
+  const saved = localStorage.getItem('scintel_sidebar');
+  const sidebar = document.getElementById('appSidebar');
+  if (saved === 'collapsed' && sidebar) {
+    sidebar.classList.add('collapsed');
+    document.body.classList.add('sidebar-collapsed');
+  }
+}
+function toggleSidebar() {
+  const sidebar = document.getElementById('appSidebar');
+  if (!sidebar) return;
+  const isMobile = window.innerWidth <= 768;
+  if (isMobile) {
+    sidebar.classList.toggle('mobile-open');
+    document.getElementById('sidebarOverlay')?.classList.toggle('visible', sidebar.classList.contains('mobile-open'));
+  } else {
+    sidebar.classList.toggle('collapsed');
+    document.body.classList.toggle('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+    localStorage.setItem('scintel_sidebar', sidebar.classList.contains('collapsed') ? 'collapsed' : 'expanded');
+  }
+}
+function closeMobileSidebar() {
+  const sidebar = document.getElementById('appSidebar');
+  sidebar?.classList.remove('mobile-open');
+  document.getElementById('sidebarOverlay')?.classList.remove('visible');
+}
+
+// ============================================================
+// FILTER MODAL
+// ============================================================
+function openFilterModal() {
+  const modal = document.getElementById('filterModal');
+  const body = document.getElementById('filterModalBody');
+  const engine = document.getElementById('timelineEngine');
+  if (engine && body) {
+    body.innerHTML = '';
+    engine.style.display = 'block';
+    body.appendChild(engine);
+  }
+  modal?.classList.add('open');
+}
+function closeFilterModal() {
+  const modal = document.getElementById('filterModal');
+  modal?.classList.remove('open');
+  updateFilterPill();
+}
+function updateFilterPill() {
+  const pill = document.getElementById('filterPillText');
+  if (!pill) return;
+  const phaseLabel = PHASE_CONFIG[currentPhase]?.label || 'Sustained';
+  const durEl = document.getElementById('durValBadge');
+  const startEl = document.getElementById('eventStartDate');
+  const endEl = document.getElementById('eventEndDate');
+  const dur = durEl ? durEl.textContent : '60d';
+  const start = startEl ? startEl.value.slice(5).replace('-', '/') : '';
+  const end = endEl && !endEl.disabled ? endEl.value.slice(5).replace('-', '/') : '∞';
+  pill.textContent = `${phaseLabel} · ${dur} · ${start}–${end}`;
+}
+
+// ============================================================
+// DISCLOSURE TOGGLES
+// ============================================================
+function toggleDisclosure(bodyId, toggleId) {
+  const body = document.getElementById(bodyId);
+  const toggle = document.getElementById(toggleId);
+  if (!body) return;
+  const isCollapsed = body.classList.contains('collapsed');
+  body.classList.toggle('collapsed', !isCollapsed);
+  toggle?.classList.toggle('open', isCollapsed);
+}
+function toggleForecast() {
+  const tbody = document.getElementById('forecastBody');
+  const toggle = document.getElementById('forecastToggle');
+  if (!tbody) return;
+  const rows = tbody.querySelectorAll('tr:not(:last-child)');
+  const isHidden = rows.length > 0 && rows[0].style.display === 'none';
+  rows.forEach(r => r.style.display = isHidden ? '' : 'none');
+  toggle?.classList.toggle('open', isHidden);
+}
+function _resizeChartsIn(ids) {
+  setTimeout(() => {
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        const inst = echarts.getInstanceByDom(el);
+        if (inst) inst.resize();
+      }
+    });
+  }, 300);
+}
+function toggleBomTree() {
+  toggleDisclosure('bomTreeBody','bomTreeToggle');
+  _resizeChartsIn(['bomTree']);
+}
+function toggleEcoCascade() { toggleDisclosure('ecoCascadeBody','ecoCascadeToggle'); }
+function togglePVA() { toggleDisclosure('pvaBody','pvaToggle'); }
+function toggleHedge() { toggleDisclosure('hedgeBody','hedgeToggle'); }
+function toggleM3Detail() { toggleDisclosure('m3DetailBody','m3DetailToggle'); }
+function toggleM4Explorer() {
+  toggleDisclosure('m4ExplorerBody','m4ExplorerToggle');
+  _resizeChartsIn(['solutionScatter','sensitivityMap']);
+}
+function toggleM5Vendor() {
+  toggleDisclosure('m5VendorBody','m5VendorToggle');
+  _resizeChartsIn(['negoRadar','dealZone']);
+}
+function toggleM5Nego() { toggleDisclosure('m5NegoBody','m5NegoToggle'); }
+function toggleM6Weights() { toggleDisclosure('m6WeightsBody','m6WeightsToggle'); }
+function toggleImpactSection(prefix) { toggleDisclosure(prefix+'Body', prefix+'Toggle'); }
+
+let _strategiesExpanded = false;
+function toggleStrategies() {
+  _strategiesExpanded = !_strategiesExpanded;
+  const cards = document.querySelectorAll('.strat-card');
+  const total = cards.length;
+  cards.forEach((c, i) => {
+    if (i > 0) c.classList.toggle('strat-hidden', !_strategiesExpanded);
+  });
+  const toggle = document.getElementById('stratToggle');
+  if (toggle) {
+    toggle.innerHTML = _strategiesExpanded ? '<span class="arrow" style="transform:rotate(180deg)">▼</span> Show Less' : `<span class="arrow">▼</span> Show All ${total}`;
+    toggle.classList.toggle('open', _strategiesExpanded);
+  }
+}
+function _updateStratToggleCount() {
+  const cards = document.querySelectorAll('.strat-card');
+  const toggle = document.getElementById('stratToggle');
+  if (toggle && !_strategiesExpanded) {
+    toggle.innerHTML = `<span class="arrow">▼</span> Show All ${cards.length}`;
+  }
+}
+
+// ============================================================
+// SIM STATUS — animated two-line component
+// ============================================================
+const SIM_STEPS = [
+  {title:'GraphRAG Extraction', sub:'Parse event → extract entities → build knowledge graph'},
+  {title:'Agent Persona Generation', sub:'Spawn supplier, logistics, commodity, demand agents'},
+  {title:'World Simulation', sub:'80-hour agent interaction simulation'},
+  {title:'Impact Pack Generation', sub:'Structured supply + demand signals + trickle chains'},
+];
+function updateSimStatus(state, stepIdx, extra) {
+  const el = document.getElementById('simStatus');
+  const icon = document.getElementById('simStatusIcon');
+  const l1 = document.getElementById('simStatusLine1');
+  const l2 = document.getElementById('simStatusLine2');
+  const badge = document.getElementById('simStatusBadge');
+  if (!el) return;
+  el.className = 'sim-status ' + state;
+  if (state === 'idle') {
+    icon.textContent = '◉';
+    l1.textContent = 'Ready to simulate';
+    l2.textContent = 'Enter an event and press simulate';
+    badge.style.display = 'none';
+  } else if (state === 'running') {
+    const step = SIM_STEPS[stepIdx] || SIM_STEPS[0];
+    icon.textContent = '⏳';
+    l1.textContent = `Step ${(stepIdx||0)+1}/4: ${step.title}`;
+    l1.style.animation = 'none'; l1.offsetHeight; l1.style.animation = '';
+    l2.textContent = extra || step.sub;
+    badge.style.display = 'inline-block';
+    badge.textContent = `${(stepIdx||0)+1}/4`;
+    badge.style.background = 'rgba(244,180,40,0.15)';
+    badge.style.color = 'var(--accent)';
+  } else if (state === 'complete') {
+    icon.textContent = '✓';
+    l1.textContent = 'Simulation complete';
+    l2.textContent = extra || 'Impact pack generated';
+    badge.style.display = 'inline-block';
+    badge.textContent = 'Done';
+    badge.style.background = 'rgba(34,197,94,0.15)';
+    badge.style.color = 'var(--green)';
+  }
+}
+
+// ============================================================
 // TAB SWITCHING
 // ============================================================
 function switchTab(n) {
@@ -1178,6 +1657,8 @@ function switchTab(n) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('m'+n).classList.add('active');
   document.querySelectorAll('.tab-btn')[n-1].classList.add('active');
+  document.querySelectorAll('.sidebar-item').forEach((s,i) => s.classList.toggle('active', i === n-1));
+  closeMobileSidebar();
   if (_backendOnline && !_hasSimulationData() && n >= 3) {
     restoreLastSimulationArtifacts();
   }
@@ -1214,15 +1695,201 @@ function renderPositions() {
   const statusMap={g:{cls:'wk-g',col:'#22c55e',reorder:'On Track'},a:{cls:'wk-a',col:'#f59e0b'},r:{cls:'wk-r',col:'#ef4444'}};
   document.getElementById('positionsGrid').innerHTML = POSITIONS.map(p => {
     const s = statusMap[p.status];
-    return `<div class="pos-card">
-      <div class="pos-commodity">${p.commodity}</div>
+    return `<div class="pos-card" style="border-top:2px solid ${s.col};--pos-status-color:${s.col}">
+      <div class="pos-header">
+        <div class="pos-commodity">${p.commodity}</div>
+        <span class="pos-badge" style="color:${s.col};border-color:${s.col}">${p.reorder}</span>
+      </div>
       <div class="pos-vendor">${p.vendor}</div>
       <div class="pos-units">${p.units}</div>
       <div class="cov-bar"><div class="cov-fill" style="width:${p.pct}%;background:${s.col}"></div></div>
       <div class="cov-row"><span>${p.cov} wk coverage</span><span>Reorder @ 4wk</span></div>
-      <span class="pos-badge" style="color:${s.col};border-color:${s.col}">${p.reorder}</span>
     </div>`;
   }).join('');
+}
+
+function getM1Insights() {
+  const redCount = POSITIONS.filter(p => p.status === 'r').length;
+  const amberCount = POSITIONS.filter(p => p.status === 'a').length;
+  const singleSourceCommodities = ['Helium','Tungsten'];
+  const insights = [];
+  if (redCount > 0) insights.push({icon:'⚠', text:`<strong>${redCount} commodit${redCount>1?'ies':'y'}</strong> below 4-week coverage threshold — reorder action needed`, critical:true});
+  if (amberCount > 0) insights.push({icon:'◐', text:`<strong>${amberCount} commodit${amberCount>1?'ies':'y'}</strong> in amber zone (4–8 wk) — monitor closely`});
+  insights.push({icon:'◈', text:`<strong>${singleSourceCommodities.join(', ')}</strong> — single-source dependency risk in BOM path`});
+  insights.push({icon:'↗', text:`EMEA forecast <strong>+12% above</strong> safety stock baseline — evaluate early PO placement`});
+  return insights;
+}
+
+function renderInsights() {
+  const insights = getM1Insights();
+  updateInsightsPillAlert(1, insights.some(i => i.critical));
+}
+
+/* ── Insights Modal ── */
+const MODULE_NAMES = {
+  1:'Demand Intelligence', 2:'World Event Simulator', 3:'Trickle Effect Engine',
+  4:'Karpathy Optimization', 5:'Negotiation Intelligence', 6:'Autonomous Learning'
+};
+let _insightsTrigger = null;
+
+function openInsightsModal(mod) {
+  _insightsTrigger = document.getElementById('insightsPill'+mod);
+  const overlay = document.getElementById('insightsOverlay');
+  document.getElementById('insightsTitle').textContent = MODULE_NAMES[mod] + ' — Key Insights';
+  document.getElementById('insightsBody').innerHTML = generateInsightsContent(mod);
+  overlay.classList.add('open');
+  overlay.querySelector('.filter-modal-close').focus();
+}
+
+function closeInsightsModal() {
+  document.getElementById('insightsOverlay').classList.remove('open');
+  if (_insightsTrigger) { _insightsTrigger.focus(); _insightsTrigger = null; }
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape' && document.getElementById('insightsOverlay').classList.contains('open')) {
+    closeInsightsModal();
+  }
+});
+
+function insightItemHTML(icon, text) {
+  return `<div class="insight-item"><span class="insight-icon">${icon}</span><span class="insight-text">${text}</span></div>`;
+}
+
+function insightSection(title, items) {
+  if (!items.length) return '';
+  return `<div class="insights-modal-section">
+    <div class="insights-modal-section-title">${title}</div>
+    <div class="insights-row">${items.join('')}</div>
+  </div>`;
+}
+
+function emptyInsight(msg) {
+  return `<div class="insights-modal-empty"><div class="insights-modal-empty-icon">◇</div>${msg}</div>`;
+}
+
+function generateInsightsContent(mod) {
+  switch(mod) {
+    case 1: return generateM1Insights();
+    case 2: return generateM2Insights();
+    case 3: return generateM3Insights();
+    case 4: return generateM4Insights();
+    case 5: return generateM5Insights();
+    case 6: return generateM6Insights();
+    default: return emptyInsight('No insights available.');
+  }
+}
+
+function generateM1Insights() {
+  const insights = getM1Insights();
+  const coverage = insightSection('Coverage Alerts', insights.map(i => insightItemHTML(i.icon, i.text)));
+  const greenCount = POSITIONS.filter(p => p.status === 'g').length;
+  const totalCount = POSITIONS.length;
+  const summary = insightSection('Portfolio Summary', [
+    insightItemHTML('📊', `<strong>${totalCount} positions</strong> tracked across all commodities`),
+    insightItemHTML('✓', `<strong>${greenCount}</strong> positions above 8-week safety threshold`),
+    insightItemHTML('⏱', `Average coverage: <strong>6.8 weeks</strong> — below 8-week target`)
+  ]);
+  return coverage + summary;
+}
+
+function generateM2Insights() {
+  if (simState === 'idle') {
+    return emptyInsight('Run a simulation to generate insights.<br>Describe a disruption event and press Simulate.');
+  }
+  if (simState === 'running') {
+    return emptyInsight('Simulation in progress. Insights will appear when complete.');
+  }
+  const entityCount = (document.querySelectorAll('#knowledgeGraph circle, #knowledgeGraph .echarts-dom rect') || []).length;
+  const agentCount = AGENTS.length;
+  const agentTypes = [...new Set(AGENTS.map(a => a.type))];
+  const eventText = document.getElementById('eventText')?.value || 'Unknown event';
+  const eventPreview = eventText.length > 80 ? eventText.slice(0, 80) + '…' : eventText;
+
+  const simInsights = insightSection('Simulation Summary', [
+    insightItemHTML('⚡', `Event: <strong>${eventPreview}</strong>`),
+    insightItemHTML('🔗', `Knowledge graph generated with entity extraction complete`),
+    insightItemHTML('👥', `<strong>${agentCount} agent personas</strong> spawned across ${agentTypes.length} types`)
+  ]);
+  const agentBreakdown = insightSection('Agent Deployment', agentTypes.map(type => {
+    const count = AGENTS.filter(a => a.type === type).length;
+    return insightItemHTML('→', `<strong>${type}</strong>: ${count} active agent${count > 1 ? 's' : ''}`);
+  }));
+  return simInsights + agentBreakdown;
+}
+
+function generateM3Insights() {
+  if (simState !== 'complete') {
+    return emptyInsight('Run a simulation first. Trickle effects are derived from the World Event Simulator results.');
+  }
+  return insightSection('Cascade Impact', [
+    insightItemHTML('🔴', `BOM cost impacts propagated across <strong>multi-hop supply chain</strong>`),
+    insightItemHTML('⚠', `Over-procurement alert: Samsung EMEA Q3 — <strong>432K excess units</strong>`),
+    insightItemHTML('📉', `Revised procurement ceiling: <strong>$48.2M</strong> (−$6.5M from baseline $54.7M)`)
+  ]) + insightSection('Demand Adjustments', [
+    insightItemHTML('🌍', `EMEA demand revised <strong>−18%</strong> from freight surcharge pass-through`),
+    insightItemHTML('🌏', `APAC demand revised <strong>−8%</strong> from freight cost absorption`),
+    insightItemHTML('🌐', `Middle East demand <strong>−22%</strong> from distributor order freeze`)
+  ]);
+}
+
+function generateM4Insights() {
+  const marginEl = document.getElementById('m4MarginVal');
+  const coverageEl = document.getElementById('m4CoverageVal');
+  const marginVal = marginEl ? marginEl.textContent.trim() : '24.3%';
+  const coverageVal = coverageEl ? coverageEl.textContent.trim() : '94%';
+
+  return insightSection('Optimization Scores', [
+    insightItemHTML('📈', `Optimized margin: <strong>${marginVal}</strong> vs 18.1% baseline (+6.2pp)`),
+    insightItemHTML('🎯', `Supply coverage: <strong>${coverageVal}</strong> (threshold: 85%)`),
+    insightItemHTML('🛡', `Route risk and resilience scores factored into all strategy proposals`)
+  ]) + insightSection('Strategy Outcomes', [
+    insightItemHTML('✓', `Self-optimization loop converges on <strong>cost-minimizing allocation</strong> across vendors`),
+    insightItemHTML('⚖', `Trade-off: higher margin vs broader vendor diversification resolved per iteration`),
+    insightItemHTML('🔄', `Iterative scoring refines proposals until Pareto-optimal frontier is reached`)
+  ]);
+}
+
+function generateM5Insights() {
+  return insightSection('Procurement Alerts', [
+    insightItemHTML('⚠', `Over-procurement detected: <strong>432K excess units</strong> (Samsung EMEA Q3)`),
+    insightItemHTML('💰', `Cost avoidance opportunity: <strong>$2.1M</strong> via Q3 renegotiation`),
+    insightItemHTML('→', `Recommendation: defer 432K units to Q4 or redirect to APAC inventory`)
+  ]) + insightSection('Negotiation Position', [
+    insightItemHTML('📊', `Split-fulfillment covers <strong>94%</strong> of demand-adjusted forecast`),
+    insightItemHTML('🏭', `Samsung holds dominant allocation — bulk pricing leverage at 2.4M unit volume`),
+    insightItemHTML('📉', `6% buffer retained for spot procurement to cover demand volatility`)
+  ]);
+}
+
+function generateM6Insights() {
+  return insightSection('Learning Status', [
+    insightItemHTML('✓', `Helium spot: predicted +340%, actual +312% — deviation 8.2% (within threshold)`),
+    insightItemHTML('✓', `EMEA freight: predicted +22%, actual +19% — deviation 3.0% (within threshold)`),
+    insightItemHTML('🔴', `ME demand: predicted −22%, actual −26% — deviation <strong>18.2%</strong> — trigger fired`)
+  ]) + insightSection('System Actions', [
+    insightItemHTML('🔄', `Auto-rerun complete (12 min ago) — Middle East deviation exceeded 10% threshold`),
+    insightItemHTML('🧠', `Agent weights recalibrated on actual vs predicted outcomes`),
+    insightItemHTML('✓', `Current positions remain optimal after re-analysis. Monitor ME distributor freeze duration.`)
+  ]);
+}
+
+function updateInsightsPillAlert(mod, hasAlert) {
+  const pill = document.getElementById('insightsPill'+mod);
+  if (!pill) return;
+  if (hasAlert) pill.setAttribute('data-alert','');
+  else pill.removeAttribute('data-alert');
+}
+
+function updateAllInsightsPillAlerts() {
+  const m1Insights = getM1Insights();
+  updateInsightsPillAlert(1, m1Insights.some(i => i.critical));
+  updateInsightsPillAlert(5, true);
+  if (simState === 'complete') {
+    updateInsightsPillAlert(2, true);
+    updateInsightsPillAlert(3, true);
+    updateInsightsPillAlert(6, true);
+  }
 }
 
 function initBomTree() {
@@ -1589,20 +2256,30 @@ function buildKnowledgeGraph(eventText) {
 
 
 function activateStep(n) {
-  document.getElementById('step'+n).className='step active';
+  const el = document.getElementById('step'+n);
+  if (el) el.className='step active';
+  updateSimStatus('running', n-1);
 }
 function doneStep(n) {
-  document.getElementById('step'+n).className='step done';
-  document.getElementById('step'+n+' .step-n') && null;
-  document.getElementById('step'+n).querySelector('.step-n').textContent='✓';
+  const el = document.getElementById('step'+n);
+  if (el) {
+    el.className='step done';
+    const stepN = el.querySelector('.step-n');
+    if (stepN) stepN.textContent='✓';
+  }
+  if (n === 4) updateSimStatus('complete', 3, 'Impact pack generated · Ready for analysis');
 }
 
 function renderAgents() {
+  const initials = (name) => name.split(' ').map(w=>w[0]).join('').slice(0,2);
   document.getElementById('agentGrid').innerHTML = AGENTS.map((a,i)=>`
-    <div class="agent-card" style="animation-delay:${i*0.05}s">
-      <div class="agent-type" style="color:${a.color}">${a.type}</div>
-      <div class="agent-name">${a.name}</div>
-      <div class="agent-stance">${a.stance}</div>
+    <div class="agent-card" style="background:${a.color};animation-delay:${i*0.04}s" title="${a.name}">
+      ${initials(a.name)}
+      <div class="agent-tooltip">
+        <div class="agent-tooltip-type" style="color:${a.color}">${a.type}</div>
+        <div class="agent-tooltip-name">${a.name}</div>
+        <div class="agent-tooltip-stance">${a.stance}</div>
+      </div>
     </div>`).join('');
 }
 
@@ -1636,6 +2313,7 @@ function runSimFeed() {
       document.getElementById('simBtn').textContent='↺ Re-Simulate';
       document.getElementById('simBtn').disabled=false;
       simState='complete';
+      updateAllInsightsPillAlerts();
     }, 1800);
   }, 10800);
 }
@@ -1665,19 +2343,29 @@ function renderImpactPack() {
         ${DEMAND_SIGNALS.map(s=>`<div class="ir"><span>${s.label}</span><div style="display:flex;align-items:center;gap:8px"><span class="ir-pct" style="color:${s.color}">${s.pct}</span><span class="conf">${s.conf}</span></div></div>`).join('')}
       </div>
     </div>
-    <div style="margin-top:14px">
-      <div class="impact-label" style="color:#6b7280">Route Status Flags</div>
-      ${ROUTE_FLAGS.map(r=>`<div class="ir" style="align-items:flex-start;flex-direction:column;gap:3px;padding:8px 0">
-        <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
-          <span style="font-size:12px">${r.route}</span>
-          <span style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:4px;letter-spacing:1px;background:${r.color}22;color:${r.color};border:1px solid ${r.color}44">${r.status}</span>
-        </div>
-        <span style="font-size:10px;color:var(--text2)">${r.detail}</span>
-      </div>`).join('')}
+    <div style="margin-top:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div class="impact-label" style="color:#6b7280;margin-bottom:0;padding-bottom:0;border-bottom:none">Route Status Flags</div>
+        <button class="disclosure-toggle" id="ipRouteFlagsToggle" onclick="toggleImpactSection('ipRouteFlags')"><span class="arrow">▼</span> Show</button>
+      </div>
+      <div class="disclosure collapsed" id="ipRouteFlagsBody" style="max-height:400px">
+        ${ROUTE_FLAGS.map(r=>`<div class="ir" style="align-items:flex-start;flex-direction:column;gap:3px;padding:8px 0">
+          <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
+            <span style="font-size:12px">${r.route}</span>
+            <span style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:4px;letter-spacing:1px;background:${r.color}22;color:${r.color};border:1px solid ${r.color}44">${r.status}</span>
+          </div>
+          <span style="font-size:10px;color:var(--text2)">${r.detail}</span>
+        </div>`).join('')}
+      </div>
     </div>
-    <div style="margin-top:14px">
-      <div class="impact-label" style="color:var(--accent)">Secondary Trickle Chains</div>
-      ${SECONDARY_TRICKLE.map(c=>`<div class="chain-item">${c.replace(/→/g,'<span class="chain-arrow">→</span>')}</div>`).join('')}
+    <div style="margin-top:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div class="impact-label" style="color:var(--accent);margin-bottom:0;padding-bottom:0;border-bottom:none">Secondary Trickle Chains</div>
+        <button class="disclosure-toggle" id="ipTrickleChainsToggle" onclick="toggleImpactSection('ipTrickleChains')"><span class="arrow">▼</span> Show</button>
+      </div>
+      <div class="disclosure collapsed" id="ipTrickleChainsBody" style="max-height:400px">
+        ${SECONDARY_TRICKLE.map(c=>`<div class="chain-item">${c.replace(/→/g,'<span class="chain-arrow">→</span>')}</div>`).join('')}
+      </div>
     </div>`;
 }
 
@@ -2241,14 +2929,15 @@ function initHeatmap(model) {
 function renderStrategies(model) {
   if (model.backend && window._module4Payload?.strategies?.length) {
     const strategies = window._module4Payload.strategies;
-    document.getElementById('strategyGrid').innerHTML = strategies.map(s=>`
-      <div class="strat-card ${s.opt?'opt':''}">
+    document.getElementById('strategyGrid').innerHTML = strategies.map((s,i)=>`
+      <div class="strat-card ${s.opt?'opt':''} ${i>0&&!_strategiesExpanded?'strat-hidden':''}">
         ${s.opt?'<div class="opt-badge">Optimal</div>':''}
         <div class="strat-rank">${s.rank}</div>
         <div class="strat-margin">${s.margin}% <small style="font-size:13px;color:var(--text2)">margin</small></div>
         <div class="strat-cov">Coverage: ${s.coverage}%</div>
         <div class="strat-detail">${s.detail}</div>
       </div>`).join('');
+    _updateStratToggleCount();
     return;
   }
 
@@ -2263,14 +2952,15 @@ function renderStrategies(model) {
     const detail = `${entities.summary || 'Scenario'}: allocate ${a.pct}% to ${a.vendor}. ${a.units.toLocaleString()} units on ${a.route}. Coverage focus: ${a.coverage}.`;
     return {rank, margin: `${margin}%`, cov: `${cov}%`, opt, detail};
   });
-  document.getElementById('strategyGrid').innerHTML = strategies.map(s=>`
-    <div class="strat-card ${s.opt?'opt':''}">
+  document.getElementById('strategyGrid').innerHTML = strategies.map((s,i)=>`
+    <div class="strat-card ${s.opt?'opt':''} ${i>0&&!_strategiesExpanded?'strat-hidden':''}">
       ${s.opt?'<div class="opt-badge">Optimal</div>':''}
       <div class="strat-rank">${s.rank}</div>
       <div class="strat-margin">${s.margin} <small style="font-size:13px;color:var(--text2)">margin</small></div>
       <div class="strat-cov">Coverage: ${s.cov}</div>
       <div class="strat-detail">${s.detail}</div>
     </div>`).join('');
+  _updateStratToggleCount();
 }
 
 // ============================================================
@@ -2318,21 +3008,21 @@ function initSplitFulfill(splitAlloc) {
 
 function renderSplitTable(splitAlloc) {
   document.getElementById('splitTable').innerHTML = splitAlloc.map(a=>`
-    <div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05)">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
-        <span style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px">
-          <span style="width:8px;height:8px;border-radius:50%;background:${a.color};display:inline-block"></span>${a.vendor}
+    <div style="padding:var(--sp-10);background:rgba(255,255,255,.02);border-radius:var(--radius-sm);margin-bottom:var(--sp-6)">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-6)">
+        <span style="font-size:var(--fs-base);font-weight:var(--fw-semibold);display:flex;align-items:center;gap:var(--sp-6)">
+          <span style="width:10px;height:10px;border-radius:50%;background:${a.color};display:inline-block;flex-shrink:0"></span>${a.vendor}
         </span>
-        <span style="font-size:14px;font-weight:700;color:${a.color}">${a.pct}%</span>
+        <span style="font-size:var(--fs-lg);font-weight:var(--fw-bold);color:${a.color};font-family:var(--font-display)">${a.pct}%</span>
       </div>
-      <div style="height:5px;background:var(--border);border-radius:3px;margin-bottom:6px">
-        <div style="height:100%;width:${a.pct}%;background:${a.color};border-radius:3px"></div>
+      <div style="height:4px;background:var(--border);border-radius:2px;margin-bottom:var(--sp-6)">
+        <div style="height:100%;width:${a.pct}%;background:${a.color};border-radius:2px"></div>
       </div>
-      <div style="font-size:11px;color:var(--text2);display:flex;justify-content:space-between">
-        <span>${a.units.toLocaleString()} units · ${a.price}</span>
-        <span>${a.coverage}</span>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:var(--sp-4);font-size:var(--fs-sm);color:var(--text2)">
+        <span>${a.units.toLocaleString()} units at ${a.price}</span>
+        <span style="text-align:right">${a.coverage}</span>
       </div>
-      <div style="font-size:10px;color:var(--text2);margin-top:2px">Route: ${a.route}</div>
+      <div style="font-size:var(--fs-xs);color:var(--text3);margin-top:var(--sp-3)">Route: ${a.route}</div>
     </div>`).join('');
 }
 
@@ -2578,10 +3268,10 @@ function updateDuration(val) {
   else label = (days/30).toFixed(1)+'mo';
   document.getElementById('durationLabel').textContent = label;
   document.getElementById('durValBadge').textContent = label;
-  // Auto-suggest phase based on duration
   if(days <= 14 && currentPhase !== 'acute') setPhase('acute');
   else if(days > 14 && days <= 84 && currentPhase !== 'sustained') setPhase('sustained');
   else if(days > 84 && currentPhase !== 'prolonged') setPhase('prolonged');
+  if (typeof updateFilterPill === 'function') updateFilterPill();
 }
 function toggleOngoing(cb) {
   const endInput = document.getElementById('eventEndDate');
@@ -2810,6 +3500,7 @@ async function startSimulationReal() {
   const btn = document.getElementById('simBtn');
   btn.disabled = true;
   btn.textContent = '⏳ Simulating…';
+  updateSimStatus('running', 0, 'Initializing simulation…');
 
   const eventText = document.getElementById('eventText').value || DEFAULT_EVENT;
   const eventStartEl = document.getElementById('eventStartDate');
@@ -3041,6 +3732,7 @@ function _finishSimulation() {
   btn.textContent = '↺ Re-Simulate';
   btn.disabled = false;
   simState = 'complete';
+  updateAllInsightsPillAlerts();
 }
 
 function _fallbackSimulation(eventText) {
@@ -3273,12 +3965,18 @@ function renderAgentsFromAPI(agents) {
   const el = document.getElementById('agentGrid');
   if (!el) return;
   const colors = ['#06b6d4','#8b5cf6','#f59e0b','#22c55e','#ef4444','#ec4899'];
-  el.innerHTML = agents.map((a, i) => `
-    <div class="agent-card" style="animation-delay:${i*0.05}s">
-      <div class="agent-type" style="color:${colors[i%colors.length]}">${(a.name||'').replace(/_/g,' ').toUpperCase()}</div>
-      <div class="agent-name">${a.name||''}</div>
-      <div class="agent-stance">${a.role||''} · Weight: ${(a.weight||1).toFixed(2)}</div>
-    </div>`).join('');
+  const initials = (name) => (name||'AG').split(/[\s_]+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  el.innerHTML = agents.map((a, i) => {
+    const col = colors[i%colors.length];
+    return `<div class="agent-card" style="background:${col};animation-delay:${i*0.04}s" title="${a.name||''}">
+      ${initials(a.name)}
+      <div class="agent-tooltip">
+        <div class="agent-tooltip-type" style="color:${col}">${(a.name||'').replace(/_/g,' ').toUpperCase()}</div>
+        <div class="agent-tooltip-name">${a.name||''}</div>
+        <div class="agent-tooltip-stance">${a.role||''} · Weight: ${(a.weight||1).toFixed(2)}</div>
+      </div>
+    </div>`;
+  }).join('');
 }
 
 function renderPVATableFromAPI(rows) {
@@ -3310,6 +4008,7 @@ function _startSimulationOffline() {
   simState='running';
   document.getElementById('simBtn').disabled=true;
   document.getElementById('simBtn').textContent='⏳ Simulating…';
+  updateSimStatus('running', 0);
   const eventText = document.getElementById('eventText').value || DEFAULT_EVENT;
   activateStep(1);
   document.getElementById('prog1').textContent='Extracting entities…';
@@ -3341,6 +4040,7 @@ if (_origSetPhase) {
     _origSetPhase(phase);
     window._currentPhase = phase;
     window._currentMult = PHASE_CONFIG[phase]?.mult || 1.0;
+    if (typeof updateFilterPill === 'function') updateFilterPill();
   };
 }
 
@@ -3407,11 +4107,12 @@ function loadTickerEvent(idx) {
 function bootstrapApp() {
   if (_appBootstrapped) return;
   _appBootstrapped = true;
-  // Set default event text
+  initTheme();
+  initSidebar();
   document.getElementById('eventText').value = DEFAULT_EVENT;
   _bindGraphControls();
   setPhase('sustained');
-  // Check backend, init ticker, and restore persisted simulation artifacts if available
+  updateFilterPill();
   checkBackend().then(async ()=> {
     await initLiveTickerWithAPI();
     if (_backendOnline) {
@@ -3420,19 +4121,17 @@ function bootstrapApp() {
         _setModuleNoData('chainIndex', 'Run simulation to populate Module 3/4/5/6 from backend artifacts.');
       }
     } else {
-      // Offline fallback mode may still show static demo content
       renderBOMImpact();
       renderDemandAdj();
       renderChainIndex();
     }
   });
-  // Module 1
   renderForecast();
   renderPositions();
+  renderInsights();
+  updateAllInsightsPillAlerts();
   initBomTree();
-  // Module 2 graph init
   initKG();
-  // Module 3 content is loaded from simulation artifacts or offline fallback in checkBackend flow.
 }
 
 window.addEventListener('load', ()=>{
@@ -3440,6 +4139,25 @@ window.addEventListener('load', ()=>{
   const logoutBtn = document.getElementById('logoutBtn');
   if (form) form.addEventListener('submit', handleLogin);
   if (logoutBtn) logoutBtn.addEventListener('click', handleLogout);
+
+  const themeBtn = document.getElementById('themeToggle');
+  if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
+
+  const sidebarBtn = document.getElementById('sidebarToggle');
+  if (sidebarBtn) sidebarBtn.addEventListener('click', toggleSidebar);
+
+  const sidebarOverlay = document.getElementById('sidebarOverlay');
+  if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeMobileSidebar);
+
+  const filterClose = document.getElementById('filterModalClose');
+  if (filterClose) filterClose.addEventListener('click', closeFilterModal);
+
+  const filterOverlay = document.getElementById('filterModal');
+  if (filterOverlay) filterOverlay.addEventListener('click', (e) => {
+    if (e.target === filterOverlay) closeFilterModal();
+  });
+
+  initTheme();
 
   if (isAuthenticated()) {
     showAppShell();
